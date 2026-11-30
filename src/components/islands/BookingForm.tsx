@@ -15,6 +15,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { submitBooking, type TimeOfDay } from '../../lib/booking';
+import { fromIso, getDay, onDay, onOpenCalendar, setDay } from '../../lib/visit-day';
 
 interface Copy {
   formLabel: string; step1: string; step1Tag: string; dayGroupLabel: string; timeGroupLabel: string;
@@ -87,6 +88,28 @@ export default function BookingForm({ copy }: { copy: Copy }) {
     setToday(t);
     setView(new Date(t.getFullYear(), t.getMonth(), 1));
   }, []);
+
+  /* The picked day is shared with the floating island: a day picked there arrives here already selected */
+  useEffect(() => {
+    const apply = (d: string | null) => setPicked((p) => (d ? (p && iso(p) === d ? p : fromIso(d)) : null));
+    const start = getDay();
+    if (start) apply(start);
+    const offDay = onDay(apply);
+    const offOpen = onOpenCalendar(() => {
+      const d = getDay();
+      const t = startOfDay(new Date());
+      setView(d ? new Date(fromIso(d).getFullYear(), fromIso(d).getMonth(), 1) : new Date(t.getFullYear(), t.getMonth(), 1));
+      setSwap(0);
+      setLaterOpen(true);
+    });
+    return () => { offDay(); offOpen(); };
+  }, []);
+  const firstPick = useRef(true);
+  useEffect(() => {
+    /* Skip the first run, so mounting the form never clears a day the island picked earlier */
+    if (firstPick.current) { firstPick.current = false; return; }
+    setDay(picked ? iso(picked) : null);
+  }, [picked]);
 
   const offDay = (d: Date) => copy.daysOff.includes(d.getDay());
   const near = today ? Array.from({ length: copy.nearDays }, (_, k) => addDays(today, k + 1)) : [];

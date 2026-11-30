@@ -1,0 +1,62 @@
+---
+/**
+ * 11. Floating island (React island, src/components/islands/FloatingIsland.tsx).
+ * Ported from reference/assets/jf-extra.css (.is and the peeking character .pk).
+ * Approved exceptions (docs/DESIGN.md): the pill shape (28px radius) and its soft shadow, and the 18px chips.
+ */
+import Island from '../islands/FloatingIsland';
+import { island, booking, anchors } from '../../content/site';
+---
+
+<Island client:idle copy={island} daysOff={booking.daysOff} bookHref={anchors.book} />
+
+<style is:global>
+  .is { position: fixed; z-index: 20; left: 50%; bottom: 24px; width: var(--w, 252px); height: 56px; border-radius: 28px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); overflow: hidden; transform: translateX(-50%); font-family: var(--font-sans);
+    transition: width 520ms var(--jf-ease), height 520ms var(--jf-ease), transform 520ms var(--jf-ease), opacity 320ms var(--jf-ease), background-color 420ms var(--jf-ease), color 420ms var(--jf-ease), border-color 420ms var(--jf-ease); }
+  .is[data-state="hidden"] { transform: translateX(-50%) translateY(96px) scale(0.92); opacity: 0; pointer-events: none; }
+  .is[data-state="open"] { width: var(--wo, 372px); height: 172px; }
+  .is__row { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; display: flex; align-items: center; gap: 4px; padding: 0 6px; }
+  .is__main { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; padding: 0; background: none; border: 0; color: inherit; font: 500 16px/1.2 var(--font-sans); text-align: left; white-space: nowrap; cursor: pointer; border-radius: var(--radius-full); }
+  .is__label { display: inline-block; }
+  .is__label.is-pop { animation: is-pop var(--jf-quick) var(--jf-ease); }
+  @keyframes is-pop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .is__go { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--radius-full); background: var(--action); color: var(--on-action); text-decoration: none; border: 0; cursor: pointer; transition: background-color var(--jf-quick) var(--jf-ease), transform var(--jf-instant) var(--jf-ease); }
+  .is__go:hover { background: var(--action-hover); }
+  .is__go:active { transform: scale(0.94); }
+  .is__go svg { width: 16px; height: 16px; transition: transform var(--jf-quick) var(--jf-ease); }
+  .is__go:hover svg { transform: translateX(2px); }
+  .is__panel { position: absolute; left: 0; right: 0; top: 0; padding: 16px 14px 0; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 160ms var(--jf-ease), transform 260ms var(--jf-ease); }
+  .is[data-state="open"] .is__panel { opacity: 1; transform: none; pointer-events: auto; transition: opacity 320ms var(--jf-ease) 160ms, transform 420ms var(--jf-ease) 140ms; }
+  .is:not([data-state="open"]) .is__panel { visibility: hidden; transition: opacity 160ms var(--jf-ease), transform 260ms var(--jf-ease), visibility 0s linear 260ms; }
+  .is__q { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 10px; font-size: 15px; font-weight: 500; }
+  .is__q span { font-size: 13px; font-weight: 400; color: var(--ink-muted); }
+  .is__days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .is__day { display: grid; justify-items: center; align-content: center; gap: 1px; height: 58px; padding: 0; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--bg-raised); color: var(--ink); font-family: var(--font-sans); cursor: pointer; transition: border-color var(--jf-quick) var(--jf-ease), background-color var(--jf-quick) var(--jf-ease), color var(--jf-quick) var(--jf-ease), transform var(--jf-instant) var(--jf-ease); }
+  .is__day small { font-size: 12px; line-height: 1.2; opacity: 0.75; }
+  .is__day b { font-size: 17px; line-height: 1.2; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .is__day:hover { border-color: var(--ink); }
+  .is__day:active { transform: scale(0.95); }
+  .is__day:disabled { opacity: 0.4; cursor: default; }
+  .is__day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+  /* The character: someone peeking under a blind */
+  .pk { position: relative; flex: none; width: 42px; height: 42px; border-radius: var(--radius-full); overflow: hidden; background: #F7F4EE; box-shadow: inset 0 0 0 1.5px #8A8377; }
+  .pk__eyes { position: absolute; left: 0; right: 0; top: 23px; display: flex; justify-content: center; gap: 7px; transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform 140ms var(--jf-ease); }
+  .pk__eye { width: 6px; height: 9px; border-radius: var(--radius-full); background: #1C1B19; transition: transform 90ms var(--jf-ease); }
+  .pk__blind { position: absolute; left: 0; right: 0; top: 0; height: 100%; background: repeating-linear-gradient(180deg, #5E5850 0, #5E5850 5px, #4B463F 5px, #4B463F 6px); border-bottom: 2.5px solid #2A2825; transform: translateY(-56%); transition: transform 620ms var(--jf-ease-in-out); }
+  .is[data-state="hidden"] .pk__blind, .is.is-hide .pk__blind { transform: translateY(-2%); }
+  .is[data-state="open"] .pk__blind, .is.is-happy .pk__blind { transform: translateY(-84%); }
+  .is[data-state="open"] .pk__eyes, .is.is-happy .pk__eyes { top: 19px; }
+  .is.is-blink .pk__eye { transform: scaleY(0.12); }
+  .is.is-happy .pk__eye { height: 5px; width: 8px; background: none; border: 2.5px solid #1C1B19; border-bottom: 0; border-radius: 8px 8px 0 0; }
+
+  @media (max-width: 767.98px) {
+    .is { bottom: 16px; }
+    .is[data-state="open"] { width: calc(100% - 24px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is, .is__panel, .pk__blind, .pk__eyes { transition-duration: 0.01ms !important; }
+    .is__label.is-pop { animation: none; }
+  }
+</style>

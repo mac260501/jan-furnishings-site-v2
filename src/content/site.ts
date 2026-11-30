@@ -460,4 +460,7 @@ export const island = {
   laterSmall: 'Another',
   later: 'Later',
   goLabel: 'Go to the booking form',
+  /** Shown for a moment while the page scrolls to the form; "for" is followed by the day, e.g. "Tue 1 Dec". */
+  leaving: 'Opening the booking form',
+  leavingFor: 'Opening the form for',
 } as const;

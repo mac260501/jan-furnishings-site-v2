@@ -16,7 +16,10 @@ export interface RingPhoto { src: string; iw: number; ih: number; px: number; py
 interface Config { w: number; h: number; gap: number; cut: number; p: number; reps: number; k: number; drift: number; idle: number }
 
 const DESKTOP: Config = { w: 340, h: 425, gap: 28, cut: 70, p: 1600, reps: 3, k: 9, drift: 0.09, idle: 2200 };
-const PHONE: Config = { ...DESKTOP, w: 220, h: 275, gap: 20, p: 1000, k: 6 };
+/* Phones: a deeper curve than the reference (Mohammad's change; the reference used 18 slots, 6 slices and
+   perspective 1000, which read as flat on a phone). 12 slots turn each photo 30 degrees instead of 20, the
+   closer camera makes the sides wrap round, and 9 slices keep the bend smooth. */
+const PHONE: Config = { ...DESKTOP, w: 220, h: 275, gap: 20, p: 380, reps: 2, k: 9 };
 const PHONE_QUERY = '(max-width: 767.98px)';
 
 interface Props {

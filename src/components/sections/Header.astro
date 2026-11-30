@@ -1,0 +1,121 @@
+---
+/**
+ * 1. Header. A frosted bar floating 16px from the top that tightens once the page has scrolled 40px.
+ * Ported from reference/assets/jf-hero.css (.hx-head) and reference/js/home.js.
+ * The phone menu was not designed: it is a plain full-height list of the same links (see PhoneMenu below).
+ */
+import { header, links, site } from '../../content/site';
+---
+
+<header class="hx-head" data-header>
+  <a class="hx-head__brand" href={links.home} aria-label={`${site.name}, home`}>
+    <img class="only-paper" src="/brand/jf-symbol.svg" alt="" width="36" height="24" />
+    <img class="only-charcoal" src="/brand/jf-symbol-inverse.svg" alt="" width="36" height="24" />
+    <span class="hx-head__word">
+      <img class="only-paper" src="/brand/jf-wordmark.svg" alt={site.name} width="102" height="14" />
+      <img class="only-charcoal" src="/brand/jf-wordmark-inverse.svg" alt={site.name} width="102" height="14" />
+    </span>
+  </a>
+  <nav class="hx-head__nav" aria-label="Main">
+    {header.nav.filter((l) => !('extra' in l)).map((l) => <a class="jf-header__link" href={l.href}>{l.label}</a>)}
+    {header.nav.filter((l) => 'extra' in l).map((l) => (
+      <span class="hx-head__extra"><a class="jf-header__link" href={l.href}>{l.label}</a></span>
+    ))}
+  </nav>
+  <div class="hx-head__end">
+    <a class="jf-btn jf-btn--primary jf-btn--sm" href={header.cta.href}>{header.cta.label}</a>
+    <button type="button" class="hx-head__menu" aria-label={header.menuLabel} aria-haspopup="dialog" aria-controls="phone-menu" aria-expanded="false" data-menu-open>
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h16M3 14h16"></path></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Phone menu. NOT DESIGNED: plain placeholder, awaiting review. -->
+<dialog class="pm jf" data-theme="paper" id="phone-menu" aria-label="Menu" data-menu>
+  <div class="pm__top">
+    <a class="hx-head__brand" href={links.home} aria-label={`${site.name}, home`}>
+      <img src="/brand/jf-symbol.svg" alt="" width="36" height="24" />
+    </a>
+    <button type="button" class="hx-head__menu pm__close" aria-label={header.closeMenuLabel} data-menu-close>
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l12 12M17 5 5 17"></path></svg>
+    </button>
+  </div>
+  <nav aria-label="Menu">
+    <ul class="pm__list">
+      {header.nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="jf-btn jf-btn--primary jf-btn--block" href={header.cta.href}>{header.cta.label}</a>
+</dialog>
+
+<script>
+  const head = document.querySelector<HTMLElement>('[data-header]');
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+
+  /* Tightens once the page has moved 40px */
+  if (head) {
+    let queued = false;
+    const frame = () => { queued = false; head.classList.toggle('is-compact', window.scrollY > 40); };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    frame();
+  }
+
+  /* Phone menu: a modal dialog, so focus stays inside and Escape closes it */
+  if (menu && openBtn) {
+    const close = () => menu.close();
+    openBtn.addEventListener('click', () => {
+      menu.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('is-locked');
+    });
+    menu.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('is-locked');
+      openBtn.focus();
+    });
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', close);
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+    matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches && menu.open) close(); });
+  }
+</script>
+
+<style is:global>
+  /* Header: a frosted bar that tightens into a compact one once the page scrolls */
+  .hx-head { position: fixed; z-index: 6; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); height: 64px; padding: 0 12px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-radius: 8px; color: var(--ink); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); transition: width 800ms var(--jf-ease), height 800ms var(--jf-ease), top 800ms var(--jf-ease), padding 800ms var(--jf-ease); }
+  .hx-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bg); opacity: 0.92; border: 1px solid var(--line); transition: opacity 800ms var(--jf-ease), background-color 900ms var(--jf-ease); }
+  .hx-head__brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .hx-head__brand img { display: block; width: auto; }
+  .hx-head__brand > img { height: 24px; }
+  .hx-head__word img { height: 14px; }
+  .hx-head__word { overflow: hidden; max-width: 140px; opacity: 1; transition: max-width 800ms var(--jf-ease), opacity 500ms var(--jf-ease); }
+  .hx-head__nav { display: flex; align-items: center; gap: var(--space-8); transition: gap 800ms var(--jf-ease); }
+  .hx-head__nav .jf-header__link { white-space: nowrap; font-weight: 500; color: var(--ink); }
+  .hx-head__extra { overflow: hidden; max-width: 120px; opacity: 1; transition: max-width 800ms var(--jf-ease), opacity 500ms var(--jf-ease); }
+  .hx-head__end { display: flex; align-items: center; gap: 8px; }
+  .hx-head__menu { display: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
+  .hx-head.is-compact { width: 640px; height: 52px; top: 12px; padding: 0 8px 0 16px; }
+  .hx-head.is-compact::before { opacity: 0.96; }
+  .hx-head.is-compact .hx-head__word, .hx-head.is-compact .hx-head__extra { max-width: 0; opacity: 0; }
+  .hx-head.is-compact .hx-head__nav { gap: var(--space-6); }
+  @media (max-width: 767.98px) {
+    /* The phone bar keeps its height and padding when compact; only the width tightens */
+    .hx-head, .hx-head.is-compact { top: 12px; width: calc(100% - 24px); height: 56px; padding: 0 4px 0 14px; }
+    .hx-head__nav { display: none; }
+    .hx-head__menu { display: inline-flex; }
+    .hx-head.is-compact { width: 220px; }
+  }
+
+  /* Phone menu (not designed): plain full-height list */
+  html.is-locked { overflow: hidden; }
+  .pm { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 12px 16px 24px; border: 0; background: var(--bg); color: var(--ink); flex-direction: column; gap: var(--space-8); }
+  .pm[open] { display: flex; }
+  .pm::backdrop { background: var(--bg); }
+  .pm__top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px 0 14px; }
+  .pm__close { display: inline-flex; }
+  .pm__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+  .pm__list li { border-top: 1px solid var(--line); }
+  .pm__list a { display: block; padding: 16px 14px; color: var(--ink); font-size: 22px; line-height: 1.25; font-weight: 500; text-decoration: none; }
+</style>

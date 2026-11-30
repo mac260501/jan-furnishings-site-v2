@@ -100,7 +100,6 @@
   .jf :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-sm); }
   .jf-label { font-size: 13px; line-height: 1.3; font-weight: 500; letter-spacing: 0.04em; color: var(--gold-text); }
   .jf-muted { color: var(--ink-muted); }
-  [data-theme="charcoal"] .only-paper, [data-theme="paper"] .only-charcoal { display: none; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
   /* Button */
@@ -191,6 +190,9 @@
     .jf-sec { padding: var(--space-16) 0; }
   }
 }
+
+/* Logo variants per theme. Unlayered so component display rules cannot override it. */
+[data-theme="charcoal"] .only-paper, [data-theme="paper"] .only-charcoal { display: none; }
 
 @keyframes jf-spin { to { transform: rotate(360deg); } }
 @keyframes jf-rise { from { opacity: 0; transform: translateY(-4px); } }

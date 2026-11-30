@@ -1,0 +1,148 @@
+---
+/**
+ * 10. Footer. Paper. It is held in place behind the page, and the booking section lifts off it (its gold
+ * hem and cord are in Booking.astro). The hold is used only when the footer is shorter than the viewport;
+ * otherwise it scrolls normally. When 55% of it is uncovered, a gold rail draws across and "Jan Furnishings"
+ * lowers from it letter by letter, 38 ms apart.
+ * The wordmark is sized to its container: width / 7.24 on one line, or width / 5.34 for "Furnishings"
+ * when it runs over two lines on phones (CSS container units, so it needs no script).
+ * Ported from reference/assets/jf-close.css (.ft) and the footer part of reference/js/sections.js.
+ *
+ * Phone differences, as in the reference: no symbol, a WhatsApp link beside the button, no Contact column,
+ * and the wordmark on two lines.
+ */
+import Arrow from '../shared/Arrow.astro';
+import { footer, site } from '../../content/site';
+
+const one = ['J', 'a', 'n', ' ', 'F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
+const lineA = ['J', 'a', 'n'];
+const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
+---
+
+<footer class="ft" data-theme="paper" data-footer>
+  <div class="jf-wrap">
+    <div class="ft__top">
+      <div class="ft__lead">
+        <img class="ft__symbol" src="/brand/jf-symbol.svg" alt="" width="54" height="36" />
+        <p class="ft__say">{footer.say}</p>
+        <p class="ft__sub">{footer.sub}</p>
+        <div class="ft__acts">
+          <a class="jf-btn jf-btn--primary" href={footer.cta.href}>{footer.cta.label} <Arrow class="jf-btn__arrow" /></a>
+          <a class="jf-link ft__wa" href={footer.whatsapp.href}>{footer.whatsapp.label} <Arrow class="jf-link__arrow" /></a>
+        </div>
+      </div>
+      <nav class="ft__cols" aria-label={footer.navLabel}>
+        {footer.columns.map((col, i) => (
+          <div class={i === 2 ? 'ft__col--contact' : undefined}>
+            <h3 class="ft__h">{col.heading}</h3>
+            <ul class="ft__list">
+              {col.items.map((item) => ('href' in item ? <li><a href={item.href}>{item.label}</a></li> : <li><span>{item.label}</span></li>))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
+    <div class="ft__mark" role="img" aria-label={site.name}>
+      <div class="ft__rail"></div>
+      <p class="ft__word ft__word--one" aria-hidden="true">
+        {one.map((ch, i) => (ch === ' ' ? <span class="sp"></span> : <span style={`--i: ${i}`}>{ch}</span>))}
+      </p>
+      <p class="ft__word ft__word--two" aria-hidden="true">{lineA.map((ch, i) => <span style={`--i: ${i}`}>{ch}</span>)}</p>
+      <p class="ft__word ft__word--two" aria-hidden="true">{lineB.map((ch, i) => <span style={`--i: ${i + 3}`}>{ch}</span>)}</p>
+    </div>
+    <div class="ft__base">
+      <span>{footer.copyright}</span>
+      <span class="ft__lang">
+        {footer.languages.map((l) => (
+          <a href={l.href} aria-current={'current' in l ? 'true' : undefined} lang={'lang' in l ? l.lang : undefined}>{l.label}</a>
+        ))}
+      </span>
+      <a class="ft__up" href={footer.up.href}>{footer.up.label} <Arrow /></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const foot = document.querySelector<HTMLElement>('[data-footer]');
+  const above = document.querySelector<HTMLElement>('.ft-above');
+  if (foot && above) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let queued = false;
+    let on: boolean | null = null;
+    const frame = () => {
+      queued = false;
+      const fh = foot.offsetHeight, H = innerHeight;
+      /* Hold the footer behind the page only when it fits in the viewport */
+      foot.classList.toggle('is-held', fh < H);
+      /* How much of it the page has uncovered */
+      const shown = (H - above.getBoundingClientRect().bottom) / fh;
+      const next = still || shown > 0.55;
+      if (next !== on) { on = next; foot.classList.toggle('is-on', next); }
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    new ResizeObserver(ask).observe(foot);
+    frame();
+  }
+</script>
+
+<style is:global>
+  /* The page lifts off the footer: the footer sticks to the bottom of the viewport behind it */
+  .ft { position: relative; z-index: 0; background: var(--bg); color: var(--ink); padding: 104px 0 28px; }
+  .ft.is-held { position: sticky; bottom: 0; }
+  .ft__top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
+  .ft__lead { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .ft__lead img { display: block; height: 36px; width: auto; margin-bottom: 8px; }
+  .ft__say { margin: 0; max-width: 14ch; font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
+  .ft__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .ft__wa { display: none; }
+  .ft__sub { margin: 0 0 8px; font-size: 17px; line-height: 1.5; color: var(--ink-muted); }
+  .ft__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+  .ft__h { margin: 0 0 14px; font-size: 13px; font-weight: 500; letter-spacing: 0.04em; color: var(--gold-text); }
+  .ft__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 16px; }
+  .ft__list a, .ft__base a { color: var(--ink); text-decoration: none; background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 1px no-repeat; padding-bottom: 2px; transition: background-size var(--jf-quick) var(--jf-ease); }
+  .ft__list a:hover, .ft__base a:hover { background-size: 100% 1px; }
+  .ft__list span { color: var(--ink-muted); }
+
+  .ft__mark { margin-top: 88px; container-type: inline-size; }
+  .ft__rail { height: 2px; background: var(--gold); transform-origin: left; }
+  .ft__word { margin: 0; overflow: hidden; padding: 0.1em 0 0.2em; font-weight: 700; font-size: calc(100cqw / 7.24); line-height: 0.86; letter-spacing: -0.02em; white-space: nowrap; color: var(--ink); }
+  .ft__word span { display: inline-block; }
+  .ft__word .sp { width: 0.236em; }
+  .ft__word--two { display: none; }
+  /* The rail draws and the letters lower once 55% is uncovered; armed only once scripts run */
+  .js-on .ft__rail { transform: scaleX(0); transition: transform 500ms var(--jf-ease-in-out); }
+  .js-on .ft__word span { transform: translateY(-165%); transition: transform 500ms var(--jf-ease-in-out); }
+  .js-on .ft.is-on .ft__rail { transform: none; transition-duration: 900ms; }
+  .js-on .ft.is-on .ft__word span { transform: none; transition: transform 1100ms var(--jf-ease) calc(var(--i) * 38ms + 350ms); }
+
+  .ft__base { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-muted); }
+  .ft__lang { display: inline-flex; gap: 14px; }
+  .ft__lang [aria-current] { color: var(--ink); font-weight: 500; }
+  .ft__up { display: inline-flex; align-items: center; gap: 8px; }
+  .ft__up svg { width: 14px; height: 14px; transform: rotate(-90deg); transition: transform var(--jf-quick) var(--jf-ease); }
+  .ft__up:hover svg { transform: rotate(-90deg) translateX(3px); }
+
+  @media (max-width: 767.98px) {
+    .ft { padding: 56px 0 20px; }
+    .ft__top { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .ft__lead { gap: 12px; }
+    .ft__symbol { display: none !important; }
+    .ft__wa { display: inline-flex; }
+    .ft__list { gap: 8px; font-size: 15px; }
+    .ft__h { margin-bottom: 10px; }
+    .ft__say { font-size: 26px; }
+    .ft__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
+    .ft__col--contact { display: none; }
+    .ft__mark { margin-top: 40px; }
+    .ft__word--one { display: none; }
+    .ft__word--two { display: block; font-size: calc(100cqw / 5.34); padding-bottom: 0; }
+    .ft__word--two + .ft__word--two { padding-top: 0; padding-bottom: 0.26em; }
+    .ft__base { flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; padding-top: 14px; font-size: 13px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ft__rail, .ft__word span { transition: none !important; }
+  }
+</style>

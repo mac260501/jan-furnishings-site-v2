@@ -46,21 +46,92 @@ import { photo } from '../../content/media';
 </div>
 
 <script>
+  /*
+   * The wide pane. The reference animates flex-grow (900 ms, the brand ease), which moves the panes in
+   * layout and counts as layout shift. Here each pane keeps a fixed layout position and only its size
+   * and translate change: this script replays the same flex arithmetic frame by frame
+   * (size = free space x grow / total grow, grow eased with cubic-bezier(0.22, 1, 0.36, 1)),
+   * so every frame matches the reference while nothing shifts.
+   */
   const hx = document.querySelector<HTMLElement>('[data-hero]');
   if (hx) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const phone = matchMedia('(max-width: 767.98px)');
     const panes = Array.from(hx.querySelectorAll<HTMLElement>('.hx-pane'));
     const trio = hx.querySelector<HTMLElement>('.hx-trio')!;
     const every = Number(hx.dataset.cycle) || 2500;
+    const DUR = 900;
+
+    /* cubic-bezier(0.22, 1, 0.36, 1), solved for x like the browser does */
+    const bez = (x1: number, y1: number, x2: number, y2: number) => {
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+      const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      const sx = (t: number) => ((ax * t + bx) * t + cx) * t;
+      const sy = (t: number) => ((ay * t + by) * t + cy) * t;
+      const dx = (t: number) => (3 * ax * t + 2 * bx) * t + cx;
+      return (x: number) => {
+        let t = x;
+        for (let i = 0; i < 8; i++) { const e = sx(t) - x; if (Math.abs(e) < 1e-6) break; const d = dx(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+        if (Math.abs(sx(t) - x) > 1e-4) { let lo = 0, hi = 1; t = x; while (hi - lo > 1e-6) { if (sx(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; } }
+        return sy(t);
+      };
+    };
+    const ease = bez(0.22, 1, 0.36, 1);
+
+    const wide = () => (phone.matches ? 2.1 : 2.3);
+    const gap = () => (phone.matches ? 4 : 6);
+    const targetFor = (i: number): number[] => panes.map((_, k) => (k === i ? wide() : 1));
+    let grow = targetFor(0), from = grow.slice(), to = grow.slice(), t0 = 0, raf = 0;
+
+    /* Sizes and offsets for a set of grow factors, as flex: 1 1 0 would lay them out */
+    const layout = (g: number[]) => {
+      const total = phone.matches ? trio.clientHeight : trio.clientWidth;
+      const free = total - gap() * (panes.length - 1);
+      const sum = g.reduce((a, b) => a + b, 0);
+      let at = 0;
+      return g.map((v) => { const size = (free * v) / sum; const start = at; at += size + gap(); return { start, size }; });
+    };
+    const apply = () => {
+      const now = layout(grow), base = layout(targetFor(0));
+      panes.forEach((p, i) => {
+        const d = now[i].start - base[i].start;
+        if (phone.matches) {
+          p.style.setProperty('--ph', `${now[i].size}px`);
+          p.style.setProperty('--dy', `${d}px`);
+          p.style.setProperty('--dt', `${now[i].size - base[i].size}px`);
+          p.style.removeProperty('--pw'); p.style.removeProperty('--dx');
+        } else {
+          p.style.setProperty('--pw', `${now[i].size}px`);
+          p.style.setProperty('--dx', `${d}px`);
+          p.style.removeProperty('--ph'); p.style.removeProperty('--dy'); p.style.removeProperty('--dt');
+        }
+      });
+    };
+    const step = (now: number) => {
+      const x = still ? 1 : Math.min(1, (now - t0) / DUR);
+      const e = ease(x);
+      grow = from.map((f, k) => f + (to[k] - f) * e);
+      apply();
+      raf = x < 1 ? requestAnimationFrame(step) : 0;
+    };
+
     let active = 0;
     let hold = false;
-    const pane = (i: number) => { active = i; panes.forEach((p, k) => p.classList.toggle('is-on', k === i)); };
-    pane(0);
+    const pane = (i: number) => {
+      active = i;
+      panes.forEach((p, k) => p.classList.toggle('is-on', k === i));
+      from = grow.slice(); to = targetFor(i); t0 = performance.now();
+      if (!raf) raf = requestAnimationFrame(step);
+    };
     panes.forEach((p, i) => {
       p.addEventListener('mouseenter', () => { hold = true; pane(i); });
       p.addEventListener('focus', () => { hold = true; pane(i); });
     });
     trio.addEventListener('mouseleave', () => { hold = false; });
+    const resize = () => { grow = targetFor(active); from = grow.slice(); to = grow.slice(); apply(); };
+    new ResizeObserver(resize).observe(trio);
+    phone.addEventListener('change', resize);
+    apply();
     if (!still) setInterval(() => { if (!hold) pane((active + 1) % panes.length); }, every);
     hx.classList.add('js-on');
     setTimeout(() => hx.classList.add('is-ready'), 250);
@@ -71,9 +142,14 @@ import { photo } from '../../content/media';
   .hx { position: relative; overflow: hidden; width: 100%; height: 100svh; min-height: 620px; }
 
   /* Three windows */
-  .hx-trio { position: absolute; inset: 0; display: flex; gap: 6px; background: var(--bg); }
-  .hx-pane { position: relative; display: block; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; color: inherit; text-decoration: none; transition: flex-grow 900ms var(--jf-ease); }
-  .hx-pane.is-on { flex-grow: 2.3; }
+  /* The panes sit at fixed layout positions (the first pane wide, as on load); the script changes only their
+     size and translate, so the wide-pane change never counts as layout shift. Without the script these
+     defaults are the reference's first state. cq units refer to the trio. */
+  .hx-trio { position: absolute; inset: 0; background: var(--bg); container-type: size; }
+  .hx-pane { position: absolute; top: 0; left: var(--x0); width: var(--pw, var(--pw0)); height: 100%; translate: var(--dx, 0px) 0; display: block; overflow: hidden; color: inherit; text-decoration: none; }
+  .hx-pane:nth-child(1) { --x0: 0px; --pw0: calc((100cqw - 12px) * 2.3 / 4.3); }
+  .hx-pane:nth-child(2) { --x0: calc((100cqw - 12px) * 2.3 / 4.3 + 6px); --pw0: calc((100cqw - 12px) / 4.3); }
+  .hx-pane:nth-child(3) { --x0: calc((100cqw - 12px) * 3.3 / 4.3 + 12px); --pw0: calc((100cqw - 12px) / 4.3); }
   .hx-pane img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); filter: brightness(0.84); transition: transform 1400ms var(--jf-ease), filter 900ms var(--jf-ease); }
   .hx-pane.is-on img { transform: none; filter: none; }
   .hx-tag { position: absolute; z-index: 3; left: 20px; top: 104px; display: flex; flex-direction: column; padding: 14px 18px 16px; background: var(--bg); color: var(--ink); max-width: calc(100% - 40px); }
@@ -105,9 +181,13 @@ import { photo } from '../../content/media';
     .hx-plate { position: relative; left: auto; bottom: auto; width: auto; padding: 24px 24px 28px; gap: 16px; }
     .hx-plate .jf-display { font-size: 36px; }
     .hx-plate .jf-btn { flex: 1 1 auto; }
-    .hx-trio { position: relative; inset: auto; flex: 1 1 0; min-height: 0; flex-direction: column; gap: 4px; }
-    .hx-pane.is-on { flex-grow: 2.1; }
-    .hx-tag { top: auto; left: 12px; bottom: 12px; padding: 10px 14px 12px; }
+    .hx-trio { position: relative; inset: auto; flex: 1 1 0; min-height: 0; }
+    .hx-pane { left: 0; top: var(--y0); width: 100%; height: var(--ph, var(--ph0)); translate: 0 var(--dy, 0px); }
+    .hx-pane:nth-child(1) { --y0: 0px; --ph0: calc((100cqh - 8px) * 2.1 / 4.1); }
+    .hx-pane:nth-child(2) { --y0: calc((100cqh - 8px) * 2.1 / 4.1 + 4px); --ph0: calc((100cqh - 8px) / 4.1); }
+    .hx-pane:nth-child(3) { --y0: calc((100cqh - 8px) * 3.1 / 4.1 + 8px); --ph0: calc((100cqh - 8px) / 4.1); }
+    /* The tag hangs 12px above the pane's bottom edge: placed at the first state's bottom and moved by translate */
+    .hx-tag { top: calc(var(--ph0) - 12px); left: 12px; bottom: auto; padding: 10px 14px 12px; translate: 0 calc(-100% + var(--dt, 0px)); }
     .hx-tag__name { font-size: 18px; }
     .js-on .hx-pane::after { transform-origin: left; }
     .js-on.is-ready .hx-pane::after { transform: scaleX(0); }

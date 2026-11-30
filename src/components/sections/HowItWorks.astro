@@ -1,0 +1,198 @@
+---
+/**
+ * 4. How it works. Intro pinned on the left; four steps on a vertical line. The gold fill and the dot
+ * track the vertical middle of the viewport. A step turns on when its marker reaches the middle and off
+ * again on the way back up. Ported from reference/assets/jf-how.css and reference/js/home.js.
+ *
+ * Structure note: the reference puts the rail spans directly inside the <ol>, which is invalid HTML.
+ * Here they sit in a wrapper (.hw__list) with the <ol> inside, which gives the same layout.
+ */
+import { Picture } from 'astro:assets';
+import Arrow from '../shared/Arrow.astro';
+import { how } from '../../content/site';
+import { photo } from '../../content/media';
+
+const [s1, s2, s3, s4] = how.steps;
+---
+
+<section class="hw-sec" id="how-it-works">
+  <div class="jf-wrap hw" data-how>
+    <div class="hw__intro">
+      <span class="jf-label">{how.label}</span>
+      <h2 class="jf-h1" style="max-width: 13ch">{how.heading}</h2>
+      <p class="jf-lead">{how.lead}</p>
+      <a class="jf-btn jf-btn--primary" href={how.cta.href} style="align-self: flex-start; margin-top: 4px">{how.cta.label} <Arrow class="jf-btn__arrow" /></a>
+    </div>
+    <div class="hw__list">
+      <span class="hw__rail" aria-hidden="true"><span class="hw__fill" style="transform: scaleY(0)"></span></span>
+      <span class="hw__head" aria-hidden="true" style="transform: translateY(0%)"><i></i></span>
+      <ol class="hw__steps">
+        <li class="hw__step">
+          <span class="hw__dot">{s1.num}</span>
+          <div class="hw__body">
+            <h3 class="hw__title">{s1.title}</h3>
+            <p class="hw__text">{s1.text}</p>
+            <div class="hw__art hw-chat" aria-hidden="true">
+              <div class="hw-chat__msg hw-chat__msg--out">{s1.chat.out}</div>
+              <div class="hw-chat__msg"><span class="hw-chat__who">{s1.chat.who}</span>{s1.chat.reply}</div>
+            </div>
+          </div>
+        </li>
+        <li class="hw__step">
+          <span class="hw__dot">{s2.num}</span>
+          <div class="hw__body">
+            <h3 class="hw__title">{s2.title}</h3>
+            <p class="hw__text">{s2.text}</p>
+            <svg class="hw__art hw-measure" viewBox="0 0 380 250" role="img" aria-label={s2.measure.label}>
+              <rect class="hw-measure__frame" x="40" y="46" width="250" height="190"></rect>
+              <path class="hw-measure__bar" d="M165 46 V236 M40 141 H290"></path>
+              <path class="hw-measure__dim" pathLength="1" d="M40 22 H290 M40 14 V30 M290 14 V30"></path>
+              <path class="hw-measure__dim hw-measure__dim--v" pathLength="1" d="M318 46 V236 M310 46 H326 M310 236 H326"></path>
+              <text class="hw-measure__num" x="165" y="12" text-anchor="middle">{s2.measure.width}</text>
+              <text class="hw-measure__num hw-measure__num--v" x="334" y="146">{s2.measure.height}</text>
+            </svg>
+          </div>
+        </li>
+        <li class="hw__step">
+          <span class="hw__dot">{s3.num}</span>
+          <div class="hw__body">
+            <h3 class="hw__title">{s3.title}</h3>
+            <p class="hw__text">{s3.text}</p>
+            <div class="hw__art hw-cloth" aria-hidden="true">
+              {s3.swatches.map((s) => (
+                <div class="hw-cloth__item"><span class="hw-cloth__swatch" style={`background: ${s.colour}`}><span></span><span></span><span></span><span></span><span></span></span>{s.name}</div>
+              ))}
+            </div>
+          </div>
+        </li>
+        <li class="hw__step">
+          <span class="hw__dot">{s4.num}</span>
+          <div class="hw__body">
+            <h3 class="hw__title">{s4.title}</h3>
+            <p class="hw__text">{s4.text}</p>
+            <figure class="hw__art jf-photo">
+              <div class="jf-photo__media" style="aspect-ratio: 4 / 3">
+                <Picture
+                  src={photo(s4.photo.src)}
+                  alt={s4.photo.alt}
+                  widths={[360, 460, 720, 920]}
+                  sizes="(max-width: 767px) calc(100vw - 120px), 460px"
+                  formats={['avif', 'webp']}
+                />
+              </div>
+              <figcaption class="jf-photo__caption">{s4.photo.caption}</figcaption>
+            </figure>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-how]');
+  if (root) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const list = root.querySelector<HTMLElement>('.hw__list')!;
+    const fill = root.querySelector<HTMLElement>('.hw__fill')!;
+    const dot = root.querySelector<HTMLElement>('.hw__head')!;
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('.hw__step'));
+    const photo = root.querySelector<HTMLElement>('.jf-photo');
+
+    /* The line, the dot and the steps follow the middle of the screen, both ways */
+    const how = () => {
+      /* Read everything first, then write, so the browser lays out once per frame */
+      const b = list.getBoundingClientRect();
+      const tops = steps.map((s) => s.offsetTop);
+      const len = Math.max(b.height - 40, 1);
+      let y = innerHeight * 0.5 - b.top - 20;
+      y = still ? len : Math.min(len, Math.max(0, y));
+      const p = y / len;
+      fill.style.transform = `scaleY(${p.toFixed(4)})`;
+      dot.style.transform = `translateY(${(p * 100).toFixed(2)}%)`;
+      dot.classList.toggle('is-idle', p <= 0 || p >= 1);
+      steps.forEach((s, i) => s.classList.toggle('is-on', y >= tops[i] - 6));
+      if (photo) photo.classList.toggle('is-in', y >= tops[3] + 140);
+    };
+
+    let queued = false;
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; how(); }); } };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    how();
+  }
+</script>
+
+<style is:global>
+  .hw-sec { padding: 120px 0; }
+  .hw { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-24); align-items: start; }
+  .hw__intro { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 20px; }
+  .hw__list { position: relative; }
+  .hw__steps { margin: 0; padding: 0; list-style: none; }
+  .hw__rail { position: absolute; left: 19px; top: 20px; bottom: 20px; width: 2px; background: var(--line); overflow: hidden; }
+  .hw__fill { position: absolute; inset: 0; background: var(--gold); transform-origin: top; transition: transform 120ms linear; }
+  .hw__head { position: absolute; z-index: 0; left: 19px; top: 20px; bottom: 20px; width: 2px; pointer-events: none; transition: transform 120ms linear; }
+  .hw__head i { position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: var(--radius-full); background: var(--gold); box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 20%, transparent); transition: opacity var(--jf-quick) var(--jf-ease), transform var(--jf-quick) var(--jf-ease); }
+  .hw__head.is-idle i { opacity: 0; transform: scale(0.4); }
+  .hw__step { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-8); padding-bottom: 104px; }
+  .hw__step:last-child { padding-bottom: 0; }
+  .hw__dot { position: relative; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink-muted); font: 500 13px/1 var(--font-sans); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; transition: border-color var(--jf-calm) var(--jf-ease), color var(--jf-calm) var(--jf-ease), transform var(--jf-calm) var(--jf-ease); }
+  .hw__step.is-on .hw__dot { border-color: var(--gold); color: var(--gold-text); }
+  .hw__body { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; transition: opacity 800ms var(--jf-ease), transform 800ms var(--jf-ease); }
+  /* Steps wait faded until reached; armed only once scripts run, so without them every step shows */
+  .js-on .hw__body { opacity: 0.3; transform: translateY(18px); }
+  .hw__step.is-on .hw__body { opacity: 1; transform: none; }
+  .hw__title { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
+  .hw__text { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-muted); max-width: 44ch; }
+  .hw__art { margin-top: 20px; max-width: 460px; }
+
+  /* 01: a message and its reply */
+  .hw-chat { display: flex; flex-direction: column; gap: 10px; }
+  .hw-chat__msg { max-width: 300px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); font-size: 15px; line-height: 1.45; transition: opacity 600ms var(--jf-ease), transform 600ms var(--jf-ease); }
+  .js-on .hw-chat__msg { opacity: 0; transform: translateY(10px); }
+  .hw-chat__msg--out { align-self: flex-end; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .hw-chat__who { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--gold-text); }
+  .js-on .is-on .hw-chat__msg { opacity: 1; transform: none; transition-delay: 350ms; }
+  .js-on .is-on .hw-chat__msg + .hw-chat__msg { transition-delay: 1100ms; }
+
+  /* 02: a window being measured */
+  .hw-measure { display: block; width: 100%; max-width: 380px; height: auto; overflow: visible; }
+  .hw-measure__frame { fill: var(--bg-raised); stroke: var(--line-strong); stroke-width: 1.5; }
+  .hw-measure__bar { stroke: var(--line-strong); stroke-width: 1.5; }
+  .hw-measure__dim { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 1; transition: stroke-dashoffset 1100ms var(--jf-ease-in-out) 350ms; }
+  .hw-measure__dim--v { transition-delay: 900ms; }
+  .js-on .hw-measure__dim { stroke-dashoffset: 1; }
+  .hw-measure__num { fill: var(--ink); font: 500 14px var(--font-sans); font-variant-numeric: tabular-nums; transition: opacity 500ms var(--jf-ease) 1250ms; }
+  .hw-measure__num--v { transition-delay: 1800ms; }
+  .js-on .hw-measure__num { opacity: 0; }
+  .js-on .is-on .hw-measure__dim { stroke-dashoffset: 0; }
+  .js-on .is-on .hw-measure__num { opacity: 1; }
+
+  /* 03: the three fabrics */
+  .hw-cloth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .hw-cloth__item { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-muted); transition: opacity 700ms var(--jf-ease), transform 700ms var(--jf-ease); }
+  .js-on .hw-cloth__item { opacity: 0; transform: translateY(22px); }
+  .hw-cloth__swatch { height: 150px; border: 1px solid var(--line); display: flex; }
+  .hw-cloth__swatch span { flex: 1 1 0; border-right: 1px solid rgba(28, 27, 25, 0.10); }
+  .hw-cloth__swatch span:last-child { border-right: 0; }
+  .js-on .is-on .hw-cloth__item { opacity: 1; transform: none; transition-delay: 300ms; }
+  .js-on .is-on .hw-cloth__item:nth-child(2) { transition-delay: 480ms; }
+  .js-on .is-on .hw-cloth__item:nth-child(3) { transition-delay: 660ms; }
+
+  @media (max-width: 767.98px) {
+    .hw-sec { padding: 64px 0; }
+    .hw { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+    .hw__intro { position: static; }
+    /* In the reference the last step keeps its padding on phones too */
+    .hw__step, .hw__step:last-child { gap: var(--space-4); padding-bottom: 64px; }
+    .hw__title { font-size: 24px; }
+    .hw__text { font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hw__head { display: none; }
+    .js-on .hw__body, .js-on .hw-chat__msg, .js-on .hw-cloth__item { opacity: 1; transform: none; }
+    .js-on .hw-measure__dim { stroke-dashoffset: 0; }
+    .js-on .hw-measure__num { opacity: 1; }
+  }
+</style>

@@ -1,0 +1,16 @@
+/* Copied unchanged from tokens/tokens.css (colours, spacing, radii, fonts, motion). Edit tokens/ and copy again. */
+/* Jan Furnishings: tokens, components and page layout helpers for the website mockups */
+:root,[data-theme="paper"]{--bg:#f7f4ee;--bg-raised:#fdfcf9;--ink:#1c1b19;--ink-muted:#55514a;--line:#ddd6c9;--line-strong:#8a8377;--gold:#9e7422;--gold-text:#85601a;--action:#b8452a;--action-hover:#9f3a22;--on-action:#ffffff;--action-text:#b8452a;--danger:#a3271f;--focus:var(--ink);}
+[data-theme="charcoal"]{--bg:#1c1b19;--bg-raised:#262522;--ink:#f7f4ee;--ink-muted:#b5afa5;--line:#3a3833;--line-strong:#8c867b;--gold:#cc9c3c;--gold-text:#cc9c3c;--action:#c64b2b;--action-hover:#b04225;--on-action:#ffffff;--action-text:#e8805f;--danger:#f08a7e;--focus:var(--ink);}
+:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;--space-32:128px;--radius-none:0px;--radius-sm:4px;--radius-full:999px;--page-max:1200px;--measure:62ch;--font-sans:"IBM Plex Sans", system-ui, sans-serif;--font-arabic:"Noto Sans Arabic", "IBM Plex Sans", sans-serif;}
+/* Jan Furnishings components. Colours, type, spacing and radius come from tokens.json. Motion values live here. */
+
+:root {
+  --jf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --jf-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --jf-instant: 120ms;
+  --jf-quick: 220ms;
+  --jf-calm: 480ms;
+  --jf-reveal: 900ms;
+  --jf-press: 0.97;
+}

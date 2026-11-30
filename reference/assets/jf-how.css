@@ -1,0 +1,54 @@
+/* Jan Furnishings: How it works, a top-down timeline that fills as the page scrolls */
+.hw { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-24); align-items: start; }
+.hw__intro { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 20px; }
+.hw__list { position: relative; margin: 0; padding: 0; list-style: none; }
+.hw__rail { position: absolute; left: 19px; top: 20px; bottom: 20px; width: 2px; background: var(--line); overflow: hidden; }
+.hw__fill { position: absolute; inset: 0; background: var(--gold); transform-origin: top; transition: transform 120ms linear; }
+.hw__head { position: absolute; z-index: 0; left: 19px; top: 20px; bottom: 20px; width: 2px; pointer-events: none; transition: transform 120ms linear; }
+.hw__head i { position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: var(--radius-pill, 999px); background: var(--gold); box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 20%, transparent); transition: opacity var(--jf-quick) var(--jf-ease), transform var(--jf-quick) var(--jf-ease); }
+.hw__head.is-idle i { opacity: 0; transform: scale(0.4); }
+.hw__step { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-8); padding-bottom: 104px; }
+.hw__step:last-child { padding-bottom: 0; }
+.hw__dot { position: relative; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink-muted); font: 500 13px/1 var(--font-sans); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; transition: border-color var(--jf-calm) var(--jf-ease), color var(--jf-calm) var(--jf-ease), transform var(--jf-calm) var(--jf-ease); }
+.hw__step.is-on .hw__dot { border-color: var(--gold); color: var(--gold-text); }
+.hw__body { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; opacity: 0.3; transform: translateY(18px); transition: opacity 800ms var(--jf-ease), transform 800ms var(--jf-ease); }
+.hw__step.is-on .hw__body { opacity: 1; transform: none; }
+.hw__title { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
+.hw__text { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-muted); max-width: 44ch; }
+.hw__art { margin-top: 20px; max-width: 460px; }
+
+/* 01: a message and its reply */
+.hw-chat { display: flex; flex-direction: column; gap: 10px; }
+.hw-chat__msg { max-width: 300px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); font-size: 15px; line-height: 1.45; opacity: 0; transform: translateY(10px); transition: opacity 600ms var(--jf-ease), transform 600ms var(--jf-ease); }
+.hw-chat__msg--out { align-self: flex-end; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.hw-chat__who { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--gold-text); }
+.is-on .hw-chat__msg { opacity: 1; transform: none; transition-delay: 350ms; }
+.is-on .hw-chat__msg + .hw-chat__msg { transition-delay: 1100ms; }
+
+/* 02: a window being measured */
+.hw-measure { display: block; width: 100%; max-width: 380px; height: auto; overflow: visible; }
+.hw-measure__frame { fill: var(--bg-raised); stroke: var(--line-strong); stroke-width: 1.5; }
+.hw-measure__bar { stroke: var(--line-strong); stroke-width: 1.5; }
+.hw-measure__dim { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1100ms var(--jf-ease-in-out) 350ms; }
+.hw-measure__dim--v { transition-delay: 900ms; }
+.hw-measure__num { fill: var(--ink); font: 500 14px var(--font-sans); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 500ms var(--jf-ease) 1250ms; }
+.hw-measure__num--v { transition-delay: 1800ms; }
+.is-on .hw-measure__dim { stroke-dashoffset: 0; }
+.is-on .hw-measure__num { opacity: 1; }
+
+/* 03: the three fabrics */
+.hw-cloth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hw-cloth__item { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-muted); opacity: 0; transform: translateY(22px); transition: opacity 700ms var(--jf-ease), transform 700ms var(--jf-ease); }
+.hw-cloth__swatch { height: 150px; border: 1px solid var(--line); display: flex; }
+.hw-cloth__swatch span { flex: 1 1 0; border-right: 1px solid rgba(28, 27, 25, 0.10); }
+.hw-cloth__swatch span:last-child { border-right: 0; }
+.is-on .hw-cloth__item { opacity: 1; transform: none; transition-delay: 300ms; }
+.is-on .hw-cloth__item:nth-child(2) { transition-delay: 480ms; }
+.is-on .hw-cloth__item:nth-child(3) { transition-delay: 660ms; }
+
+.hw--m { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+.hw--m .hw__intro { position: static; }
+.hw--m .hw__step { gap: var(--space-4); padding-bottom: 64px; }
+.hw--m .hw__title { font-size: 24px; }
+.hw--m .hw__text { font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .hw__head { display: none; } .hw__body, .hw-chat__msg, .hw-cloth__item { opacity: 1; transform: none; } .hw-measure__dim { stroke-dashoffset: 0; } .hw-measure__num { opacity: 1; } }

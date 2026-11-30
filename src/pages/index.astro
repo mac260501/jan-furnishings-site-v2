@@ -8,6 +8,7 @@ import Pricing from '../components/sections/Pricing.astro';
 import RecentInstalls from '../components/sections/RecentInstalls.astro';
 import OnePointOfContact from '../components/sections/OnePointOfContact.astro';
 import Questions from '../components/sections/Questions.astro';
+import Booking from '../components/sections/Booking.astro';
 ---
 
 <BaseLayout>
@@ -19,6 +20,5 @@ import Questions from '../components/sections/Questions.astro';
   <RecentInstalls />
   <OnePointOfContact />
   <Questions />
-  {/* TEMPORARY (replaced by Booking in step 7): room below the last section. */}
-  <div style="height: 100vh" aria-hidden="true"></div>
+  <Booking />
 </BaseLayout>

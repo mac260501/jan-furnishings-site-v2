@@ -391,6 +391,8 @@ export const booking = {
   },
   send: 'Book a visit',
   fine: 'Free, with no obligation to order.',
+  // PLACEHOLDER (not in the reference, needs sign-off): shown only if sending fails once delivery is wired.
+  sendError: 'We could not send your request. Please try again, or message us on WhatsApp.',
   done: {
     thanks: 'Thank you.',
     back: 'Change something',

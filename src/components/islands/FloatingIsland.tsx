@@ -26,6 +26,7 @@ const dayText = (d: Date) => `${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth
 export default function FloatingIsland({ copy, daysOff, bookHref }: { copy: Copy; daysOff: readonly number[]; bookHref: string }) {
   const [today, setToday] = useState<Date | null>(null);
   const [shown, setShown] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
@@ -45,7 +46,9 @@ export default function FloatingIsland({ copy, daysOff, bookHref }: { copy: Copy
   const later = (fn: () => void, ms: number) => { const t = window.setTimeout(fn, ms); timers.current.push(t); return t; };
   const flash = (set: (v: boolean) => void, ms: number) => { set(true); later(() => set(false), ms); };
 
-  const state = !shown ? 'hidden' : open ? 'open' : 'pill';
+  /* Keyboard focus shows it even where scrolling would hide it, so it can always be reached and used */
+  const visible = shown || focused;
+  const state = !visible ? 'hidden' : open ? 'open' : 'pill';
   const pickedDate = picked ? fromIso(picked) : null;
   const label = busy ?? (open ? copy.open : pickedDate ? `Book ${dayText(pickedDate)}` : copy.pill);
 
@@ -173,7 +176,8 @@ export default function FloatingIsland({ copy, daysOff, bookHref }: { copy: Copy
       data-theme={dark ? 'paper' : 'charcoal'}
       role="region"
       aria-label={copy.regionLabel}
-      inert={!shown}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) { setFocused(false); setOpen(false); } }}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(false); mainRef.current?.focus(); } }}

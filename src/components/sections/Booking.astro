@@ -125,6 +125,7 @@ import { booking } from '../../content/site';
   .bk__tick path { stroke-dasharray: 1; stroke-dashoffset: 1; }
   .bk[data-done] .bk__tick path { animation: bk-draw 500ms var(--jf-ease-in-out) 250ms forwards; }
   @keyframes bk-draw { to { stroke-dashoffset: 0; } }
+  .bk__thanks:focus-visible { outline: none; } /* focused only to announce the result; not a control */
   .bk__done h3 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
   .bk__done p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--ink-muted); }
   .bk__sum { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; margin: 4px 0; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px; }

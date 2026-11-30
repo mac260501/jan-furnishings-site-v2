@@ -71,11 +71,14 @@ const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
     let on: boolean | null = null;
     const frame = () => {
       queued = false;
-      const fh = foot.offsetHeight, H = innerHeight;
+      /* Read first, then write */
+      const fh = foot.offsetHeight, H = innerHeight, aboveBottom = above.getBoundingClientRect().bottom;
       /* Hold the footer behind the page only when it fits in the viewport */
       foot.classList.toggle('is-held', fh < H);
+      /* While the page fully covers it, keep it out of rendering (no hidden reflows or layout shifts) */
+      foot.classList.toggle('is-covered', fh < H && aboveBottom >= H);
       /* How much of it the page has uncovered */
-      const shown = (H - above.getBoundingClientRect().bottom) / fh;
+      const shown = (H - aboveBottom) / fh;
       const next = still || shown > 0.55;
       if (next !== on) { on = next; foot.classList.toggle('is-on', next); }
     };
@@ -91,6 +94,7 @@ const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
   /* The page lifts off the footer: the footer sticks to the bottom of the viewport behind it */
   .ft { position: relative; z-index: 0; background: var(--bg); color: var(--ink); padding: 104px 0 28px; }
   .ft.is-held { position: sticky; bottom: 0; }
+  .ft.is-held.is-covered { visibility: hidden; }
   .ft__top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
   .ft__lead { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
   .ft__lead img { display: block; height: 36px; width: auto; margin-bottom: 8px; }

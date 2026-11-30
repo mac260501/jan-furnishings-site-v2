@@ -92,8 +92,10 @@ const faq = {
   .fq__item[data-open] .fq__shade { transform: none; transition-duration: 520ms; }
   .fq__item[data-open] .fq__cord { transform: scaleY(2.34); transition-duration: 520ms; }
   .fq__item[data-open] .fq__bead { transform: translateY(12px); transition-duration: 520ms; }
-  .fq__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 360ms var(--jf-ease-in-out); }
-  .fq__item[data-open] .fq__panel { grid-template-rows: 1fr; transition-duration: 520ms; }
+  .fq__panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 360ms var(--jf-ease-in-out); }
+  /* Answers fold away only once scripts run; without them every answer shows */
+  .js-on .fq__panel { grid-template-rows: 0fr; }
+  .js-on .fq__item[data-open] .fq__panel { grid-template-rows: 1fr; transition-duration: 520ms; }
   .fq__clip { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
   .fq__sheet { flex: none; padding: 20px 24px 22px; background: var(--bg-raised); border-bottom: 2px solid var(--line-strong); }
   .fq__sheet p { margin: 0; max-width: 58ch; font-size: 17px; line-height: 1.6; color: var(--ink-muted); }

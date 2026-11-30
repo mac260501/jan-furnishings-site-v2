@@ -82,6 +82,8 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* Keep focused elements and anchor targets clear of the floating header (top) and the island (bottom) */
+  html { scroll-padding-top: 96px; scroll-padding-bottom: 104px; }
   body { margin: 0; background: #f7f4ee; }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 }

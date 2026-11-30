@@ -101,7 +101,9 @@ const [s1, s2, s3, s4] = how.steps;
 
     /* The line, the dot and the steps follow the middle of the screen, both ways */
     const how = () => {
+      /* Read everything first, then write, so the browser lays out once per frame */
       const b = list.getBoundingClientRect();
+      const tops = steps.map((s) => s.offsetTop);
       const len = Math.max(b.height - 40, 1);
       let y = innerHeight * 0.5 - b.top - 20;
       y = still ? len : Math.min(len, Math.max(0, y));
@@ -109,8 +111,8 @@ const [s1, s2, s3, s4] = how.steps;
       fill.style.transform = `scaleY(${p.toFixed(4)})`;
       dot.style.transform = `translateY(${(p * 100).toFixed(2)}%)`;
       dot.classList.toggle('is-idle', p <= 0 || p >= 1);
-      steps.forEach((s) => s.classList.toggle('is-on', y >= s.offsetTop - 6));
-      if (photo) photo.classList.toggle('is-in', y >= steps[3].offsetTop + 140);
+      steps.forEach((s, i) => s.classList.toggle('is-on', y >= tops[i] - 6));
+      if (photo) photo.classList.toggle('is-in', y >= tops[3] + 140);
     };
 
     let queued = false;
@@ -136,7 +138,9 @@ const [s1, s2, s3, s4] = how.steps;
   .hw__step:last-child { padding-bottom: 0; }
   .hw__dot { position: relative; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); color: var(--ink-muted); font: 500 13px/1 var(--font-sans); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; transition: border-color var(--jf-calm) var(--jf-ease), color var(--jf-calm) var(--jf-ease), transform var(--jf-calm) var(--jf-ease); }
   .hw__step.is-on .hw__dot { border-color: var(--gold); color: var(--gold-text); }
-  .hw__body { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; opacity: 0.3; transform: translateY(18px); transition: opacity 800ms var(--jf-ease), transform 800ms var(--jf-ease); }
+  .hw__body { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; transition: opacity 800ms var(--jf-ease), transform 800ms var(--jf-ease); }
+  /* Steps wait faded until reached; armed only once scripts run, so without them every step shows */
+  .js-on .hw__body { opacity: 0.3; transform: translateY(18px); }
   .hw__step.is-on .hw__body { opacity: 1; transform: none; }
   .hw__title { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
   .hw__text { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-muted); max-width: 44ch; }
@@ -144,32 +148,36 @@ const [s1, s2, s3, s4] = how.steps;
 
   /* 01: a message and its reply */
   .hw-chat { display: flex; flex-direction: column; gap: 10px; }
-  .hw-chat__msg { max-width: 300px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); font-size: 15px; line-height: 1.45; opacity: 0; transform: translateY(10px); transition: opacity 600ms var(--jf-ease), transform 600ms var(--jf-ease); }
+  .hw-chat__msg { max-width: 300px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); font-size: 15px; line-height: 1.45; transition: opacity 600ms var(--jf-ease), transform 600ms var(--jf-ease); }
+  .js-on .hw-chat__msg { opacity: 0; transform: translateY(10px); }
   .hw-chat__msg--out { align-self: flex-end; background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .hw-chat__who { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; color: var(--gold-text); }
-  .is-on .hw-chat__msg { opacity: 1; transform: none; transition-delay: 350ms; }
-  .is-on .hw-chat__msg + .hw-chat__msg { transition-delay: 1100ms; }
+  .js-on .is-on .hw-chat__msg { opacity: 1; transform: none; transition-delay: 350ms; }
+  .js-on .is-on .hw-chat__msg + .hw-chat__msg { transition-delay: 1100ms; }
 
   /* 02: a window being measured */
   .hw-measure { display: block; width: 100%; max-width: 380px; height: auto; overflow: visible; }
   .hw-measure__frame { fill: var(--bg-raised); stroke: var(--line-strong); stroke-width: 1.5; }
   .hw-measure__bar { stroke: var(--line-strong); stroke-width: 1.5; }
-  .hw-measure__dim { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1100ms var(--jf-ease-in-out) 350ms; }
+  .hw-measure__dim { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 1; transition: stroke-dashoffset 1100ms var(--jf-ease-in-out) 350ms; }
   .hw-measure__dim--v { transition-delay: 900ms; }
-  .hw-measure__num { fill: var(--ink); font: 500 14px var(--font-sans); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 500ms var(--jf-ease) 1250ms; }
+  .js-on .hw-measure__dim { stroke-dashoffset: 1; }
+  .hw-measure__num { fill: var(--ink); font: 500 14px var(--font-sans); font-variant-numeric: tabular-nums; transition: opacity 500ms var(--jf-ease) 1250ms; }
   .hw-measure__num--v { transition-delay: 1800ms; }
-  .is-on .hw-measure__dim { stroke-dashoffset: 0; }
-  .is-on .hw-measure__num { opacity: 1; }
+  .js-on .hw-measure__num { opacity: 0; }
+  .js-on .is-on .hw-measure__dim { stroke-dashoffset: 0; }
+  .js-on .is-on .hw-measure__num { opacity: 1; }
 
   /* 03: the three fabrics */
   .hw-cloth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .hw-cloth__item { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-muted); opacity: 0; transform: translateY(22px); transition: opacity 700ms var(--jf-ease), transform 700ms var(--jf-ease); }
+  .hw-cloth__item { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-muted); transition: opacity 700ms var(--jf-ease), transform 700ms var(--jf-ease); }
+  .js-on .hw-cloth__item { opacity: 0; transform: translateY(22px); }
   .hw-cloth__swatch { height: 150px; border: 1px solid var(--line); display: flex; }
   .hw-cloth__swatch span { flex: 1 1 0; border-right: 1px solid rgba(28, 27, 25, 0.10); }
   .hw-cloth__swatch span:last-child { border-right: 0; }
-  .is-on .hw-cloth__item { opacity: 1; transform: none; transition-delay: 300ms; }
-  .is-on .hw-cloth__item:nth-child(2) { transition-delay: 480ms; }
-  .is-on .hw-cloth__item:nth-child(3) { transition-delay: 660ms; }
+  .js-on .is-on .hw-cloth__item { opacity: 1; transform: none; transition-delay: 300ms; }
+  .js-on .is-on .hw-cloth__item:nth-child(2) { transition-delay: 480ms; }
+  .js-on .is-on .hw-cloth__item:nth-child(3) { transition-delay: 660ms; }
 
   @media (max-width: 767.98px) {
     .hw-sec { padding: 64px 0; }
@@ -183,8 +191,8 @@ const [s1, s2, s3, s4] = how.steps;
 
   @media (prefers-reduced-motion: reduce) {
     .hw__head { display: none; }
-    .hw__body, .hw-chat__msg, .hw-cloth__item { opacity: 1; transform: none; }
-    .hw-measure__dim { stroke-dashoffset: 0; }
-    .hw-measure__num { opacity: 1; }
+    .js-on .hw__body, .js-on .hw-chat__msg, .js-on .hw-cloth__item { opacity: 1; transform: none; }
+    .js-on .hw-measure__dim { stroke-dashoffset: 0; }
+    .js-on .hw-measure__num { opacity: 1; }
   }
 </style>

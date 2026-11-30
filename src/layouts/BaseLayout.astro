@@ -36,6 +36,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <div class="jf home" data-theme="paper" id="top">
       <script is:inline>document.currentScript.parentElement.classList.add('js-on');</script>
+      <a class="jf-btn jf-btn--primary jf-skip" href="#main">{site.skip}</a>
       <div class="ft-above">
         <slot />
       </div>
@@ -48,4 +49,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <style is:global>
   /* The page above the footer lifts off it (reference/assets/jf-close.css). */
   .ft-above { position: relative; z-index: 1; background: var(--bg); }
+  /* Skip link: out of sight until it receives keyboard focus */
+  .jf-skip { position: fixed; z-index: 40; top: 12px; left: 12px; transform: translateY(-200%); }
+  .jf-skip:focus-visible { transform: none; }
+  #main:focus { outline: none; } /* the skip link's target, not a control */
 </style>

@@ -41,6 +41,9 @@ const photos: RingPhoto[] = await Promise.all(
   .rc-sec { background: var(--bg); color: var(--ink); }
   .rc-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: end; margin-bottom: var(--space-6); }
   .rc-head__l { display: flex; flex-direction: column; gap: 16px; }
+  /* Stage sizes live here, not in the island, so the server-rendered page already has the right height on phones.
+     They must match DESKTOP and PHONE in InstallsRing.tsx. */
+  .rc { --w: 340px; --h: 425px; --p: 1600px; }
   .rc { position: relative; height: calc(var(--h) + 112px); perspective: var(--p); overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .rc.is-drag { cursor: grabbing; }
   .rc:focus-visible { outline-offset: -6px; }
@@ -68,7 +71,7 @@ const photos: RingPhoto[] = await Promise.all(
 
   @media (max-width: 767.98px) {
     .rc-head { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .rc { height: calc(var(--h) + 72px); }
+    .rc { --w: 220px; --h: 275px; --p: 380px; height: calc(var(--h) + 72px); }
     .rc-foot__row { gap: 8px; }
     .rc__caps { width: 206px; height: 60px; }
     .rc__cap b { font-size: 16px; }

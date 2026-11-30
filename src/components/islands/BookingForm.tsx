@@ -79,6 +79,9 @@ export default function BookingForm({ copy }: { copy: Copy }) {
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState<null | { thanks: string; msg: string; rows: [string, string][] }>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const thanksRef = useRef<HTMLHeadingElement>(null);
+  const sendRef = useRef<HTMLButtonElement>(null);
+  const backFocus = useRef(false);
   const telRef = useRef<HTMLInputElement>(null);
   const otherRef = useRef<HTMLInputElement>(null);
 
@@ -104,6 +107,11 @@ export default function BookingForm({ copy }: { copy: Copy }) {
     });
     return () => { offDay(); offOpen(); };
   }, []);
+  /* After sending, move focus to the thank-you; after "Change something", back to the button */
+  useEffect(() => {
+    if (done) thanksRef.current?.focus({ preventScroll: true });
+    else if (backFocus.current) { backFocus.current = false; sendRef.current?.focus({ preventScroll: true }); }
+  }, [done]);
   const firstPick = useRef(true);
   useEffect(() => {
     /* Skip the first run, so mounting the form never clears a day the island picked earlier */
@@ -150,6 +158,7 @@ export default function BookingForm({ copy }: { copy: Copy }) {
 
   async function onSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
+    if (busy) return; /* one request at a time */
     const n = name.trim().length < copy.name.min;
     const t = tel.replace(/\D/g, '').length < copy.tel.minDigits;
     setErrName(n); setErrTel(t);
@@ -195,7 +204,7 @@ export default function BookingForm({ copy }: { copy: Copy }) {
   const face = (d: Date) => (<><small>{DAY[d.getDay()]}</small><b>{d.getDate()}</b><small>{MON[d.getMonth()].slice(0, 3)}</small></>);
 
   return (
-    <form className="bk" data-theme="paper" noValidate aria-label={copy.formLabel} onSubmit={onSubmit} {...(done ? { 'data-done': '' } : {})}>
+    <form className="bk" data-theme="paper" method="post" noValidate aria-label={copy.formLabel} onSubmit={onSubmit} {...(done ? { 'data-done': '' } : {})}>
       <div className="bk__main">
         <div className="bk-step">
           <div className="bk-step__head"><span className="bk-step__n">1</span>{copy.step1}<span className="cl-tag">{copy.step1Tag}</span></div>
@@ -287,23 +296,24 @@ export default function BookingForm({ copy }: { copy: Copy }) {
                 </div>
                 <div className="bk-other" {...(chips.includes('Other') ? { 'data-open': '' } : {})}>
                   <div className="bk-fold"><div className="bk-fold__clip"><div className="bk-fold__in">
-                    <input ref={otherRef} className="jf-field__input" id="bk-other" name="other" placeholder={copy.more.otherPlaceholder} aria-label={copy.more.otherLabel} value={other} onChange={(e) => setOther(e.target.value)} />
+                    <input ref={otherRef} className="jf-field__input" id="bk-other" name="other" autoComplete="off" placeholder={copy.more.otherPlaceholder} aria-label={copy.more.otherLabel} value={other} onChange={(e) => setOther(e.target.value)} />
                   </div></div></div>
                 </div>
               </fieldset>
               <div className="jf-field">
                 <label className="jf-field__label" htmlFor="bk-area">{copy.more.area.label}</label>
-                <input className="jf-field__input" id="bk-area" name="area" placeholder={copy.more.area.placeholder} value={area} onChange={(e) => setArea(e.target.value)} />
+                <input className="jf-field__input" id="bk-area" name="area" autoComplete="address-level2" placeholder={copy.more.area.placeholder} value={area} onChange={(e) => setArea(e.target.value)} />
               </div>
               <div className="jf-field">
                 <label className="jf-field__label" htmlFor="bk-notes">{copy.more.notes.label}</label>
-                <textarea className="jf-field__input bk-area" id="bk-notes" name="notes" placeholder={copy.more.notes.placeholder} value={notes} onChange={(e) => setNotes(e.target.value)} />
+                <textarea className="jf-field__input bk-area" id="bk-notes" name="notes" autoComplete="off" placeholder={copy.more.notes.placeholder} value={notes} onChange={(e) => setNotes(e.target.value)} />
               </div>
             </div></div></div></div>
           </div>
         </div>
 
-        <button type="submit" className={`jf-btn jf-btn--primary jf-btn--block bk__send${busy ? ' is-busy' : ''}`} aria-busy={busy || undefined}>
+        <button type="submit" ref={sendRef} className={`jf-btn jf-btn--primary jf-btn--block bk__send${busy ? ' is-busy' : ''}`} aria-busy={busy || undefined}
+          disabled={!today} aria-disabled={busy || undefined}>
           <span key={`s${sendPop}`} className={`bk__send-label${sendPop ? ' is-pop' : ''}`}>{sendLabel}</span> <Arrow className="jf-btn__arrow" /><span className="jf-btn__spinner" aria-hidden="true" />
         </button>
         {failed && <p className="bk__fail jf-field__error" role="alert"><ErrorIcon />{copy.sendError}</p>}
@@ -312,10 +322,10 @@ export default function BookingForm({ copy }: { copy: Copy }) {
 
       <div className="bk__done" aria-live="polite">
         <svg className="bk__tick" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" /><path pathLength={1} d="M13 22.5l6.2 6L31 16" /></svg>
-        <h3 className="bk__thanks">{done ? done.thanks : copy.done.thanks}</h3>
+        <h3 className="bk__thanks" ref={thanksRef} tabIndex={-1}>{done ? done.thanks : copy.done.thanks}</h3>
         <p className="bk__msg">{done?.msg}</p>
         <dl className="bk__sum">{done?.rows.map(([k, v]) => (<div key={k} style={{ display: 'contents' }}><dt>{k}</dt><dd>{v}</dd></div>))}</dl>
-        <button type="button" className="jf-link bk__back" onClick={() => setDone(null)}>{copy.done.back}</button>
+        <button type="button" className="jf-link bk__back" onClick={() => { backFocus.current = true; setDone(null); }}>{copy.done.back}</button>
       </div>
     </form>
   );

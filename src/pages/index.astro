@@ -15,6 +15,7 @@ import FloatingIsland from '../components/sections/FloatingIsland.astro';
 
 <BaseLayout>
   <Header />
+  <main id="main" tabindex="-1">
   <Hero />
   <NeighbourhoodStrip />
   <HowItWorks />
@@ -23,6 +24,7 @@ import FloatingIsland from '../components/sections/FloatingIsland.astro';
   <OnePointOfContact />
   <Questions />
   <Booking />
+  </main>
   <Footer slot="footer" />
   <FloatingIsland slot="after" />
 </BaseLayout>

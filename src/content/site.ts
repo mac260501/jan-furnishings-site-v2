@@ -15,6 +15,8 @@ export const site = {
   name: 'Jan Furnishings',
   domain: 'janfurnishings.com',
   promise: 'Curtains and blinds, made simple.',
+  /** Keyboard skip link, visible only when focused. */
+  skip: 'Skip to content',
   // PLACEHOLDER (Jan to sign off): the reference has no page title or description.
   title: 'Jan Furnishings | Curtains and blinds in Dubai, made simple',
   description:

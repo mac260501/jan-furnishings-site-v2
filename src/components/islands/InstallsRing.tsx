@@ -66,6 +66,9 @@ export default function InstallsRing({ photos, label, prevLabel, nextLabel }: Pr
   const [cfg, setCfg] = useState<Config>(DESKTOP);
   const [front, setFront] = useState(0);
   const [ready, setReady] = useState(false);
+  /* Spoken only after the visitor moves the ring, never while it drifts on its own */
+  const [announce, setAnnounce] = useState('');
+  const userMove = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const goRef = useRef<(k: number) => void>(() => {});
@@ -107,7 +110,12 @@ export default function InstallsRing({ photos, label, prevLabel, nextLabel }: Pr
         if (gr.hidden !== hide) { gr.hidden = hide; for (const el of gr.els) el.style.visibility = hide ? 'hidden' : 'visible'; }
       }
       const f = Math.round(pos);
-      if (f !== frontIdx) { frontIdx = f; setFront(((f % N) + N) % N); }
+      if (f !== frontIdx) {
+        frontIdx = f;
+        const k = ((f % N) + N) % N;
+        setFront(k);
+        if (userMove.current) setAnnounce(`${photos[k].title}, ${k + 1} of ${N}`);
+      }
     }
     function tick(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -120,8 +128,8 @@ export default function InstallsRing({ photos, label, prevLabel, nextLabel }: Pr
     function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
     /* Any manual move pauses the drift; it picks up again once the ring has been left alone */
     function touch() {
-      drift = false; clearTimeout(idleT);
-      if (!still && c.drift > 0) idleT = window.setTimeout(() => { if (!drag) { drift = true; kick(); } else touch(); }, c.idle);
+      drift = false; clearTimeout(idleT); userMove.current = true;
+      if (!still && c.drift > 0) idleT = window.setTimeout(() => { if (!drag) { drift = true; userMove.current = false; kick(); } else touch(); }, c.idle);
     }
     function go(k: number) { touch(); target = Math.round(target) + k; kick(); }
     goRef.current = go;
@@ -218,7 +226,6 @@ export default function InstallsRing({ photos, label, prevLabel, nextLabel }: Pr
         role="group"
         aria-roledescription="carousel"
         aria-label={label}
-        style={{ '--w': `${cfg.w}px`, '--h': `${cfg.h}px`, '--p': `${cfg.p}px` } as React.CSSProperties}
       >
         <div className="rc__ring" ref={ringRef} style={{ transform: `translateZ(${g.R.toFixed(1)}px) rotateY(0deg)` }}>
           {g.slices.map((s) => <div key={`${cfg.k}-${s.i}-${s.j}`} className="rc__s" data-i={s.i} style={s.style} />)}
@@ -229,7 +236,7 @@ export default function InstallsRing({ photos, label, prevLabel, nextLabel }: Pr
         <div className="rc-foot">
           <div className="rc-foot__row">
             <button type="button" className="jf-btn jf-btn--secondary rc__btn rc__btn--prev" aria-label={prevLabel} onClick={() => goRef.current(-1)}><Arrow /></button>
-            <div className="rc__caps" aria-live="polite">
+            <div className="rc__caps">
               {photos.map((p, i) => (
                 <div key={p.src} className={`rc__cap${i === front ? ' is-on' : ''}`} aria-hidden={i === front ? 'false' : 'true'}>
                   <b>{p.title}</b><span>{p.text}</span>
@@ -238,6 +245,7 @@ export default function InstallsRing({ photos, label, prevLabel, nextLabel }: Pr
             </div>
             <button type="button" className="jf-btn jf-btn--secondary rc__btn rc__btn--next" aria-label={nextLabel} onClick={() => goRef.current(1)}><Arrow /></button>
           </div>
+          <p className="sr-only" aria-live="polite">{announce}</p>
           <p className="rc__count"><span className="rc__n">{front + 1}</span>{` of ${photos.length}`}</p>
         </div>
       </div>

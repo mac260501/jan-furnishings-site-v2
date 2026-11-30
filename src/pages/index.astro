@@ -1,0 +1,70 @@
+---
+/**
+ * STEP 1 PROOF PAGE. Temporary: shows the tokens, fonts and both themes so the foundation can be checked.
+ * Replaced by the real sections from step 2 onward.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/shared/Arrow.astro';
+import ErrorIcon from '../components/shared/ErrorIcon.astro';
+import { hero, pricing, booking, how } from '../content/site';
+
+const themes = ['paper', 'charcoal'] as const;
+---
+
+<BaseLayout>
+  <div class="proof">
+    {themes.map((theme) => (
+      <section class="proof__panel" data-theme={theme} style="background: var(--bg); color: var(--ink)">
+        <div class="jf-wrap proof__stack">
+          <span class="jf-label">Theme: {theme}</span>
+          {theme === 'paper'
+            ? <h1 class="jf-display">{hero.headline}</h1>
+            : <p class="jf-display" aria-hidden="true">{hero.headline}</p>}
+          <h2 class="jf-h1">{how.heading}</h2>
+          <p class="jf-h2">Heading 2, 32px</p>
+          <p class="jf-h3">Heading 3, 22px</p>
+          <p class="jf-lead">{pricing.lead}</p>
+          <p class="jf-text">Body text in IBM Plex Sans Regular. {booking.lead}</p>
+          <p class="proof__bold">Bold, used only for the footer wordmark: Jan Furnishings</p>
+          <div class="jf-row">
+            <a class="jf-btn jf-btn--primary" href={hero.primary.href}>{hero.primary.label} <Arrow class="jf-btn__arrow" /></a>
+            <a class="jf-btn jf-btn--secondary" href={hero.secondary.href}>{hero.secondary.label}</a>
+            <a class="jf-btn jf-btn--primary jf-btn--sm" href={hero.primary.href}>{hero.primary.label}</a>
+            <a class="jf-link" href="#top">Message us on WhatsApp <Arrow class="jf-link__arrow" /></a>
+          </div>
+          <div class="proof__fields">
+            <div class="jf-field">
+              <label class="jf-field__label" for={`name-${theme}`}>{booking.name.label}</label>
+              <input class="jf-field__input" id={`name-${theme}`} placeholder={booking.name.placeholder} autocomplete="off" />
+            </div>
+            <div class="jf-field jf-field--error">
+              <label class="jf-field__label" for={`tel-${theme}`}>{booking.tel.label}</label>
+              <input class="jf-field__input" id={`tel-${theme}`} placeholder={booking.tel.placeholder} aria-invalid="true" autocomplete="off" />
+              <span class="jf-field__error"><ErrorIcon />{booking.tel.error}</span>
+            </div>
+          </div>
+          <ul class="proof__swatches" aria-label="Colour tokens">
+            {['bg', 'bg-raised', 'ink', 'ink-muted', 'line', 'line-strong', 'gold', 'gold-text', 'action', 'action-hover', 'action-text', 'danger'].map((t) => (
+              <li><span style={`background: var(--${t})`}></span>{t}</li>
+            ))}
+          </ul>
+          <p class="text-small text-ink-muted md:text-body phone:text-gold-text">Tailwind check: this line uses token utilities, and turns gold-text below 768px.</p>
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .proof__panel { padding: var(--space-24) 0; }
+  .proof__stack { display: flex; flex-direction: column; gap: var(--space-6); }
+  .proof__bold { margin: 0; font-weight: 700; font-size: 22px; }
+  .proof__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); max-width: 640px; }
+  .proof__swatches { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink-muted); }
+  .proof__swatches li { display: grid; gap: 4px; width: 88px; }
+  .proof__swatches span { height: 40px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  @media (max-width: 767.98px) {
+    .proof__panel { padding: var(--space-16) 0; }
+    .proof__fields { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

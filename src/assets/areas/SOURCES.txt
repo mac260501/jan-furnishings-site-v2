@@ -1,0 +1,24 @@
+DUBAI COMMUNITY LOGOS
+
+Each file in logos/ is a standalone SVG with a transparent background and outlined lettering. Open preview.html after extracting the ZIP to see the set together. The preview uses light tiles so every mark stays readable. Where a logo is used on its own, use the community name as the image's alt text.
+
+Emaar portfolio wordmarks
+Emirates Hills, Arabian Ranches, Dubai Hills Estate, Downtown Dubai, Dubai Marina, Dubai Creek Harbour and The Springs
+Extracted from the English vector artwork on PDF page 11 of an archival Emaar portfolio presentation. These are the portfolio editions. Emaar also publishes newer destination branding.
+https://img1.wsimg.com/blobby/go/eff908d0-805e-4a06-ac9e-32185fcefd1b/downloads/EMAAR%20PRESENTATION.pdf?ver=1748110798625
+https://www.emaar.com/en/emaar-brand
+
+Palm Jumeirah
+Stacked blue community wordmark from Nakheel's Master Community Declaration, Schedule B, PDF page 35. Original vector outlines.
+https://dugasta.com/wp-content/uploads/2026/02/Nakheel_Master_Community_Declaration_V2-1-1.pdf
+
+DAMAC Hills
+Black community wordmark from the DAMAC Golf Gate brochure, PDF page 14. Original vector outlines.
+https://pf-ae-documents.s3.ap-southeast-1.amazonaws.com/new-project/brochure-3c66a024.pdf
+
+Jumeirah Lakes Towers
+Original JLT header SVG from the community website. For contrast on a light background, this copy uses the deep violet from the January 2026 JLT Retail Tenant Handbook cover.
+https://jlt.ae/
+https://jlt.ae/hubfs/JLT/Community%20Governance%20web/Retail%20Tenant%20Handbook%20R4.pdf?hsLang=en
+
+These sources identify the artwork. Third-party commercial-use permission has not been verified.

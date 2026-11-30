@@ -1,0 +1,17 @@
+# build output
+dist/
+.astro/
+.netlify/
+
+# dependencies
+node_modules/
+
+# logs and env
+npm-debug.log*
+.env
+.env.*
+
+# local tool settings
+.claude/settings.local.json
+.impeccable/config.local.json
+.DS_Store

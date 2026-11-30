@@ -1,0 +1,34 @@
+/* Jan Furnishings: recent installs on a ring. Positions are set by script; this file is the frame. */
+.rc-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: end; margin-bottom: var(--space-6); }
+.rc-head__l { display: flex; flex-direction: column; gap: 16px; }
+.rc { position: relative; height: calc(var(--h) + 112px); perspective: var(--p); overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.rc.is-drag { cursor: grabbing; }
+.rc:focus-visible { outline-offset: -6px; }
+.rc__ring { position: absolute; inset: 0; transform-style: preserve-3d; }
+.rc__s { position: absolute; left: 50%; top: 50%; height: var(--h); margin-top: calc(var(--h) / -2); background-color: var(--line); background-repeat: no-repeat; backface-visibility: hidden; }
+.rc__fog { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, var(--bg) 0, transparent var(--fog), transparent calc(100% - var(--fog)), var(--bg) 100%); }
+.js-on .rc { opacity: 0; transition: opacity 900ms var(--jf-ease); }
+.js-on .rc.is-in { opacity: 1; }
+.rc-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px; }
+.rc-foot__row { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.rc__btn { width: 48px; height: 48px; padding: 0; justify-content: center; flex: none; }
+.rc__btn svg { width: 16px; height: 16px; transition: transform var(--jf-quick) var(--jf-ease); }
+.rc__btn--prev svg { transform: scaleX(-1); }
+.rc__btn--next:hover svg { transform: translateX(3px); }
+.rc__btn--prev:hover svg { transform: scaleX(-1) translateX(3px); }
+.rc__caps { position: relative; width: 400px; height: 54px; }
+.rc__cap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; opacity: 0; transform: translateY(6px); transition: opacity var(--jf-quick) var(--jf-ease), transform var(--jf-quick) var(--jf-ease); }
+.rc__cap.is-on { opacity: 1; transform: none; transition-delay: 110ms; }
+.rc__cap b { font-size: 18px; line-height: 1.3; font-weight: 500; }
+.rc__cap span { font-size: 14px; line-height: 1.4; color: var(--ink-muted); }
+.rc__count { margin: 0; font-size: 13px; letter-spacing: 0.04em; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.rc--m .rc-head { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.rc--m .rc { height: calc(var(--h) + 72px); }
+.rc--m .rc-foot__row { gap: 8px; }
+.rc--m .rc__caps { width: 206px; height: 60px; }
+.rc--m .rc__cap b { font-size: 16px; }
+.rc--m .rc__cap span { font-size: 13px; }
+.rc--m .rc__btn { width: 44px; height: 44px; }
+.rc-stub { padding: 72px 0 96px; }
+.rc-stub p { margin: 0; font-size: 14px; color: var(--ink-muted); }
+@media (prefers-reduced-motion: reduce) { .js-on .rc { opacity: 1; transition: none; } .rc__cap { transition: none; } }

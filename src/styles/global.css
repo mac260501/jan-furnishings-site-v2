@@ -1,0 +1,201 @@
+/* Jan Furnishings: global styles.
+   Tailwind's theme and utilities are loaded without its preflight reset, so element defaults match the
+   reference mockup, which only resets body margin and box-sizing. Shared components below are ported from
+   reference/assets/jf.css. Section styles live in each section component. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./tokens.css";
+@import "./fonts.css";
+
+/* Tailwind theme, mapped from tokens/tokens.css. Default palette, fonts, radii and breakpoints are removed
+   so only brand values can be used. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --breakpoint-*: initial;
+  --text-*: initial;
+
+  --breakpoint-md: 768px;
+
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-arabic: "Noto Sans Arabic", "IBM Plex Sans", sans-serif;
+
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-full: 999px;
+
+  --container-page: 1200px;
+  --container-measure: 62ch;
+
+  --text-display: 64px;
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 500;
+  --text-heading-1: 44px;
+  --text-heading-1--line-height: 1.08;
+  --text-heading-1--letter-spacing: -0.02em;
+  --text-heading-1--font-weight: 500;
+  --text-heading-2: 32px;
+  --text-heading-2--line-height: 1.15;
+  --text-heading-2--letter-spacing: -0.01em;
+  --text-heading-2--font-weight: 500;
+  --text-heading-3: 22px;
+  --text-heading-3--line-height: 1.25;
+  --text-heading-3--font-weight: 500;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 1.6;
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+  --text-small: 14px;
+  --text-small--line-height: 1.5;
+  --text-label: 13px;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.04em;
+  --text-label--font-weight: 500;
+}
+
+/* Colours point at the live variables, so utilities follow data-theme. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-raised: var(--bg-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-action-text: var(--action-text);
+  --color-danger: var(--danger);
+  --color-focus: var(--focus);
+
+  --ease-jf: var(--jf-ease);
+  --ease-jf-in-out: var(--jf-ease-in-out);
+}
+
+/* Phone layout. The reference uses explicit phone classes; the build switches at 768px. */
+@custom-variant phone (@media (max-width: 767.98px));
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: #f7f4ee; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+}
+
+@layer components {
+  .jf {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .jf *, .jf *::before, .jf *::after { box-sizing: border-box; }
+  .jf :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--radius-sm); }
+  .jf-label { font-size: 13px; line-height: 1.3; font-weight: 500; letter-spacing: 0.04em; color: var(--gold-text); }
+  .jf-muted { color: var(--ink-muted); }
+  [data-theme="charcoal"] .only-paper, [data-theme="paper"] .only-charcoal { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  /* Button */
+  .jf-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    height: 48px; padding: 0 var(--space-6);
+    border: 1px solid transparent; border-radius: var(--radius-sm);
+    font: 500 16px/1 var(--font-sans); text-decoration: none; white-space: nowrap;
+    cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--jf-quick) var(--jf-ease), border-color var(--jf-quick) var(--jf-ease), color var(--jf-quick) var(--jf-ease), transform var(--jf-instant) var(--jf-ease);
+  }
+  .jf-btn:active { transform: scale(var(--jf-press)); }
+  .jf-btn--primary { background: var(--action); color: var(--on-action); }
+  .jf-btn--primary:hover { background: var(--action-hover); }
+  .jf-btn--secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+  .jf-btn--secondary:hover { border-color: var(--ink); }
+  .jf-btn--sm { height: 40px; padding: 0 var(--space-4); font-size: 14px; }
+  .jf-btn--block { display: flex; width: 100%; }
+  .jf-btn__arrow { width: 16px; height: 16px; flex: none; transition: transform var(--jf-quick) var(--jf-ease); }
+  .jf-btn:hover .jf-btn__arrow { transform: translateX(4px); }
+  .jf-btn[aria-busy="true"] { pointer-events: none; }
+  .jf-btn__spinner { width: 16px; height: 16px; border-radius: var(--radius-full); border: 2px solid currentColor; border-right-color: transparent; animation: jf-spin 700ms linear infinite; }
+
+  /* Text link */
+  .jf-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--action-text); font-weight: 500; text-decoration: none; padding-bottom: 2px;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--jf-quick) var(--jf-ease);
+  }
+  .jf-link:hover { background-size: 100% 1px; }
+  .jf-link__arrow { width: 14px; height: 14px; transition: transform var(--jf-quick) var(--jf-ease); }
+  .jf-link:hover .jf-link__arrow { transform: translateX(3px); }
+
+  /* Header link (used in the header nav) */
+  .jf-header__link { position: relative; padding: 6px 0; color: var(--ink); font-size: 15px; text-decoration: none; }
+  .jf-header__link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform var(--jf-quick) var(--jf-ease); }
+  .jf-header__link:hover::after, .jf-header__link[aria-current="page"]::after { transform: scaleX(1); }
+
+  /* Field */
+  .jf-field { display: grid; gap: 6px; }
+  .jf-field__label { font-size: 14px; line-height: 1.3; font-weight: 500; }
+  .jf-field__input {
+    width: 100%; height: 48px; padding: 0 14px;
+    border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+    background: var(--bg-raised); color: var(--ink); font: 400 16px/1.2 var(--font-sans);
+    transition: border-color var(--jf-quick) var(--jf-ease), background-color var(--jf-quick) var(--jf-ease);
+    appearance: none;
+  }
+  .jf-field__input::placeholder { color: var(--ink-muted); }
+  .jf-field__input:hover { border-color: var(--ink); }
+  .jf-field__input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--ink); }
+  .jf-field__hint { font-size: 13px; line-height: 1.4; color: var(--ink-muted); }
+  .jf-field__error { display: none; align-items: center; gap: 6px; font-size: 13px; line-height: 1.4; color: var(--danger); }
+  .jf-field__error svg { width: 14px; height: 14px; flex: none; }
+  .jf-field--error .jf-field__input { border-color: var(--danger); }
+  .jf-field--error .jf-field__error { display: flex; animation: jf-rise var(--jf-quick) var(--jf-ease); }
+  .jf-field--error .jf-field__hint { display: none; }
+
+  /* Photo frame: opens like curtains the first time it is seen */
+  .jf-photo { margin: 0; }
+  .jf-photo__media { position: relative; overflow: hidden; background: var(--line); }
+  .jf-photo__media img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1400ms var(--jf-ease); }
+  .jf-photo__media::before, .jf-photo__media::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 50.5%; background: var(--bg); transition: transform var(--jf-reveal) var(--jf-ease-in-out); }
+  .jf-photo__media::before { left: 0; }
+  .jf-photo__media::after { right: 0; }
+  .jf-photo.is-in .jf-photo__media::before { transform: translateX(-101%); }
+  .jf-photo.is-in .jf-photo__media::after { transform: translateX(101%); }
+  .jf-photo.is-in .jf-photo__media img { transform: none; }
+  .jf-photo__caption { margin-top: var(--space-2); font-size: 13px; line-height: 1.4; color: var(--ink-muted); }
+
+  /* Page layout helpers */
+  .jf-wrap { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--space-8); }
+  .jf-sec { padding: var(--space-24) 0; }
+  .jf-display { margin: 0; font-size: clamp(40px, 5vw, 64px); line-height: 1.04; font-weight: 500; letter-spacing: -0.02em; }
+  .jf-h1 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; font-weight: 500; letter-spacing: -0.02em; }
+  .jf-h2 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
+  .jf-h3 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 500; }
+  .jf-lead { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-muted); max-width: 52ch; }
+  .jf-text { margin: 0; color: var(--ink-muted); max-width: 52ch; }
+  .jf-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+
+  /* Reveals only arm once the page script is running, so nothing is hidden without it */
+  .jf:not(.js-on) .jf-photo__media::before, .jf:not(.js-on) .jf-photo__media::after { display: none; }
+  .jf:not(.js-on) .jf-photo__media img { transform: none; }
+
+  @media (max-width: 767.98px) {
+    .jf-sec { padding: var(--space-16) 0; }
+  }
+}
+
+@keyframes jf-spin { to { transform: rotate(360deg); } }
+@keyframes jf-rise { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .jf *, .jf *::before, .jf *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-delay: 0ms !important; }
+  .jf-photo__media img { transform: none; }
+}

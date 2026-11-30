@@ -1,0 +1,104 @@
+---
+/**
+ * 7. One point of contact. Three customer questions, each joined by a gold line to one card. They arrive
+ * 420 ms apart; each line draws, then its tick. Reverses on the way back up (shared 74% reveal rule).
+ * Ported from reference/assets/jf-close.css (.oc).
+ */
+import Arrow from '../shared/Arrow.astro';
+import { contact } from '../../content/site';
+
+const tick = 'M3 8.5l3.2 3L13 4.5';
+const wires = [46, 146, 246];
+---
+
+<section class="jf-sec">
+  <div class="jf-wrap">
+    <div class="oc" data-rv>
+      <div class="oc__text">
+        <span class="jf-label">{contact.label}</span>
+        <h2 class="jf-h1" style="max-width: 15ch">{contact.heading}</h2>
+        <p class="jf-lead">{contact.lead}</p>
+        <a class="jf-link" href={contact.link.href} style="align-self: flex-start">{contact.link.label} <Arrow class="jf-link__arrow" /></a>
+      </div>
+      <div class="oc__dia">
+        <ul class="oc__asks" aria-label={contact.asksLabel}>
+          {contact.asks.map((a, i) => (
+            <li class="oc__ask" style={`--i: ${i}`}><span class="oc__when">{a.when}</span><span class="oc__q">{a.q}</span></li>
+          ))}
+        </ul>
+        <svg class="oc__wire" viewBox="0 0 96 272" preserveAspectRatio="none" aria-hidden="true">
+          {wires.map((y, i) => (
+            <Fragment>
+              <circle cx="0" cy={y} r="3" style={`--i: ${i}`}></circle>
+              <path pathLength="1" vector-effect="non-scaling-stroke" d={`M0 ${y} C52 ${y} 44 136 96 136`} style={`--i: ${i}`}></path>
+            </Fragment>
+          ))}
+        </svg>
+        <div class="oc__drop" aria-hidden="true"></div>
+        <div class="oc__card">
+          <div class="oc__who"><img src="/brand/jf-symbol.svg" alt="" width="39" height="26" />{contact.card.who}</div>
+          <ul class="oc__list">
+            {contact.card.list.map((item, i) => (
+              <li style={`--i: ${i}`}><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d={tick}></path></svg>{item}</li>
+            ))}
+          </ul>
+          <p class="oc__same">{contact.card.same}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/reveal';
+</script>
+
+<style is:global>
+  .oc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: center; }
+  .oc__text { display: flex; flex-direction: column; gap: 20px; }
+  .oc__dia { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); align-items: center; }
+  .oc__asks { display: grid; row-gap: 28px; margin: 0; padding: 0; list-style: none; }
+  .oc__ask { height: 72px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 6px; }
+  .oc__when { font-size: 13px; line-height: 14px; color: var(--ink-muted); }
+  .oc__q { height: 52px; display: flex; align-items: center; padding: 0 18px; border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font-size: 15px; white-space: nowrap; }
+  .oc__wire { display: block; width: 96px; height: 272px; overflow: visible; }
+  .oc__wire path { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+  .oc__wire circle { fill: var(--gold); }
+  .oc__card { display: flex; flex-direction: column; gap: 16px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); transition: border-color 600ms var(--jf-ease); }
+  .oc__who { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; }
+  .oc__who img { display: block; height: 26px; width: auto; }
+  .oc__list { display: grid; gap: 10px; margin: 0; padding: 16px 0 0; list-style: none; border-top: 1px solid var(--line); }
+  .oc__list li { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; color: var(--ink-muted); transition: color 400ms var(--jf-ease); }
+  .oc__list svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--gold); stroke-width: 1.75; }
+  .oc__same { margin: 0; font-size: 15px; line-height: 1.5; }
+  .oc__drop { display: none; }
+
+  /* The arrival is armed only once scripts run, so without them everything shows in its final state */
+  .js-on .oc__ask { opacity: 0; transform: translateX(-16px); transition: opacity 500ms var(--jf-ease), transform 500ms var(--jf-ease); }
+  .js-on .oc__wire path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 500ms var(--jf-ease-in-out); }
+  .js-on .oc__wire circle { opacity: 0; transition: opacity 300ms var(--jf-ease); }
+  .js-on .oc__list svg { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 400ms var(--jf-ease-in-out); }
+  .js-on .is-on .oc__ask { opacity: 1; transform: none; transition-duration: 700ms; transition-delay: calc(var(--i) * 420ms); }
+  .js-on .is-on .oc__wire path { stroke-dashoffset: 0; transition-duration: 800ms; transition-delay: calc(var(--i) * 420ms + 300ms); }
+  .js-on .is-on .oc__wire circle { opacity: 1; transition-delay: calc(var(--i) * 420ms + 250ms); }
+  .is-on .oc__list li { color: var(--ink); transition-delay: calc(var(--i) * 420ms + 1000ms); }
+  .js-on .is-on .oc__list svg { stroke-dashoffset: 0; transition-delay: calc(var(--i) * 420ms + 1000ms); }
+  .is-on .oc__card { border-color: var(--gold); transition-delay: 1100ms; }
+
+  @media (max-width: 767.98px) {
+    .oc { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+    .oc__dia { grid-template-columns: minmax(0, 1fr); }
+    .oc__asks { row-gap: 14px; }
+    .oc__ask { align-items: flex-start; }
+    .oc__wire { display: none; }
+    .oc__drop { display: block; width: 1.5px; height: 32px; margin-left: 28px; background: var(--gold); transform-origin: top; transition: transform 400ms var(--jf-ease-in-out); }
+    .js-on .oc__drop { transform: scaleY(0); }
+    .js-on .oc.is-on .oc__drop { transform: none; transition-delay: 1300ms; }
+    .js-on .oc.is-on .oc__list li, .js-on .oc.is-on .oc__list svg { transition-delay: calc(var(--i) * 200ms + 1600ms); }
+    .oc.is-on .oc__card { transition-delay: 1600ms; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oc__ask, .oc__wire path, .oc__wire circle, .oc__list li, .oc__list svg, .oc__card, .oc__drop { transition: none !important; }
+  }
+</style>

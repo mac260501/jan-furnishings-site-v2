@@ -6,6 +6,8 @@ import NeighbourhoodStrip from '../components/sections/NeighbourhoodStrip.astro'
 import HowItWorks from '../components/sections/HowItWorks.astro';
 import Pricing from '../components/sections/Pricing.astro';
 import RecentInstalls from '../components/sections/RecentInstalls.astro';
+import OnePointOfContact from '../components/sections/OnePointOfContact.astro';
+import Questions from '../components/sections/Questions.astro';
 ---
 
 <BaseLayout>
@@ -15,6 +17,8 @@ import RecentInstalls from '../components/sections/RecentInstalls.astro';
   <HowItWorks />
   <Pricing />
   <RecentInstalls />
-  {/* TEMPORARY (replaced by One point of contact in step 6): room below the last section. */}
+  <OnePointOfContact />
+  <Questions />
+  {/* TEMPORARY (replaced by Booking in step 7): room below the last section. */}
   <div style="height: 100vh" aria-hidden="true"></div>
 </BaseLayout>

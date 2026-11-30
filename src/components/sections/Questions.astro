@@ -1,0 +1,112 @@
+---
+/**
+ * 8. Questions. Six questions; the icon is a window with a blind and a pull cord. Opening lowers the blind
+ * in the icon and lowers the answer like a blind: the text is pinned to the bottom edge of the opening panel.
+ * 520 ms to open, 360 ms to close. The first question opens once, 450 ms after the list first comes into
+ * view (unless one has already been opened). Ported from reference/assets/jf-close.css (.fq) and sections.js.
+ * FAQPage structured data uses the same six questions and answers.
+ */
+import Arrow from '../shared/Arrow.astro';
+import { questions } from '../../content/site';
+
+const faq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: questions.items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<section class="jf-sec" id="questions">
+  <div class="jf-wrap">
+    <div class="fq">
+      <div class="fq__intro">
+        <span class="jf-label">{questions.label}</span>
+        <h2 class="jf-h1" style="max-width: 12ch">{questions.heading}</h2>
+        <p class="jf-lead">{questions.lead}</p>
+        <a class="jf-link" href={questions.link.href} style="align-self: flex-start">{questions.link.label} <Arrow class="jf-link__arrow" /></a>
+      </div>
+      <div class="fq__list" data-rv data-faq>
+        {questions.items.map((item, i) => (
+          <div class="fq__item">
+            <h3 style="margin: 0">
+              <button type="button" class="fq__btn" aria-expanded="false" aria-controls={`fq-${i}`} id={`fq-b${i}`}>
+                {item.q}
+                <span class="fq__pull" aria-hidden="true"><span class="fq__frame"><span class="fq__shade"></span></span><span class="fq__cord"></span><span class="fq__bead"></span></span>
+              </button>
+            </h3>
+            <div class="fq__panel" id={`fq-${i}`} role="region" aria-labelledby={`fq-b${i}`}>
+              <div class="fq__clip"><div class="fq__sheet"><p>{item.a}</p></div></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(faq)} />
+
+<script>
+  import { onReveal } from '../../scripts/reveal';
+
+  const list = document.querySelector<HTMLElement>('[data-faq]');
+  if (list) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const items = Array.from(list.querySelectorAll<HTMLElement>('.fq__item'));
+    let shown = false;
+    const setOpen = (it: HTMLElement, open: boolean) => {
+      it.toggleAttribute('data-open', open);
+      it.querySelector('.fq__btn')!.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    items.forEach((it) => {
+      it.querySelector('.fq__btn')!.addEventListener('click', () => { shown = true; setOpen(it, !it.hasAttribute('data-open')); });
+    });
+    /* The first question opens once, shortly after the list first comes into view */
+    onReveal(list, (on) => {
+      if (on && !shown && items[0]) { shown = true; setTimeout(() => setOpen(items[0], true), still ? 0 : 450); }
+    });
+  }
+</script>
+
+<style is:global>
+  .fq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
+  .fq__intro { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 16px; }
+  .fq__list { border-bottom: 1px solid var(--line); }
+  .fq__item { border-top: 1px solid var(--line); padding-bottom: 0; transition: padding-bottom 360ms var(--jf-ease-in-out); }
+  .fq__item[data-open] { padding-bottom: 24px; transition-duration: 520ms; }
+  .fq__btn { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; padding: 20px 0; background: none; border: 0; color: var(--ink); font: 500 20px/1.35 var(--font-sans); text-align: left; cursor: pointer; }
+  .fq__pull { position: relative; width: 32px; height: 36px; flex: none; }
+  .fq__frame { position: absolute; left: 0; top: 2px; width: 24px; height: 27px; border: 1.5px solid var(--line-strong); border-radius: 2px; background: var(--bg-raised); overflow: hidden; transition: border-color var(--jf-quick) var(--jf-ease); }
+  .fq__frame::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 4px; background: var(--ink); }
+  .fq__shade { position: absolute; left: 0; right: 0; top: 2px; height: 18px; background: var(--line-strong); border-bottom: 2px solid var(--ink); transform: translateY(-15px); transition: transform 320ms var(--jf-ease-in-out); }
+  .fq__cord { position: absolute; left: 28px; top: 4px; width: 1.5px; height: 9px; background: var(--line-strong); transform-origin: top; transition: transform 320ms var(--jf-ease-in-out); }
+  .fq__bead { position: absolute; left: 26.25px; top: 12px; width: 5px; height: 5px; border-radius: var(--radius-full); background: var(--gold); transition: transform 320ms var(--jf-ease-in-out); }
+  .fq__btn:hover .fq__frame { border-color: var(--ink); }
+  .fq__item:not([data-open]) .fq__btn:hover .fq__cord { transform: scaleY(1.34); }
+  .fq__item:not([data-open]) .fq__btn:hover .fq__bead { transform: translateY(3px); }
+  .fq__item:not([data-open]) .fq__btn:hover .fq__shade { transform: translateY(-13px); }
+  .fq__item[data-open] .fq__shade { transform: none; transition-duration: 520ms; }
+  .fq__item[data-open] .fq__cord { transform: scaleY(2.34); transition-duration: 520ms; }
+  .fq__item[data-open] .fq__bead { transform: translateY(12px); transition-duration: 520ms; }
+  .fq__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 360ms var(--jf-ease-in-out); }
+  .fq__item[data-open] .fq__panel { grid-template-rows: 1fr; transition-duration: 520ms; }
+  .fq__clip { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .fq__sheet { flex: none; padding: 20px 24px 22px; background: var(--bg-raised); border-bottom: 2px solid var(--line-strong); }
+  .fq__sheet p { margin: 0; max-width: 58ch; font-size: 17px; line-height: 1.6; color: var(--ink-muted); }
+
+  @media (max-width: 767.98px) {
+    .fq { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+    .fq__intro { position: static; }
+    .fq__btn { font-size: 17px; gap: 16px; padding: 18px 0; }
+    .fq__sheet { padding: 16px 16px 18px; }
+    .fq__sheet p { font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fq__item, .fq__panel, .fq__shade, .fq__cord, .fq__bead { transition: none !important; }
+  }
+</style>

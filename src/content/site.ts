@@ -124,6 +124,9 @@ export const hero = {
 export const areas = {
   label: 'Homes fitted in',
   listLabel: 'Areas of Dubai we have fitted homes in',
+  /** The strip's pause and play button (screen-reader labels; the button shows an icon). */
+  pause: 'Pause the area logos',
+  play: 'Play the area logos',
   /** Seconds for one full loop of the marquee. */
   loop: 84,
   // Logos supplied by Mohammad (src/assets/areas). PLACEHOLDER (permission): SOURCES.txt notes that
@@ -173,10 +176,11 @@ export const how = {
       num: '03',
       title: 'We make',
       text: 'Your curtains or blinds are made to those measurements, in the fabric you chose.',
+      // Close-ups of the real fabrics (photos/materials, cropped from the supplier shots in Assets/materials).
       swatches: [
-        { name: 'Sheers', colour: '#EAD8B6' },
-        { name: 'Blackout curtains', colour: '#2A2825' },
-        { name: 'Blackout blinds', colour: '#57514A' },
+        { name: 'Sheers', photo: 'material-sheers', alt: 'Close-up of the sheer fabric' },
+        { name: 'Blackout curtains', photo: 'material-blackout-curtains', alt: 'Close-up of the blackout curtain fabric' },
+        { name: 'Blackout blinds', photo: 'material-blackout-blinds', alt: 'Close-up of the blackout blind fabric' },
       ],
     },
     {

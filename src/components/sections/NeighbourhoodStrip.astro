@@ -40,16 +40,46 @@ const list = areas.list.map((a) => {
         ))}
       </div>
     </div>
+    <button type="button" class="ar__toggle" aria-label={areas.pause} data-pause={areas.pause} data-play={areas.play}>
+      <svg class="ar__icon ar__icon--pause" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"></path></svg>
+      <svg class="ar__icon ar__icon--play" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"></path></svg>
+    </button>
   </div>
 </div>
 
+<script>
+  /* Pause and play: the button, or a tap on the strip itself. Hovering still pauses it for a moment. */
+  const strip = document.querySelector<HTMLElement>('.ar');
+  const btn = strip?.querySelector<HTMLButtonElement>('.ar__toggle');
+  const view = strip?.querySelector<HTMLElement>('.ar__view');
+  if (strip && btn && view) {
+    const set = (paused: boolean) => {
+      strip.classList.toggle('is-paused', paused);
+      btn.setAttribute('aria-label', paused ? btn.dataset.play! : btn.dataset.pause!);
+    };
+    btn.addEventListener('click', () => set(!strip.classList.contains('is-paused')));
+    view.addEventListener('click', () => set(!strip.classList.contains('is-paused')));
+  }
+</script>
+
 <style is:global>
   .ar-wrap { padding-top: 48px; }
-  .ar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 40px; padding: 26px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .ar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 40px; padding: 26px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .ar__label { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink-muted); white-space: nowrap; }
   .ar__view { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%); }
   .ar__track { display: flex; width: max-content; animation: ar-move var(--ar-time, 80s) linear infinite; }
-  .ar__view:hover .ar__track, .ar__view:focus-within .ar__track { animation-play-state: paused; }
+  .ar__view:hover .ar__track, .ar__view:focus-within .ar__track, .ar.is-paused .ar__track { animation-play-state: paused; }
+  .ar__view { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+  /* Pause and play: a quiet control built from the tokens, shown only once scripts run */
+  .ar__toggle { display: none; place-items: center; width: 36px; height: 36px; padding: 0; margin-left: -16px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); cursor: pointer;
+    transition: border-color var(--jf-quick) var(--jf-ease), color var(--jf-quick) var(--jf-ease), transform var(--jf-instant) var(--jf-ease); }
+  .js-on .ar__toggle { display: grid; }
+  .ar__toggle:hover { border-color: var(--ink); color: var(--ink); }
+  .ar__toggle:active { transform: scale(var(--jf-press)); }
+  .ar__icon { width: 16px; height: 16px; }
+  .ar__icon--play, .ar.is-paused .ar__icon--pause { display: none; }
+  .ar.is-paused .ar__icon--play { display: block; }
   .ar__group { display: flex; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; }
   @keyframes ar-move { to { transform: translateX(-50%); } }
 
@@ -60,7 +90,9 @@ const list = areas.list.map((a) => {
 
   @media (max-width: 767.98px) {
     .ar-wrap { padding-top: 32px; }
-    .ar { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 0; }
+    .ar { grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 20px 0; }
+    .ar__view { grid-column: 1 / -1; grid-row: 2; }
+    .ar__toggle { grid-column: 2; grid-row: 1; margin: -8px 0 -8px; }
     .ar__view { margin: 0 -32px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%); }
     .ar__logo { height: 46px; }
     .ar__logo img { height: calc(var(--h) * 0.8); }
@@ -71,5 +103,6 @@ const list = areas.list.map((a) => {
     .ar__track { animation: none; flex-wrap: wrap; width: auto; }
     .ar__group[aria-hidden="true"] { display: none; }
     .ar__group { flex-wrap: wrap; row-gap: 12px; }
+    .js-on .ar__toggle { display: none; } /* nothing moves, so nothing to pause */
   }
 </style>

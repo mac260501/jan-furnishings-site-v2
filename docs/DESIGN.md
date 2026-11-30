@@ -1,6 +1,6 @@
 # Jan Furnishings: design rules
 
-This is the design system's rule book, followed by the decisions made while the home page was mocked up. Where the two disagree, the section "Home page decisions" at the end wins. Token values are in `tokens/tokens.json` and `tokens/tokens.css`.
+This is the design system's rule book, followed by the decisions made while the home page was mocked up. Where the two disagree, the section "Home page decisions" at the end wins. Token values are in `../tokens/tokens.json` and `../tokens/tokens.css`.
 
 Jan Furnishings makes and installs custom curtains and blinds for homes in Dubai. The promise is "Curtains and blinds, made simple." Build everything to feel calm, simple, honest, precise and quietly warm. The site sells the feeling curtains and blinds bring to a home: warmth, privacy, rest. It is never flashy, busy or salesy.
 

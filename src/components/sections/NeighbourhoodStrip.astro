@@ -1,0 +1,75 @@
+---
+/**
+ * 3. Neighbourhood strip. "Homes fitted in" and a marquee: one 84 s loop, 72px edge fade, pauses on hover
+ * and focus. Under reduced motion it wraps to a static list. Ported from reference/assets/jf-extra.css (.ar).
+ *
+ * Changes from the reference, asked for by Mohammad: the dashed slots are replaced by the gold dividers
+ * of the names-only strip (reference/alternatives/Areas.html, .ar--names), and each slot holds a community
+ * logo instead of a sample name.
+ */
+import { areas } from '../../content/site';
+import { areaLogo } from '../../content/media';
+
+/* Size every logo to roughly the same visual area, so wide one-line wordmarks are not tiny and stacked
+   marks are not huge. Heights are capped at 36px and widths at 280px (80% of both on phones). */
+const AREA = 4200;
+const MAX_H = 36;
+const MAX_W = 280;
+const list = areas.list.map((a) => {
+  const img = areaLogo(a.logo);
+  const ratio = img.width / img.height;
+  let h = Math.sqrt(AREA / ratio);
+  h = Math.min(h, MAX_H, MAX_W / ratio);
+  return { ...a, img, h: Math.round(h * 10) / 10 };
+});
+---
+
+<div class="jf-wrap ar-wrap">
+  <div class="ar">
+    <p class="ar__label">{areas.label}</p>
+    <div class="ar__view">
+      <div class="ar__track" style={`--ar-time: ${areas.loop}s`}>
+        {[false, true].map((copy) => (
+          <ul class="ar__group" aria-label={copy ? undefined : areas.listLabel} aria-hidden={copy ? 'true' : undefined}>
+            {list.map((a) => (
+              <li class="ar__logo">
+                <img src={a.img.src} width={a.img.width} height={a.img.height} alt={a.name} decoding="async" style={`--h: ${a.h}px`} />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .ar-wrap { padding-top: 48px; }
+  .ar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 40px; padding: 26px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .ar__label { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink-muted); white-space: nowrap; }
+  .ar__view { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 72px, #000 calc(100% - 72px), transparent 100%); }
+  .ar__track { display: flex; width: max-content; animation: ar-move var(--ar-time, 80s) linear infinite; }
+  .ar__view:hover .ar__track, .ar__view:focus-within .ar__track { animation-play-state: paused; }
+  .ar__group { display: flex; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; }
+  @keyframes ar-move { to { transform: translateX(-50%); } }
+
+  /* One logo, then a short gold divider (from .ar__name in the names-only strip) */
+  .ar__logo { display: flex; align-items: center; height: 52px; }
+  .ar__logo img { display: block; width: auto; height: var(--h); }
+  .ar__logo::after { content: ""; width: 1.5px; height: 18px; margin: 0 28px; background: var(--gold); }
+
+  @media (max-width: 767.98px) {
+    .ar-wrap { padding-top: 32px; }
+    .ar { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 0; }
+    .ar__view { margin: 0 -32px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%); }
+    .ar__logo { height: 46px; }
+    .ar__logo img { height: calc(var(--h) * 0.8); }
+    .ar__logo::after { margin: 0 20px; height: 15px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ar__track { animation: none; flex-wrap: wrap; width: auto; }
+    .ar__group[aria-hidden="true"] { display: none; }
+    .ar__group { flex-wrap: wrap; row-gap: 12px; }
+  }
+</style>

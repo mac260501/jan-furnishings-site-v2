@@ -2,11 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/sections/Header.astro';
 import Hero from '../components/sections/Hero.astro';
+import NeighbourhoodStrip from '../components/sections/NeighbourhoodStrip.astro';
+import HowItWorks from '../components/sections/HowItWorks.astro';
 ---
 
 <BaseLayout>
   <Header />
   <Hero />
-  {/* TEMPORARY (removed in step 3): room to scroll, so the header's compact state can be checked. */}
-  <div style="height: 150vh" aria-hidden="true"></div>
+  <NeighbourhoodStrip />
+  <HowItWorks />
+  {/* TEMPORARY (replaced by Pricing in step 4): room below, so the last step can reach the middle of the screen. */}
+  <div style="height: 100vh" aria-hidden="true"></div>
 </BaseLayout>

@@ -101,11 +101,13 @@ import { header, links, site } from '../../content/site';
   .hx-head.is-compact .hx-head__word, .hx-head.is-compact .hx-head__extra { max-width: 0; opacity: 0; }
   .hx-head.is-compact .hx-head__nav { gap: var(--space-6); }
   @media (max-width: 767.98px) {
-    /* The phone bar keeps its height and padding when compact; only the width tightens */
+    /* Phones: the bar stays full width when the page scrolls (Mohammad's change from the reference,
+       which tightened it to 220px and pushed the menu button out of line) */
     .hx-head, .hx-head.is-compact { top: 12px; width: calc(100% - 24px); height: 56px; padding: 0 4px 0 14px; }
+    .hx-head.is-compact::before { opacity: 0.92; }
+    .hx-head.is-compact .hx-head__word { max-width: 140px; opacity: 1; }
     .hx-head__nav { display: none; }
     .hx-head__menu { display: inline-flex; }
-    .hx-head.is-compact { width: 220px; }
   }
 
   /* Phone menu (not designed): plain full-height list */

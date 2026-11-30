@@ -1,0 +1,230 @@
+---
+/**
+ * 5. Pricing. Three cards, a pair bar joined to the first two by a gold bracket, and a charcoal tile.
+ * A card turns on when its top passes 74% of the viewport (desktop cards stagger by 260 ms; on phones each
+ * card triggers alone). Each card has a live scene drawn by one fragment shader (src/scripts/price-scenes.ts),
+ * with the plain CSS scene underneath as the fallback when WebGL is unavailable.
+ * Ported from reference/assets/jf-price.css and reference/js/scenes.js.
+ *
+ * Prices are real text: the spaces between the spans keep the text reading "AED 50 to 60" without
+ * changing the flex layout.
+ */
+import Arrow from '../shared/Arrow.astro';
+import { pricing } from '../../content/site';
+
+const [sheers, curtains, blinds] = pricing.cards;
+const pair = pricing.pair;
+---
+
+<section class="jf-sec" id="pricing">
+  <div class="jf-wrap">
+    <div class="pr-head">
+      <div class="pr-head__l">
+        <span class="jf-label">{pricing.label}</span>
+        <h2 class="jf-h1" style="max-width: 15ch">{pricing.heading}</h2>
+      </div>
+      <p class="jf-lead">{pricing.lead}</p>
+    </div>
+
+    <div class="pr-grid" data-pricing>
+      {[sheers, curtains, blinds].map((c, i) => (
+        <article class={`pc pc--${c.key}`} data-rv style={`--dd: ${i * 260}ms`}>
+          {c.kind === 0 && (
+            <div class="pw" aria-hidden="true">
+              <div class="pw__floor"></div><div class="pw__win"></div><div class="pw__rail"></div><div class="pw__sheer"></div>
+              <canvas class="pw__gl" data-kind="0" role="img" aria-label={c.sceneLabel}></canvas>
+            </div>
+          )}
+          {c.kind === 1 && (
+            <div class="pw pw--dark" aria-hidden="true">
+              <div class="pw__floor"></div><div class="pw__win"></div><div class="pw__spill"></div><div class="pw__rail"></div><div class="pw__cur pw__cur--l"></div><div class="pw__cur pw__cur--r"></div>
+              <canvas class="pw__gl" data-kind="1" role="img" aria-label={c.sceneLabel}></canvas>
+            </div>
+          )}
+          {c.kind === 2 && (
+            <div class="pw pw--dark" aria-hidden="true">
+              <div class="pw__floor"></div><div class="pw__win"></div><div class="pw__shade"><div class="pw__blind"></div></div><div class="pw__cass"></div>
+              <canvas class="pw__gl" data-kind="2" role="img" aria-label={c.sceneLabel}></canvas>
+            </div>
+          )}
+          <div class="pc__body">
+            <h3 class="pc__name">{c.name}</h3>
+            <p class="pc__feel">{c.feel}</p>
+            <div class="pc__price"><span class="pc__cur">{pricing.currency}</span> <span class="pc__num"><span class="pc__d"><i>{c.price.from}</i></span> <span class="pc__to">to</span> <span class="pc__d"><i>{c.price.to}</i></span></span></div>
+            <p class="pc__unit">{pricing.unit}</p>
+            <p class="pc__eg">{pricing.examplePrefix} <b>{c.example}</b></p>
+            <a class="jf-link pc__more" href={c.more.href}>{c.more.label} <Arrow class="jf-link__arrow" /></a>
+          </div>
+        </article>
+      ))}
+
+      <div class="pb" data-rv>
+        <div class="pb__join" aria-hidden="true"><i class="j-l"></i><i class="j-r"></i><i class="j-hl"></i><i class="j-hr"></i><i class="j-d"></i></div>
+        <div class="pb__bar">
+          <div class="pw" aria-hidden="true">
+            <div class="pw__floor"></div><div class="pw__win"></div><div class="pw__rail"></div><div class="pw__sheer"></div><div class="pw__cur pw__cur--l"></div><div class="pw__cur pw__cur--r"></div>
+            <canvas class="pw__gl" data-kind="3" role="img" aria-label={pair.sceneLabel}></canvas>
+          </div>
+          <div class="pb__text">
+            <h3 class="pc__name">{pair.name}</h3>
+            <p class="pc__feel" style="margin: 0">{pair.feel}</p>
+          </div>
+          <div class="pb__side">
+            <div class="pc__price"><span class="pc__cur">{pricing.currency}</span> <span class="pc__num"><span class="pc__d"><i>{pair.price.from}</i></span> <span class="pc__to">to</span> <span class="pc__d"><i>{pair.price.to}</i></span></span></div>
+            <p class="pc__unit">{pricing.unit}</p>
+            <p class="pb__save">{pair.save}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt" data-theme="charcoal">
+        <div>
+          <h3 class="pt__title">{pricing.tile.title}</h3>
+          <p class="pt__text">{pricing.tile.text}</p>
+        </div>
+        <a class="jf-btn jf-btn--primary" href={pricing.tile.cta.href} style="align-self: flex-start">{pricing.tile.cta.label} <Arrow class="jf-btn__arrow" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onReveal } from '../../scripts/reveal';
+  import { startScenes } from '../../scripts/price-scenes';
+
+  const grid = document.querySelector<HTMLElement>('[data-pricing]');
+  if (grid) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-rv]'));
+    const scenes = startScenes(grid);
+    cards.forEach((card) => onReveal(card, (on) => scenes.set(card, on)));
+  }
+</script>
+
+<style is:global>
+  .pr-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: end; margin-bottom: var(--space-12); }
+  .pr-head__l { display: flex; flex-direction: column; gap: 16px; }
+  .pr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+
+  .pc { --d: var(--dd, 0ms); display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); overflow: hidden; }
+  .pc__body { display: flex; flex-direction: column; flex: 1; padding: 24px; }
+  .pc__name { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
+  .pc__feel { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-muted); }
+  .pc__price { display: flex; align-items: baseline; gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--gold); font-variant-numeric: tabular-nums; }
+  .pc__cur { font-size: 14px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-muted); }
+  .pc__num { display: flex; align-items: baseline; gap: 0.2em; font-size: 44px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
+  .pc__to { font-size: 18px; font-weight: 400; letter-spacing: 0; color: var(--ink-muted); }
+  .pc__d { display: inline-block; overflow: hidden; }
+  .pc__d i { display: inline-block; font-style: normal; }
+  /* The digits rise into place; armed only once scripts run, so the prices are never hidden without them */
+  .js-on .pc__d i { transform: translateY(104%); transition: transform 700ms var(--jf-ease); }
+  .js-on .is-on .pc__d i { transform: none; transition-duration: 1000ms; transition-delay: calc(var(--d, 0ms) + 350ms); }
+  .js-on .is-on .pc__d + .pc__to + .pc__d i { transition-delay: calc(var(--d, 0ms) + 450ms); }
+  .pc__unit { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-muted); }
+  .pc__eg { margin: 16px 0 20px; font-size: 14px; line-height: 1.5; color: var(--ink-muted); }
+  .pc__eg b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pc__more { align-self: flex-start; margin-top: auto; }
+
+  /* The window scene (CSS fallback under the canvas). Everything is in percentages so it works at any size. */
+  .pw { --pw-wall: #ECE6DA; --pw-floor: #E1DACC; --pw-frame: #8A8377; --pw-glass-a: #FFFFFF; --pw-glass-b: #FAF1DC;
+    position: relative; aspect-ratio: 4 / 3; overflow: hidden; background-color: var(--pw-wall); transition: background-color 900ms var(--jf-ease-in-out); }
+  .pw__gl { position: absolute; z-index: 3; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; }
+  .pw__floor { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background-color: var(--pw-floor); transition: background-color 900ms var(--jf-ease-in-out); }
+  .pw__win { position: absolute; left: 27%; right: 27%; top: 17%; bottom: 22%; border: 1.5px solid var(--pw-frame); background: linear-gradient(180deg, var(--pw-glass-a), var(--pw-glass-b)); transition: border-color 900ms var(--jf-ease-in-out); }
+  .pw__win::after { content: ""; position: absolute; left: 0; right: 0; top: 36%; height: 1.5px; background-color: var(--pw-frame); transition: background-color 900ms var(--jf-ease-in-out); }
+  .pw__rail { position: absolute; left: 15%; right: 15%; top: 9.5%; height: 2px; background-color: var(--pw-frame); transition: background-color 900ms var(--jf-ease-in-out); }
+  .pw__sheer, .pw__cur { position: absolute; top: 10.5%; bottom: 8%; transition: transform 1100ms var(--jf-ease-in-out); }
+  .pw__sheer { left: 17%; right: 17%; transform-origin: left; transform: scaleX(0.14);
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(196, 183, 160, 0.3) 9px, rgba(255, 255, 255, 0) 12px, rgba(255, 255, 255, 0) 23px), repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.86) 0, rgba(255, 255, 255, 0.58) 8px, rgba(214, 203, 183, 0.36) 13px, rgba(255, 255, 255, 0.86) 17px);
+    box-shadow: inset 0 -2px 0 rgba(138, 131, 119, 0.35); }
+  .pw__cur { width: 34.2%; transform: scaleX(0.2);
+    background: repeating-linear-gradient(90deg, #3A3733 0, #2C2A27 7px, #1F1E1B 13px, #3A3733 19px); }
+  .pw__cur--l { left: 15.8%; transform-origin: left; }
+  .pw__cur--r { right: 15.8%; transform-origin: right; }
+  .pw__spill { position: absolute; left: 48.4%; width: 3.2%; bottom: 0; height: 9%; background: linear-gradient(180deg, rgba(255, 221, 160, 0.75), rgba(255, 221, 160, 0)); opacity: 0; transition: opacity 600ms var(--jf-ease); }
+  .pw__cass { position: absolute; left: 25.5%; right: 25.5%; top: 13.5%; height: 4%; background: #2C2A27; }
+  .pw__shade { position: absolute; left: 26.4%; right: 26.4%; top: 17%; bottom: 22%; overflow: hidden; }
+  .pw__blind { position: absolute; left: 0; right: 0; top: 0; bottom: 10%; background: #4B463F; border-bottom: 3px solid #2C2A27; transform: translateY(-86%); transition: transform 1100ms var(--jf-ease-in-out); }
+
+  /* On: the windows dress themselves, one after the other */
+  .is-on .pw, .is-on .pw__floor, .is-on .pw__win, .is-on .pw__win::after, .is-on .pw__rail, .is-on .pw__sheer, .is-on .pw__cur, .is-on .pw__blind { transition-delay: var(--d, 0ms); }
+  .is-on .pw__sheer { transform: scaleX(1); }
+  .is-on .pw__cur { transform: scaleX(0.972); }
+  .is-on .pw__blind { transform: none; }
+  .is-on .pw--dark { --pw-wall: #201F1C; --pw-floor: #191816; --pw-frame: #4E4A43; }
+  .is-on .pw--dark .pw__spill { opacity: 1; transition-delay: calc(var(--d, 0ms) + 800ms); }
+
+  /* Hover: draw them back a little to show what is behind */
+  @media (hover: hover) {
+    .pc.is-on:hover .pw, .pc.is-on:hover .pw *, .pc.is-on:hover .pw *::after { transition-duration: 600ms; transition-timing-function: var(--jf-ease); transition-delay: 0ms; }
+    .pc.is-on:hover .pw__sheer { transform: scaleX(0.6); }
+    .pc.is-on:hover .pw__cur { transform: scaleX(0.74); }
+    .pc.is-on:hover .pw__blind { transform: translateY(-48%); }
+    .pc.is-on:hover .pw--dark { --pw-wall: #8D867A; --pw-floor: #7E776C; --pw-frame: #5A554D; }
+    .pc.is-on:hover .pw--dark .pw__spill { opacity: 0; }
+  }
+
+  /* The pair: sheers and blackout curtains on one window */
+  .pb { grid-column: 1 / span 2; display: flex; flex-direction: column; }
+  .pb__join { position: relative; height: 32px; }
+  .pb__join i { position: absolute; background: var(--gold); transition: transform 500ms var(--jf-ease-in-out); }
+  .pb__join .j-l, .pb__join .j-r, .pb__join .j-d { width: 1.5px; height: 16px; transform: scaleY(0); transform-origin: top; }
+  .pb__join .j-l { top: 0; left: calc(25% - 6px); }
+  .pb__join .j-r { top: 0; left: calc(75% + 6px); }
+  .pb__join .j-hl, .pb__join .j-hr { top: 15px; height: 1.5px; width: calc(25% + 6.75px); transform: scaleX(0); }
+  .pb__join .j-hl { left: calc(25% - 6px); transform-origin: left; }
+  .pb__join .j-hr { right: calc(25% - 7.5px); transform-origin: right; }
+  .pb__join .j-d { top: 15px; left: 50%; height: 17px; }
+  .pb.is-on .pb__join i { transform: none; }
+  .pb.is-on .pb__join .j-hl, .pb.is-on .pb__join .j-hr { transition-delay: 300ms; }
+  .pb.is-on .pb__join .j-d { transition-delay: 650ms; }
+  .pb__bar { flex: 1; display: grid; grid-template-columns: 216px minmax(0, 1fr) auto; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); overflow: hidden; }
+  .pb__bar .pw { aspect-ratio: auto; height: 100%; min-height: 168px; }
+  .pb .pw__cur--l { transform: scaleX(0.2); }
+  .pb.is-on .pw__sheer { transform: scaleX(1); transition-delay: 700ms; }
+  .pb.is-on .pw__cur--r { transform: scaleX(0.62); transition-delay: 1100ms; }
+  .pb.is-on .pw__cur--l { transform: scaleX(0.2); }
+  .pb__text { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 24px; }
+  .pb__side { display: flex; flex-direction: column; justify-content: center; padding: 24px 28px 24px 4px; }
+  .pb__side .pc__price { margin-top: 0; }
+  .pb__side .pc__num { font-size: 36px; }
+  .pb__save { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-muted); max-width: 26ch; }
+
+  .pt { margin-top: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 24px; border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); }
+  .pt__title { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; }
+  .pt__text { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-muted); }
+
+  /* Phone: cards stack, each window keeps its full width. Blackout blinds comes after the pair. */
+  @media (max-width: 767.98px) {
+    .pr-head { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 32px; }
+    .pr-grid { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+    .pc { --d: 0ms; }
+    .pc--blackoutBlinds { order: 1; }
+    .pt { order: 2; }
+    .pw { aspect-ratio: 16 / 10; }
+    .pc__body { padding: 20px; }
+    .pc__name { font-size: 20px; }
+    .pc__feel { font-size: 15px; }
+    /* In the reference this margin also applies to the pair's price on phones */
+    .pc__price, .pb__side .pc__price { margin-top: 18px; padding-top: 14px; }
+    .pc__num { font-size: 40px; }
+    .pc__eg { margin: 12px 0 16px; }
+    .pb { grid-column: auto; }
+    .pb__join { height: 16px; margin-top: -16px; }
+    .pb__join i { display: none; }
+    .pb__join .j-d { display: block; top: 0; left: 50%; height: 16px; }
+    .pb.is-on .pb__join .j-d { transition-delay: 0ms; }
+    .pb__bar { display: flex; flex-direction: column; border-color: var(--gold); }
+    .pb__bar .pw { height: auto; min-height: 0; aspect-ratio: 16 / 10; }
+    .pb.is-on .pw__sheer { transition-delay: 150ms; }
+    .pb.is-on .pw__cur--r { transition-delay: 550ms; }
+    .pb__text { padding: 20px 20px 0; }
+    .pb__side { padding: 18px 20px 20px; }
+    .pb__side .pc__num { font-size: 40px; }
+    .pb__save { max-width: none; }
+    .pt { margin-top: 0; padding: 24px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pw, .pw *, .pw *::after, .pc__d i, .pb__join i { transition: none !important; }
+  }
+</style>

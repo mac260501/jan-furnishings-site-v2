@@ -4,6 +4,7 @@ import Header from '../components/sections/Header.astro';
 import Hero from '../components/sections/Hero.astro';
 import NeighbourhoodStrip from '../components/sections/NeighbourhoodStrip.astro';
 import HowItWorks from '../components/sections/HowItWorks.astro';
+import Pricing from '../components/sections/Pricing.astro';
 ---
 
 <BaseLayout>
@@ -11,6 +12,7 @@ import HowItWorks from '../components/sections/HowItWorks.astro';
   <Hero />
   <NeighbourhoodStrip />
   <HowItWorks />
-  {/* TEMPORARY (replaced by Pricing in step 4): room below, so the last step can reach the middle of the screen. */}
+  <Pricing />
+  {/* TEMPORARY (replaced by Recent installs in step 5): room below the last section. */}
   <div style="height: 100vh" aria-hidden="true"></div>
 </BaseLayout>

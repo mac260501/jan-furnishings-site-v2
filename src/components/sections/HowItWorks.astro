@@ -60,7 +60,12 @@ const [s1, s2, s3, s4] = how.steps;
             <p class="hw__text">{s3.text}</p>
             <div class="hw__art hw-cloth" aria-hidden="true">
               {s3.swatches.map((s) => (
-                <div class="hw-cloth__item"><span class="hw-cloth__swatch" style={`background: ${s.colour}`}><span></span><span></span><span></span><span></span><span></span></span>{s.name}</div>
+                <div class="hw-cloth__item">
+                  <span class="hw-cloth__swatch">
+                    <Picture src={photo(s.photo)} alt={s.alt} widths={[160, 320, 480]} sizes="(max-width: 767px) 90px, 150px" formats={['avif', 'webp']} />
+                  </span>
+                  {s.name}
+                </div>
               ))}
             </div>
           </div>
@@ -172,9 +177,8 @@ const [s1, s2, s3, s4] = how.steps;
   .hw-cloth { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .hw-cloth__item { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-muted); transition: opacity 700ms var(--jf-ease), transform 700ms var(--jf-ease); }
   .js-on .hw-cloth__item { opacity: 0; transform: translateY(22px); }
-  .hw-cloth__swatch { height: 150px; border: 1px solid var(--line); display: flex; }
-  .hw-cloth__swatch span { flex: 1 1 0; border-right: 1px solid rgba(28, 27, 25, 0.10); }
-  .hw-cloth__swatch span:last-child { border-right: 0; }
+  .hw-cloth__swatch { display: block; height: 150px; border: 1px solid var(--line); overflow: hidden; background: var(--line); }
+  .hw-cloth__swatch img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .js-on .is-on .hw-cloth__item { opacity: 1; transform: none; transition-delay: 300ms; }
   .js-on .is-on .hw-cloth__item:nth-child(2) { transition-delay: 480ms; }
   .js-on .is-on .hw-cloth__item:nth-child(3) { transition-delay: 660ms; }

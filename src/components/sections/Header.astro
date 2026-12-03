@@ -2,56 +2,69 @@
 /**
  * 1. Header. A frosted bar floating 16px from the top that tightens once the page has scrolled 40px.
  * Ported from reference/assets/jf-hero.css (.hx-head) and reference/js/home.js.
- * The phone menu was not designed: it is a plain full-height list of the same links (see PhoneMenu below).
+ *
+ * Phone menu: version B of docs/MENU-BRIEF.md (reference/menu-fold.html, reference/assets/jf-menu.css).
+ * Below 1024px the header bar itself opens downward into the menu; the button is a small blind with a
+ * pull cord. On desktop the row wrapper is display: contents and the menu parts are hidden, so the
+ * desktop header is exactly as before.
  */
 import { header, links, site } from '../../content/site';
+
+const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
+const m = header.menu;
 ---
 
 <header class="hx-head" data-header>
-  <a class="hx-head__brand" href={links.home} aria-label={`${site.name}, home`}>
-    <img class="only-paper" src="/brand/jf-symbol.svg" alt="" width="36" height="24" />
-    <img class="only-charcoal" src="/brand/jf-symbol-inverse.svg" alt="" width="36" height="24" />
-    <span class="hx-head__word">
-      <img class="only-paper" src="/brand/jf-wordmark.svg" alt={site.name} width="102" height="14" />
-      <img class="only-charcoal" src="/brand/jf-wordmark-inverse.svg" alt={site.name} width="102" height="14" />
-    </span>
-  </a>
-  <nav class="hx-head__nav" aria-label="Main">
-    {header.nav.filter((l) => !('extra' in l)).map((l) => <a class="jf-header__link" href={l.href}>{l.label}</a>)}
-    {header.nav.filter((l) => 'extra' in l).map((l) => (
-      <span class="hx-head__extra"><a class="jf-header__link" href={l.href}>{l.label}</a></span>
-    ))}
-  </nav>
-  <div class="hx-head__end">
-    <a class="jf-btn jf-btn--primary jf-btn--sm" href={header.cta.href}>{header.cta.label}</a>
-    <button type="button" class="hx-head__menu" aria-label={header.menuLabel} aria-haspopup="dialog" aria-controls="phone-menu" aria-expanded="false" data-menu-open>
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h16M3 14h16"></path></svg>
-    </button>
+  <div class="hx-head__row">
+    <a class="hx-head__brand" href={links.home} aria-label={`${site.name}, home`}>
+      <img class="only-paper" src="/brand/jf-symbol.svg" alt="" width="36" height="24" />
+      <img class="only-charcoal" src="/brand/jf-symbol-inverse.svg" alt="" width="36" height="24" />
+      <span class="hx-head__word">
+        <img class="only-paper" src="/brand/jf-wordmark.svg" alt={site.name} width="102" height="14" />
+        <img class="only-charcoal" src="/brand/jf-wordmark-inverse.svg" alt={site.name} width="102" height="14" />
+      </span>
+    </a>
+    <nav class="hx-head__nav" aria-label="Main">
+      {header.nav.filter((l) => !('extra' in l)).map((l) => <a class="jf-header__link" href={l.href}>{l.label}</a>)}
+      {header.nav.filter((l) => 'extra' in l).map((l) => (
+        <span class="hx-head__extra"><a class="jf-header__link" href={l.href}>{l.label}</a></span>
+      ))}
+    </nav>
+    <div class="hx-head__end">
+      <a class="jf-btn jf-btn--primary jf-btn--sm" href={header.cta.href}>{header.cta.label}</a>
+      <button type="button" class="mn-btn" aria-label={header.menuLabel} aria-expanded="false" aria-controls="phone-menu"
+        data-menu-btn data-open-label={header.menuLabel} data-close-label={header.closeMenuLabel}>
+        <i></i><i></i><i></i><span class="mn-btn__cord"></span><span class="mn-btn__bead"></span>
+      </button>
+    </div>
+  </div>
+  <div class="mn-fold" inert>
+    <div class="mn-fold__clip">
+      <nav class="mn-nav" id="phone-menu" aria-label="Main">
+        <ul class="mn-nav__big">
+          {m.big.map((l, i) => (
+            <li data-i style={`--i: ${i}`}><a href={l.href}>{l.label}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></a></li>
+          ))}
+        </ul>
+        <ul class="mn-nav__small" data-i style="--i: 3">
+          {m.small.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+        <div class="mn-nav__foot" data-i style="--i: 4">
+          <a class="jf-link" href={m.whatsapp.href}>{m.whatsapp.label} <svg class="jf-link__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></a>
+          <span class="mn-nav__lang">
+            {m.languages.map((l) => (
+              <a href={l.href} aria-current={'current' in l ? 'true' : undefined} lang={'lang' in l ? l.lang : undefined}>{l.label}</a>
+            ))}
+          </span>
+        </div>
+      </nav>
+    </div>
   </div>
 </header>
-
-<!-- Phone menu. NOT DESIGNED: plain placeholder, awaiting review. -->
-<dialog class="pm jf" data-theme="paper" id="phone-menu" aria-label="Menu" data-menu>
-  <div class="pm__top">
-    <a class="hx-head__brand" href={links.home} aria-label={`${site.name}, home`}>
-      <img src="/brand/jf-symbol.svg" alt="" width="36" height="24" />
-    </a>
-    <button type="button" class="hx-head__menu pm__close" aria-label={header.closeMenuLabel} data-menu-close>
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l12 12M17 5 5 17"></path></svg>
-    </button>
-  </div>
-  <nav aria-label="Menu">
-    <ul class="pm__list">
-      {header.nav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-    </ul>
-  </nav>
-  <a class="jf-btn jf-btn--primary jf-btn--block" href={header.cta.href}>{header.cta.label}</a>
-</dialog>
+<div class="mn__dim" data-menu-dim aria-hidden="true"></div>
 
 <script>
   const head = document.querySelector<HTMLElement>('[data-header]');
-  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
-  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
 
   /* Tightens once the page has moved 40px */
   if (head) {
@@ -63,22 +76,43 @@ import { header, links, site } from '../../content/site';
     frame();
   }
 
-  /* Phone menu: a modal dialog, so focus stays inside and Escape closes it */
-  if (menu && openBtn) {
-    const close = () => menu.close();
-    openBtn.addEventListener('click', () => {
-      menu.showModal();
-      openBtn.setAttribute('aria-expanded', 'true');
-      document.documentElement.classList.add('is-locked');
+  /* Phone menu: the header opens. Focus stays inside, the page behind is inert and does not scroll,
+     and it closes on Escape, on a tap on the dimmed page, and when a link is followed. */
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const dim = document.querySelector<HTMLElement>('[data-menu-dim]');
+  const fold = head?.querySelector<HTMLElement>('.mn-fold');
+  if (head && btn && dim && fold) {
+    const rest = () => Array.from(document.querySelectorAll<HTMLElement>('main, footer, .is, .jf-skip'));
+    const focusables = () => Array.from(head.querySelectorAll<HTMLElement>('a[href], button')).filter((e) => e.offsetParent !== null);
+    let open = false;
+    const set = (next: boolean, restoreFocus = true) => {
+      if (next === open) return;
+      open = next;
+      head.classList.toggle('is-open', open);
+      dim.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? btn.dataset.closeLabel! : btn.dataset.openLabel!);
+      fold.inert = !open;
+      document.documentElement.classList.toggle('is-locked', open);
+      rest().forEach((el) => { el.inert = open; });
+      if (!open && restoreFocus) btn.focus({ preventScroll: true });
+    };
+    btn.addEventListener('click', () => set(!open));
+    dim.addEventListener('click', () => set(false));
+    /* Following any link in the open header closes it (focus goes with the page, not back to the button) */
+    head.addEventListener('click', (e) => { if (open && (e.target as Element).closest('a[href]')) set(false, false); });
+    head.addEventListener('keydown', (e) => {
+      if (!open) return;
+      if (e.key === 'Escape') { e.preventDefault(); set(false); return; }
+      if (e.key !== 'Tab') return;
+      const list = focusables(); if (!list.length) return;
+      const first = list[0], last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
-    menu.addEventListener('close', () => {
-      openBtn.setAttribute('aria-expanded', 'false');
-      document.documentElement.classList.remove('is-locked');
-      openBtn.focus();
-    });
-    menu.querySelector('[data-menu-close]')?.addEventListener('click', close);
-    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches && menu.open) close(); });
+    /* If focus somehow lands outside while open (for example a click on the page edge), bring it back */
+    document.addEventListener('focusin', (e) => { if (open && !head.contains(e.target as Node)) btn.focus({ preventScroll: true }); });
+    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) set(false, false); });
   }
 </script>
 
@@ -86,6 +120,7 @@ import { header, links, site } from '../../content/site';
   /* Header: a frosted bar that tightens into a compact one once the page scrolls */
   .hx-head { position: fixed; z-index: 6; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); height: 64px; padding: 0 12px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-radius: 8px; color: var(--ink); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); transition: width 800ms var(--jf-ease), height 800ms var(--jf-ease), top 800ms var(--jf-ease), padding 800ms var(--jf-ease); }
   .hx-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bg); opacity: 0.92; border: 1px solid var(--line); transition: opacity 800ms var(--jf-ease), background-color 900ms var(--jf-ease); }
+  .hx-head__row { display: contents; }
   .hx-head__brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
   .hx-head__brand img { display: block; width: auto; }
   .hx-head__brand > img { height: 24px; }
@@ -95,20 +130,70 @@ import { header, links, site } from '../../content/site';
   .hx-head__nav .jf-header__link { white-space: nowrap; font-weight: 500; color: var(--ink); }
   .hx-head__extra { overflow: hidden; max-width: 120px; opacity: 1; transition: max-width 800ms var(--jf-ease), opacity 500ms var(--jf-ease); }
   .hx-head__end { display: flex; align-items: center; gap: 8px; }
-  .hx-head__menu { display: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
   .hx-head.is-compact { width: 640px; height: 52px; top: 12px; padding: 0 8px 0 16px; }
   .hx-head.is-compact::before { opacity: 0.96; }
   .hx-head.is-compact .hx-head__word, .hx-head.is-compact .hx-head__extra { max-width: 0; opacity: 0; }
   .hx-head.is-compact .hx-head__nav { gap: var(--space-6); }
+  /* The phone menu's parts do not exist on desktop */
+  .mn-btn, .mn-fold, .mn__dim { display: none; }
+
   /* Phones and tablets (below 1024px the full link row does not fit): the menu layout */
   @media (max-width: 1023.98px) {
-    /* Phones: the bar stays full width when the page scrolls (Mohammad's change from the reference,
-       which tightened it to 220px and pushed the menu button out of line) */
-    .hx-head, .hx-head.is-compact { top: 12px; width: calc(100% - 24px); height: 56px; padding: 0 4px 0 14px; }
+    /* The bar stays full width when the page scrolls (Mohammad's change from the home reference), and is
+       the box that opens into the menu (version B: reference/assets/jf-menu.css, .mn-box and .mn-head) */
+    .hx-head, .hx-head.is-compact { display: block; top: 12px; width: calc(100% - 24px); height: auto; padding: 0; }
     .hx-head.is-compact::before { opacity: 0.92; }
     .hx-head.is-compact .hx-head__word { max-width: 140px; opacity: 1; }
+    .hx-head__row { display: flex; height: 56px; padding: 0 4px 0 14px; align-items: center; justify-content: space-between; gap: 12px; }
     .hx-head__nav { display: none; }
-    .hx-head__menu { display: inline-flex; }
+    .hx-head__end { gap: 4px; }
+    .hx-head.is-open { z-index: 26; }
+    .hx-head.is-open::before { opacity: 1; transition: opacity 320ms var(--jf-ease); }
+
+    /* The page behind dims */
+    .mn__dim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(28, 27, 25, 0.5); opacity: 0; pointer-events: none; transition: opacity 320ms var(--jf-ease); }
+    .mn__dim.is-open { opacity: 1; pointer-events: auto; transition-duration: 480ms; }
+
+    /* The button: three slats and a pull cord */
+    .mn-btn { display: block; position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: var(--radius-sm); }
+    .mn-btn i { position: absolute; left: 10px; width: 18px; height: 2px; background: currentColor; transition: transform 320ms var(--jf-ease-in-out); }
+    .mn-btn i:nth-child(1) { top: 15px; }
+    .mn-btn i:nth-child(2) { top: 21px; transition-delay: 30ms; }
+    .mn-btn i:nth-child(3) { top: 27px; transition-delay: 60ms; }
+    .mn-btn__cord { position: absolute; left: 32px; top: 15px; width: 1.5px; height: 7px; background: var(--line-strong); transform-origin: top; transition: transform 320ms var(--jf-ease-in-out); }
+    .mn-btn__bead { position: absolute; left: 30.25px; top: 21px; width: 5px; height: 5px; border-radius: var(--radius-full); background: var(--gold); transition: transform 320ms var(--jf-ease-in-out); }
+    .mn-btn:hover .mn-btn__cord { transform: scaleY(1.3); }
+    .mn-btn:hover .mn-btn__bead { transform: translateY(2px); }
+    .mn-btn:active .mn-btn__cord { transform: scaleY(1.6); }
+    .mn-btn:active .mn-btn__bead { transform: translateY(4px); }
+    .hx-head.is-open .mn-btn i { transition-duration: 480ms; }
+    .hx-head.is-open .mn-btn i:nth-child(2) { transform: translateY(-4px); }
+    .hx-head.is-open .mn-btn i:nth-child(3) { transform: translateY(-8px); }
+    .hx-head.is-open .mn-btn__cord { transform: scaleY(2.15); transition-duration: 480ms; }
+    .hx-head.is-open .mn-btn__bead { transform: translateY(8px); transition-duration: 480ms; }
+
+    /* The header grows, and the links arrive one after another */
+    .mn-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 360ms var(--jf-ease-in-out); }
+    .hx-head.is-open .mn-fold { grid-template-rows: 1fr; transition: grid-template-rows 520ms var(--jf-ease); }
+    .mn-fold__clip { min-height: 0; overflow: hidden; }
+    /* On short screens (landscape phones) the open menu scrolls inside itself instead of running off the page */
+    .hx-head.is-open .mn-fold__clip { max-height: calc(100dvh - 24px - 56px); overflow-y: auto; overscroll-behavior: contain; }
+    .mn-fold [data-i] { opacity: 0; transform: translateY(10px); transition: opacity 160ms var(--jf-ease), transform 160ms var(--jf-ease); }
+    .hx-head.is-open .mn-fold [data-i] { opacity: 1; transform: none; transition: opacity 420ms var(--jf-ease) calc(var(--i) * 45ms + 120ms), transform 520ms var(--jf-ease) calc(var(--i) * 45ms + 120ms); }
+
+    /* Menu content */
+    .mn-nav { padding: 4px 14px 8px; }
+    .mn-nav ul { margin: 0; padding: 0; list-style: none; }
+    .mn-nav__big a { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 26px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
+    .mn-nav__big svg { width: 18px; height: 18px; color: var(--action-text); transition: transform var(--jf-quick) var(--jf-ease); }
+    .mn-nav__big a:active svg { transform: translateX(4px); }
+    .mn-nav__small { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .mn-nav__small a { display: flex; align-items: center; min-height: 48px; color: var(--ink); text-decoration: none; font-size: 18px; }
+    .mn-nav__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; font-size: 15px; }
+    .mn-nav__foot a { display: inline-flex; align-items: center; min-height: 48px; }
+    .mn-nav__lang { display: inline-flex; gap: 20px; color: var(--ink-muted); }
+    .mn-nav__lang [aria-current] { color: var(--ink); font-weight: 500; }
+    .mn-nav__lang a { color: inherit; text-decoration: none; }
   }
 
   /* Very small phones: the symbol alone, so the button and menu stay inside the bar */
@@ -116,14 +201,11 @@ import { header, links, site } from '../../content/site';
     .hx-head__word { display: none; }
   }
 
-  /* Phone menu (not designed): plain full-height list */
   html.is-locked { overflow: hidden; }
-  .pm { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 12px 16px 24px; border: 0; background: var(--bg); color: var(--ink); flex-direction: column; gap: var(--space-8); }
-  .pm[open] { display: flex; overscroll-behavior: contain; }
-  .pm::backdrop { background: var(--bg); }
-  .pm__top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px 0 14px; }
-  .pm__close { display: inline-flex; }
-  .pm__list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
-  .pm__list li { border-top: 1px solid var(--line); }
-  .pm__list a { display: block; padding: 16px 14px; color: var(--ink); font-size: 22px; line-height: 1.25; font-weight: 500; text-decoration: none; }
+  /* The floating island sits above the page wrapper; keep it out of sight while the menu is open */
+  html.is-locked .is { opacity: 0; visibility: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hx-head *, .hx-head::before, .mn__dim { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  }
 </style>

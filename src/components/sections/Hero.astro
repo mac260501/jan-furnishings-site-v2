@@ -86,10 +86,18 @@ import { photo } from '../../content/media';
     /* Sizes and offsets for a set of grow factors, as flex: 1 1 0 would lay them out */
     const layout = (g: number[]) => {
       const total = phone.matches ? trio.clientHeight : trio.clientWidth;
-      const free = total - gap() * (panes.length - 1);
+      /* Phones: the panes share only the space below the floating header; the top pane still runs up
+         behind it. Keeps every label clear of the header (it slid under it in the reference on screens
+         shorter than about 900px). Must match HEAD in the CSS below. */
+      const head = phone.matches ? 80 : 0;
+      const free = total - head - gap() * (panes.length - 1);
       const sum = g.reduce((a, b) => a + b, 0);
-      let at = 0;
-      return g.map((v) => { const size = (free * v) / sum; const start = at; at += size + gap(); return { start, size }; });
+      let at = head;
+      return g.map((v, i) => {
+        const size = (free * v) / sum;
+        if (i === 0) { at += size + gap(); return { start: 0, size: size + head }; }
+        const start = at; at += size + gap(); return { start, size };
+      });
     };
     const apply = () => {
       const now = layout(grow), base = layout(targetFor(0));
@@ -176,16 +184,23 @@ import { photo } from '../../content/media';
   .js-on.is-ready .hx-plate { opacity: 1; transform: none; }
 
   /* Phone: panes stack, the text sits at the bottom */
+  /* Tablets: panes are narrow, so a label's name may wrap instead of running out of its box */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .hx-tag__name { white-space: normal; }
+  }
+
   @media (max-width: 767.98px) {
-    .hx.hx-a { display: flex; flex-direction: column; }
+    /* Tall enough that even the narrow top pane fits its label below the header on small phones */
+    .hx.hx-a { display: flex; flex-direction: column; min-height: 720px; }
     .hx-plate { position: relative; left: auto; bottom: auto; width: auto; padding: 24px 24px 28px; gap: 16px; }
     .hx-plate .jf-display { font-size: 36px; }
     .hx-plate .jf-btn { flex: 1 1 auto; }
     .hx-trio { position: relative; inset: auto; flex: 1 1 0; min-height: 0; }
     .hx-pane { left: 0; top: var(--y0); width: 100%; height: var(--ph, var(--ph0)); translate: 0 var(--dy, 0px); }
-    .hx-pane:nth-child(1) { --y0: 0px; --ph0: calc((100cqh - 8px) * 2.1 / 4.1); }
-    .hx-pane:nth-child(2) { --y0: calc((100cqh - 8px) * 2.1 / 4.1 + 4px); --ph0: calc((100cqh - 8px) / 4.1); }
-    .hx-pane:nth-child(3) { --y0: calc((100cqh - 8px) * 3.1 / 4.1 + 8px); --ph0: calc((100cqh - 8px) / 4.1); }
+    /* HEAD = 80px (the header's 68px plus the label's 12px inset), kept out of the shared space; see the script */
+    .hx-pane:nth-child(1) { --y0: 0px; --ph0: calc((100cqh - 88px) * 2.1 / 4.1 + 80px); }
+    .hx-pane:nth-child(2) { --y0: calc((100cqh - 88px) * 2.1 / 4.1 + 84px); --ph0: calc((100cqh - 88px) / 4.1); }
+    .hx-pane:nth-child(3) { --y0: calc((100cqh - 88px) * 3.1 / 4.1 + 88px); --ph0: calc((100cqh - 88px) / 4.1); }
     /* The tag hangs 12px above the pane's bottom edge: placed at the first state's bottom and moved by translate */
     .hx-tag { top: calc(var(--ph0) - 12px); left: 12px; bottom: auto; padding: 10px 14px 12px; translate: 0 calc(-100% + var(--dt, 0px)); }
     .hx-tag__name { font-size: 18px; }

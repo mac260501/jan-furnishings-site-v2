@@ -194,6 +194,14 @@ const pair = pricing.pair;
   .pt__text { margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-muted); }
 
   /* Phone: cards stack, each window keeps its full width. Blackout blinds comes after the pair. */
+  /* Tablets: two columns. Sheers and Blackout curtains, the pair bar under them (its bracket spans the two),
+     then Blackout blinds beside the quote tile. */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pc--blackoutBlinds { order: 1; margin-top: 32px; }
+    .pt { order: 2; }
+  }
+
   @media (max-width: 767.98px) {
     .pr-head { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 32px; }
     .pr-grid { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }

@@ -67,8 +67,27 @@ export const header = {
     { label: 'How it works', href: anchors.how, extra: true },
   ],
   cta: { label: 'Book a visit', href: anchors.book },
-  menuLabel: 'Open menu',
+  menuLabel: 'Menu',
   closeMenuLabel: 'Close menu',
+  /** The phone menu (docs/MENU-BRIEF.md): the three products, the page sections, then WhatsApp and language. */
+  menu: {
+    big: [
+      { label: 'Sheers', href: links.sheers },
+      { label: 'Blackout curtains', href: links.blackoutCurtains },
+      { label: 'Blackout blinds', href: links.blackoutBlinds },
+    ],
+    small: [
+      { label: 'How it works', href: anchors.how },
+      { label: 'Pricing', href: anchors.pricing },
+      { label: 'Recent installs', href: anchors.installs },
+      { label: 'Questions', href: anchors.questions },
+    ],
+    whatsapp: { label: 'Message us on WhatsApp', href: links.whatsapp },
+    languages: [
+      { label: 'English', href: links.home, current: true },
+      { label: 'العربية', href: links.arabic, lang: 'ar' },
+    ],
+  },
 } as const;
 
 // ---------------------------------------------------------------------------------------------

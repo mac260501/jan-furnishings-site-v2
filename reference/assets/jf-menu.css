@@ -1,0 +1,65 @@
+/* Jan Furnishings: phone menu. The button is a small blind; the menu comes down like one. */
+.mn { position: relative; overflow: hidden; }
+.mn__page { position: absolute; inset: 0; pointer-events: none; }
+.mn__dim { position: absolute; inset: 0; z-index: 7; background: rgba(28, 27, 25, 0.5); opacity: 0; pointer-events: none; transition: opacity 320ms var(--jf-ease); }
+.mn[data-open] .mn__dim { opacity: 1; pointer-events: auto; transition-duration: 480ms; }
+.mn-box { position: absolute; z-index: 8; top: 12px; left: 12px; right: 12px; border-radius: 8px; color: var(--ink); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); }
+.mn-box::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bg); opacity: 0.92; border: 1px solid var(--line); transition: opacity 320ms var(--jf-ease); }
+.mn[data-open] .mn-box::before { opacity: 1; }
+.mn-head { height: 56px; padding: 0 4px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mn-head__brand { display: inline-flex; align-items: center; gap: 10px; }
+.mn-head__brand img { display: block; }
+.mn-head__end { display: flex; align-items: center; gap: 4px; }
+
+/* The button: three slats and a pull cord */
+.mn-btn { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: var(--radius-sm); }
+.mn-btn i { position: absolute; left: 10px; width: 18px; height: 2px; background: currentColor; transition: transform 320ms var(--jf-ease-in-out); }
+.mn-btn i:nth-child(1) { top: 15px; }
+.mn-btn i:nth-child(2) { top: 21px; transition-delay: 30ms; }
+.mn-btn i:nth-child(3) { top: 27px; transition-delay: 60ms; }
+.mn-btn__cord { position: absolute; left: 32px; top: 15px; width: 1.5px; height: 7px; background: var(--line-strong); transform-origin: top; transition: transform 320ms var(--jf-ease-in-out); }
+.mn-btn__bead { position: absolute; left: 30.25px; top: 21px; width: 5px; height: 5px; border-radius: var(--radius-full); background: var(--gold); transition: transform 320ms var(--jf-ease-in-out); }
+.mn-btn:hover .mn-btn__cord { transform: scaleY(1.3); }
+.mn-btn:hover .mn-btn__bead { transform: translateY(2px); }
+.mn-btn:active .mn-btn__cord { transform: scaleY(1.6); }
+.mn-btn:active .mn-btn__bead { transform: translateY(4px); }
+.mn[data-open] .mn-btn i { transition-duration: 480ms; }
+.mn[data-open] .mn-btn i:nth-child(2) { transform: translateY(-4px); }
+.mn[data-open] .mn-btn i:nth-child(3) { transform: translateY(-8px); }
+.mn[data-open] .mn-btn__cord { transform: scaleY(2.15); transition-duration: 480ms; }
+.mn[data-open] .mn-btn__bead { transform: translateY(8px); transition-duration: 480ms; }
+
+/* Shared menu content */
+.mn-nav { padding: 4px 14px 8px; }
+.mn-nav ul { margin: 0; padding: 0; list-style: none; }
+.mn-nav__big a { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 26px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
+.mn-nav__big svg { width: 18px; height: 18px; color: var(--action-text); transition: transform var(--jf-quick) var(--jf-ease); }
+.mn-nav__big a:active svg { transform: translateX(4px); }
+.mn-nav__small { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 0; }
+.mn-nav__small a { display: flex; align-items: center; min-height: 48px; color: var(--ink); text-decoration: none; font-size: 18px; }
+.mn-nav__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; font-size: 15px; }
+.mn-nav__foot a { display: inline-flex; align-items: center; min-height: 48px; }
+.mn-nav__lang { display: inline-flex; gap: 20px; color: var(--ink-muted); }
+.mn-nav__lang [aria-current] { color: var(--ink); font-weight: 500; }
+.mn-nav__lang a { color: inherit; text-decoration: none; }
+
+/* A. The menu lowers like a blind: its content rides down with the hem */
+.mn-sheet { position: absolute; z-index: 8; top: 76px; left: 12px; right: 12px; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 360ms var(--jf-ease-in-out); }
+.mn[data-open] .mn-sheet { grid-template-rows: 1fr; transition-duration: 560ms; }
+.mn-sheet__clip { min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 8px 8px 0 0; }
+.mn-sheet__in { flex: none; background: var(--bg); border: 1px solid var(--line); border-bottom: 2px solid var(--gold); border-radius: 8px 8px 0 0; }
+.mn-sheet .mn-nav { padding-top: 0; }
+.mn-sheet .mn-nav__big li:first-child a { border-top: 0; }
+.mn-pull { position: absolute; z-index: 8; left: 50%; top: 100%; width: 44px; height: 46px; margin-left: -22px; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0; transition: opacity 160ms var(--jf-ease); }
+.mn-pull::before { content: ""; position: absolute; left: 21.25px; top: 0; width: 1.5px; height: 24px; background: var(--gold); }
+.mn-pull::after { content: ""; position: absolute; left: 17.5px; top: 22px; width: 9px; height: 9px; border-radius: var(--radius-full); background: var(--gold); transition: transform var(--jf-quick) var(--jf-ease); }
+.mn-pull:hover::after, .mn-pull:active::after { transform: translateY(4px); }
+.mn[data-open] .mn-pull { opacity: 1; transition: opacity 300ms var(--jf-ease) 420ms; }
+
+/* B. The header itself opens: it grows, and the links arrive one after another */
+.mn-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 360ms var(--jf-ease-in-out); }
+.mn[data-open] .mn-fold { grid-template-rows: 1fr; transition: grid-template-rows 520ms var(--jf-ease); }
+.mn-fold__clip { min-height: 0; overflow: hidden; }
+.mn-fold [data-i] { opacity: 0; transform: translateY(10px); transition: opacity 160ms var(--jf-ease), transform 160ms var(--jf-ease); }
+.mn[data-open] .mn-fold [data-i] { opacity: 1; transform: none; transition: opacity 420ms var(--jf-ease) calc(var(--i) * 45ms + 120ms), transform 520ms var(--jf-ease) calc(var(--i) * 45ms + 120ms); }
+@media (prefers-reduced-motion: reduce) { .mn *, .mn *::before, .mn *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; } }

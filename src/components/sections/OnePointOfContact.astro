@@ -85,6 +85,12 @@ const wires = [46, 146, 246];
   .js-on .is-on .oc__list svg { stroke-dashoffset: 0; transition-delay: calc(var(--i) * 420ms + 1000ms); }
   .is-on .oc__card { border-color: var(--gold); transition-delay: 1100ms; }
 
+  /* Below 1200px the diagram no longer fits beside the text: text above, diagram below at full width */
+  @media (min-width: 768px) and (max-width: 1199.98px) {
+    .oc { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+    .oc__dia { max-width: 760px; }
+  }
+
   @media (max-width: 767.98px) {
     .oc { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
     .oc__dia { grid-template-columns: minmax(0, 1fr); }

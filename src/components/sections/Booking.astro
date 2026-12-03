@@ -160,6 +160,16 @@ import { booking } from '../../content/site';
   .bk-extra { display: grid; gap: 18px; }
 
   /* Phone: the form sits directly under the heading, the reassurance list follows it */
+  /* Tablets: the form gets the full width under the text */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .bk-sec { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+    .bk-sec__text { position: static; }
+  }
+  /* Very small phones: the folded row's label wraps so "Optional" stays readable */
+  @media (max-width: 379.98px) {
+    .bk-row__btn { grid-template-columns: minmax(0, 1fr) auto auto; }
+  }
+
   @media (max-width: 767.98px) {
     .bk-sec { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .bk-sec__text { display: contents; }

@@ -183,6 +183,11 @@ const [s1, s2, s3, s4] = how.steps;
   .js-on .is-on .hw-cloth__item:nth-child(2) { transition-delay: 480ms; }
   .js-on .is-on .hw-cloth__item:nth-child(3) { transition-delay: 660ms; }
 
+  /* Tablets: a smaller gap gives the steps room */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .hw { gap: var(--space-12); }
+  }
+
   @media (max-width: 767.98px) {
     .hw-sec { padding: 64px 0; }
     .hw { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }

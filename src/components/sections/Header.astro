@@ -78,7 +78,7 @@ import { header, links, site } from '../../content/site';
     });
     menu.querySelector('[data-menu-close]')?.addEventListener('click', close);
     menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-    matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches && menu.open) close(); });
+    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches && menu.open) close(); });
   }
 </script>
 
@@ -100,7 +100,8 @@ import { header, links, site } from '../../content/site';
   .hx-head.is-compact::before { opacity: 0.96; }
   .hx-head.is-compact .hx-head__word, .hx-head.is-compact .hx-head__extra { max-width: 0; opacity: 0; }
   .hx-head.is-compact .hx-head__nav { gap: var(--space-6); }
-  @media (max-width: 767.98px) {
+  /* Phones and tablets (below 1024px the full link row does not fit): the menu layout */
+  @media (max-width: 1023.98px) {
     /* Phones: the bar stays full width when the page scrolls (Mohammad's change from the reference,
        which tightened it to 220px and pushed the menu button out of line) */
     .hx-head, .hx-head.is-compact { top: 12px; width: calc(100% - 24px); height: 56px; padding: 0 4px 0 14px; }
@@ -108,6 +109,11 @@ import { header, links, site } from '../../content/site';
     .hx-head.is-compact .hx-head__word { max-width: 140px; opacity: 1; }
     .hx-head__nav { display: none; }
     .hx-head__menu { display: inline-flex; }
+  }
+
+  /* Very small phones: the symbol alone, so the button and menu stay inside the bar */
+  @media (max-width: 379.98px) {
+    .hx-head__word { display: none; }
   }
 
   /* Phone menu (not designed): plain full-height list */

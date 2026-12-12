@@ -7,7 +7,7 @@
 import '../styles/global.css';
 import plexRegular from '../assets/fonts/IBMPlexSans-Regular.woff2?url';
 import plexMedium from '../assets/fonts/IBMPlexSans-Medium.woff2?url';
-import { site } from '../content/site';
+import { site, servedPath } from '../content/site';
 
 interface Props {
   title?: string;
@@ -19,7 +19,8 @@ interface Props {
 }
 
 const { title = site.title, description = site.description, theme = 'paper', kind = 'home' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// Pages are served without a trailing slash or extension (/sheers), so the canonical is written that way too.
+const canonical = new URL(servedPath(Astro.url.pathname), Astro.site);
 ---
 
 <!doctype html>

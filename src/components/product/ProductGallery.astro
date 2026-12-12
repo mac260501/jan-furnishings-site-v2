@@ -79,7 +79,6 @@ const full = await Promise.all(g.tiles.map((t) => getImage({ src: photo(t.photo)
   .gl__tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--jf-ease); }
   .gl__tile:hover img { transform: scale(1.035); }
   .gl__tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.62), rgba(20, 19, 17, 0) 42%); }
-  .gl__tile:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
   .gl__cap { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; display: grid; gap: 2px; font-size: 15px; font-weight: 500; }
   .gl__cap small { font-size: 13px; font-weight: 400; opacity: 0.8; }
   .gl__play { position: absolute; z-index: 1; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border-radius: var(--radius-full); background: rgba(20, 19, 17, 0.72); font-size: 13px; font-variant-numeric: tabular-nums; }

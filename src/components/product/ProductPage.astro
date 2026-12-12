@@ -5,9 +5,8 @@
  * header, hero, facts and "What it is like", styles, accessories, recent installs, brochure, pairing band,
  * questions, booking, footer and floating island.
  *
- * Built so far: header, facts, styles, accessories, installs, pairing, questions, booking, footer, island.
- * The hero (step 6) and the brochure (step 5) come next; the hero is held by an empty band of the right
- * height until then.
+ * Built so far: everything but the hero (step 6), which is held by an empty band of the right height
+ * until then.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../sections/Header.astro';
@@ -19,6 +18,7 @@ import ProductFacts from './ProductFacts.astro';
 import ProductStyles from './ProductStyles.astro';
 import ProductAccessories from './ProductAccessories.astro';
 import ProductGallery from './ProductGallery.astro';
+import ProductBrochure from './ProductBrochure.astro';
 import ProductPairing from './ProductPairing.astro';
 import ProductLightbox from './ProductLightbox.astro';
 import type { ProductContent } from '../../content/products';
@@ -37,6 +37,7 @@ const h = p.hero;
     <ProductStyles p={p} />
     <ProductAccessories p={p} />
     <ProductGallery p={p} />
+    <ProductBrochure />
     <ProductPairing p={p} />
     <div data-theme="paper" style="background: var(--bg); color: var(--ink)">
       <Questions items={p.questions} />

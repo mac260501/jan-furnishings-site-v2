@@ -186,6 +186,11 @@ import { booking } from '../../content/site';
     .bk-slots .bk-time span { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: 56px; padding: 0 10px; line-height: 1.2; }
   }
 
+  /* Very small phones: three time chips share 256px, so their names need less side padding */
+  @media (max-width: 379.98px) {
+    .bk-slots .bk-time span { padding: 0 7px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .bk-fold, .bk-fold__in, .js-on .bk-card { transition: none !important; }
     .js-on .bk-card { opacity: 1; transform: none; }

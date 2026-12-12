@@ -158,6 +158,12 @@ const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
   .bp--image { padding: 0; }
   .bp--image img { width: 100%; height: 100%; object-fit: cover; }
 
+  /* Tablets and small laptops: the open spread (two 340px pages) no longer fits beside the text, so the book
+     goes under it */
+  @media (min-width: 768px) and (max-width: 1139.98px) {
+    .fbs { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  }
+
   /* Phone: one page at a time */
   @media (max-width: 767.98px) {
     .fbs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -170,6 +176,11 @@ const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
     .fbs__hint--spread, .fb__count--spread { display: none; }
     .fbs__hint--single { display: block; }
     .fb__count--single { display: inline; }
+  }
+
+  /* Very small phones: the counter gives way so the bar fits the column */
+  @media (max-width: 379.98px) {
+    .fb__count { min-width: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {

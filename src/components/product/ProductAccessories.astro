@@ -62,6 +62,13 @@ const join = (a.theme ?? p.theme) === (p.styles.theme ?? p.theme);
   .ax__it--strip .ax__tx { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
   .ax__it--strip .ax__tx span { margin-top: 0; }
 
+  .ax__it--strip .jf-link { flex: none; white-space: nowrap; }
+
+  /* Tablets: four columns squeeze the text, so two (the note still completes the last row) */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .ax { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   @media (max-width: 767.98px) {
     .ax { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
     .ax__it { flex-direction: row; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }

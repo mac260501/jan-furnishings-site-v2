@@ -55,6 +55,14 @@ const pp = p.pairing;
   .pp__side { display: flex; flex-direction: column; justify-content: center; padding: 32px 36px 32px 8px; }
   .pp__side .pc__price { margin-top: 0; }
 
+  /* Tablets: three columns leave the text a sliver, so the price moves under the text, beside the scene */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .pp { grid-template-columns: 280px minmax(0, 1fr); }
+    .pp .pw { grid-row: 1 / span 2; }
+    .pp__text { padding: 32px 32px 0; }
+    .pp__side { grid-column: 2; padding: 20px 32px 32px; }
+  }
+
   @media (max-width: 767.98px) {
     .pp { grid-template-columns: minmax(0, 1fr); }
     .pp .pw { min-height: 0; height: auto; aspect-ratio: 16 / 10; }

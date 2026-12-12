@@ -1,0 +1,66 @@
+---
+/**
+ * The product page template. One layout for all three products; everything that differs comes from the
+ * product's content file (src/content/products). Sections, top to bottom, as in docs/PRODUCT-PAGES-BRIEF.md:
+ * header, hero, facts and "What it is like", styles, accessories, recent installs, brochure, pairing band,
+ * questions, booking, footer and floating island.
+ *
+ * Built so far: header, facts, accessories, installs, pairing, questions, booking, footer, island.
+ * The hero (step 6), the styles (step 4) and the brochure (step 5) come next; the hero is held by an
+ * empty band of the right height until then.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../sections/Header.astro';
+import Questions from '../sections/Questions.astro';
+import Booking from '../sections/Booking.astro';
+import Footer from '../sections/Footer.astro';
+import FloatingIsland from '../sections/FloatingIsland.astro';
+import ProductFacts from './ProductFacts.astro';
+import ProductAccessories from './ProductAccessories.astro';
+import ProductGallery from './ProductGallery.astro';
+import ProductPairing from './ProductPairing.astro';
+import ProductLightbox from './ProductLightbox.astro';
+import type { ProductContent } from '../../content/products';
+
+interface Props { p: ProductContent }
+const { p } = Astro.props;
+const h = p.hero;
+---
+
+<BaseLayout title={p.meta.title} description={p.meta.description} theme={p.theme} kind="pd">
+  <Header theme={p.headerTheme} />
+  <main id="main" tabindex="-1">
+    {/* Step 6 replaces this band with the hero. */}
+    <section class:list={['ph', `ph--${h.kind}`, { 'ph--light': h.light }]} data-theme={h.light ? 'paper' : undefined} data-island-dark={h.islandDark ? '' : undefined}></section>
+    <ProductFacts p={p} />
+    <ProductAccessories p={p} />
+    <ProductGallery p={p} />
+    <ProductPairing p={p} />
+    <div data-theme="paper" style="background: var(--bg); color: var(--ink)">
+      <Questions items={p.questions} />
+    </div>
+    <Booking />
+  </main>
+  <Footer slot="footer" />
+  <Fragment slot="after">
+    <FloatingIsland />
+    <ProductLightbox />
+  </Fragment>
+</BaseLayout>
+
+<style is:global>
+  /* Shared by every product page band (reference/product-pages/assets/jf-product.css) */
+  .pd-sec { padding: var(--space-24) 0; background: var(--bg); color: var(--ink); }
+  .pd-sec.pd-sec--join { padding-top: 0; }
+  .pd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: end; margin-bottom: var(--space-12); }
+  .pd-head__l { display: flex; flex-direction: column; gap: 16px; }
+
+  .ph { position: relative; overflow: hidden; height: 100svh; min-height: 620px; background: #1C1B19; color: var(--ink); }
+  .ph--light { background: #E6D9BE; }
+
+  @media (max-width: 767.98px) {
+    .pd-sec { padding: var(--space-16) 0; }
+    .pd-sec.pd-sec--join { padding-top: var(--space-12); }
+    .pd-head { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 32px; }
+  }
+</style>

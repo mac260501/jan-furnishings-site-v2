@@ -1,0 +1,116 @@
+---
+/**
+ * The installs lightbox: the chosen photo larger, with its caption and previous and next.
+ * Beyond the reference: focus moves into it and is kept there, Escape and a click outside the picture
+ * close it, focus returns to the tile that opened it, and the page behind it does not scroll.
+ * Ported from jf-product.css (.lb) and the installs part of reference/product-pages/js/product.js.
+ */
+import { productUi } from '../../content/products/shared';
+
+const ui = productUi.lightbox;
+const play = 'M1.5 0.5v9l8-4.5z';
+const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
+---
+
+<div class="lb" role="dialog" aria-modal="true" aria-label={ui.label} inert data-lightbox>
+  <button type="button" class="lb__btn lb__close" aria-label={ui.close}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"></path></svg></button>
+  <div class="lb__media"><img src="data:," alt="" /><div class="lb__video"><i><svg viewBox="0 0 10 10" aria-hidden="true"><path d={play}></path></svg></i>{ui.video}</div></div>
+  <div class="lb__row">
+    <button type="button" class="lb__btn lb__btn--prev" aria-label={ui.prev}><svg viewBox="0 0 16 16" aria-hidden="true"><path d={arrow}></path></svg></button>
+    <div class="lb__cap" aria-live="polite"></div>
+    <button type="button" class="lb__btn lb__btn--next" aria-label={ui.next}><svg viewBox="0 0 16 16" aria-hidden="true"><path d={arrow}></path></svg></button>
+  </div>
+</div>
+
+<script>
+  const lb = document.querySelector<HTMLElement>('[data-lightbox]');
+  const gl = document.querySelector<HTMLElement>('[data-gallery]');
+  if (lb && gl) {
+    const tiles = Array.from(gl.querySelectorAll<HTMLButtonElement>('.gl__tile'));
+    const img = lb.querySelector('img')!;
+    const cap = lb.querySelector<HTMLElement>('.lb__cap')!;
+    const close = lb.querySelector<HTMLButtonElement>('.lb__close')!;
+    const buttons = Array.from(lb.querySelectorAll<HTMLButtonElement>('button'));
+    let opener: HTMLButtonElement | null = null;
+    let at = 0;
+
+    const shown = () => tiles.filter((t) => !t.classList.contains('is-dim'));
+
+    function fill(t: HTMLButtonElement) {
+      at = shown().indexOf(t);
+      img.src = t.dataset.full || '';
+      cap.replaceChildren(document.createTextNode(t.dataset.title || ''), Object.assign(document.createElement('small'), { textContent: t.dataset.sub || '' }));
+      lb!.dataset.kind = t.dataset.kind;
+    }
+
+    function open(t: HTMLButtonElement) {
+      opener = t;
+      fill(t);
+      lb!.inert = false;
+      lb!.setAttribute('data-open', '');
+      document.documentElement.classList.add('is-locked');
+      close.focus({ preventScroll: true });
+    }
+
+    function shut() {
+      if (!lb!.hasAttribute('data-open')) return;
+      lb!.removeAttribute('data-open');
+      lb!.inert = true;
+      document.documentElement.classList.remove('is-locked');
+      opener?.focus({ preventScroll: true });
+    }
+
+    function step(d: number) {
+      const list = shown();
+      if (list.length) fill(list[(at + d + list.length) % list.length]);
+    }
+
+    tiles.forEach((t) => t.addEventListener('click', () => { if (!t.classList.contains('is-dim')) open(t); }));
+    close.addEventListener('click', shut);
+    lb.querySelector('.lb__btn--prev')!.addEventListener('click', () => step(-1));
+    lb.querySelector('.lb__btn--next')!.addEventListener('click', () => step(1));
+    lb.addEventListener('click', (e) => { if (e.target === lb) shut(); });
+    lb.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); shut(); }
+      else if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'Tab') {
+        /* Keep focus on the three buttons */
+        const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const next = e.shiftKey ? (i <= 0 ? buttons.length - 1 : i - 1) : (i === buttons.length - 1 ? 0 : i + 1);
+        e.preventDefault();
+        buttons[next].focus();
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  .lb { position: fixed; z-index: 30; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 16px; padding: 72px 24px 28px; background: rgba(20, 19, 17, 0.94); color: #F7F4EE; opacity: 0; pointer-events: none; transition: opacity var(--jf-calm) var(--jf-ease); }
+  .lb[data-open] { opacity: 1; pointer-events: auto; }
+  .lb__media { position: relative; height: 100%; max-width: 100%; aspect-ratio: 4 / 5; transform: scale(0.96); transition: transform var(--jf-calm) var(--jf-ease); }
+  .lb[data-open] .lb__media { transform: none; }
+  .lb__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lb__video { position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 12px; background: rgba(20, 19, 17, 0.45); text-align: center; font-size: 15px; }
+  .lb[data-kind="video"] .lb__video { display: grid; }
+  .lb__video i { display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--radius-full); background: var(--action, #C64B2B); }
+  .lb__video svg { width: 20px; height: 20px; margin-left: 4px; fill: #fff; }
+  .lb__row { display: flex; align-items: center; gap: 20px; }
+  .lb__cap { min-width: 240px; text-align: center; font-size: 16px; font-weight: 500; }
+  .lb__cap small { display: block; font-size: 13px; font-weight: 400; opacity: 0.75; }
+  .lb__btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(247, 244, 238, 0.45); border-radius: var(--radius-sm); background: none; color: inherit; cursor: pointer; transition: border-color var(--jf-quick) var(--jf-ease); }
+  .lb__btn:hover { border-color: #F7F4EE; }
+  .lb__btn:focus-visible { outline: 2px solid #F7F4EE; outline-offset: 2px; }
+  .lb__btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .lb__btn--prev svg { transform: scaleX(-1); }
+  .lb__close { position: absolute; right: 24px; top: 20px; }
+
+  @media (max-width: 767.98px) {
+    .lb { padding: 72px 12px 20px; }
+    .lb__cap { min-width: 0; flex: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lb, .lb__media { transition-duration: 0.01ms !important; }
+  }
+</style>

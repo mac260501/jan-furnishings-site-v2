@@ -12,9 +12,13 @@ import { site } from '../content/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Page base theme: the background behind every section that sets none of its own. */
+  theme?: 'paper' | 'charcoal';
+  /** Class naming the page template on the root (home, or pd for a product page). */
+  kind?: 'home' | 'pd';
 }
 
-const { title = site.title, description = site.description } = Astro.props;
+const { title = site.title, description = site.description, theme = 'paper', kind = 'home' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -34,7 +38,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <slot name="head" />
   </head>
   <body>
-    <div class="jf home" data-theme="paper" id="top">
+    <div class={`jf ${kind}`} data-theme={theme} id="top">
       <script is:inline>document.currentScript.parentElement.classList.add('js-on');</script>
       <a class="jf-btn jf-btn--primary jf-skip" href="#main">{site.skip}</a>
       <div class="ft-above">

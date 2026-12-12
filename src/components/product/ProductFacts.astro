@@ -1,0 +1,75 @@
+---
+/**
+ * 3. Facts and "What it is like". Three facts in a row (price, one visit, one day), then a heading,
+ * three points and one photo. On the sheers page the band carries a soft drifting band of sunlight.
+ * Ported from reference/product-pages/assets/jf-product.css (.pfx, .pfeel, .pd-sun).
+ */
+import { Picture } from 'astro:assets';
+import { photo } from '../../content/media';
+import type { ProductContent } from '../../content/products';
+
+interface Props { p: ProductContent }
+const { p } = Astro.props;
+const { facts, feel } = p;
+---
+
+<section class:list={['pd-sec', { 'pd-sun': facts.sun }]} data-theme={facts.theme} data-island-dark={facts.islandDark ? '' : undefined}>
+  <div class="jf-wrap">
+    <ul class="pfx">
+      {facts.items.map((it) => <li><b>{it.unit && <small>{it.unit}</small>}{it.value}</b><span>{it.text}</span></li>)}
+    </ul>
+    <div class="pfeel">
+      <div class="pfeel__text">
+        <span class="jf-label">{feel.label}</span>
+        <h2 class="jf-h1" style={`max-width: ${feel.headingWidth}`}>{feel.heading}</h2>
+        <ul class="pfeel__points">
+          {feel.points.map((pt) => <li><b>{pt.title}</b><span>{pt.text}</span></li>)}
+        </ul>
+      </div>
+      <figure class="jf-photo" data-rv data-feel-photo>
+        <div class="jf-photo__media" style={`aspect-ratio: ${feel.ratio}`}>
+          <Picture src={photo(feel.photo)} alt={feel.alt} widths={[460, 720, 920]} sizes="(max-width: 767px) calc(100vw - 64px), 460px" formats={['avif', 'webp']} />
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onReveal } from '../../scripts/reveal';
+
+  /* The photo opens like the home page photos: its two covers part once it is in view. */
+  document.querySelectorAll<HTMLElement>('[data-feel-photo]').forEach((el) => onReveal(el, (on) => el.classList.toggle('is-in', on)));
+</script>
+
+<style is:global>
+  /* The sheers page: daylight falling across the paper */
+  .pd-sun { position: relative; overflow: hidden; isolation: isolate; }
+  .pd-sun::before { content: ""; position: absolute; z-index: -1; inset: -12% -14%; background: linear-gradient(104deg, rgba(255, 244, 220, 0) 0 22%, rgba(255, 244, 220, 0.75) 22% 35%, rgba(255, 244, 220, 0) 35% 37.5%, rgba(255, 244, 220, 0.75) 37.5% 50.5%, rgba(255, 244, 220, 0) 50.5% 53%, rgba(255, 244, 220, 0.55) 53% 63%, rgba(255, 244, 220, 0) 63%); filter: blur(34px); opacity: 0.8; transform: translateX(-1.5%); animation: pd-sun 14s var(--jf-ease-in-out) infinite alternate; pointer-events: none; }
+  @keyframes pd-sun { to { transform: translateX(1.5%); opacity: 0.62; } }
+
+  .pfx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0 0 var(--space-24); padding: 0; list-style: none; }
+  .pfx li { padding-top: 18px; border-top: 1px solid var(--gold); }
+  .pfx b { display: block; font-size: 44px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .pfx b small { font-size: 15px; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-muted); margin-right: 8px; }
+  .pfx span { display: block; margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--ink-muted); max-width: 30ch; }
+  .pfeel { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-16); align-items: center; }
+  .pfeel__text { display: flex; flex-direction: column; gap: 20px; }
+  .pfeel__points { display: grid; gap: 20px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .pfeel__points li { display: grid; gap: 4px; padding-left: 20px; border-left: 1px solid var(--gold); }
+  .pfeel__points b { font-size: 18px; font-weight: 500; }
+  .pfeel__points span { font-size: 16px; line-height: 1.55; color: var(--ink-muted); max-width: 48ch; }
+  .pfeel .jf-photo { justify-self: end; width: 100%; max-width: 460px; }
+
+  @media (max-width: 767.98px) {
+    .pd-sun::before { inset: -4% -90%; filter: blur(22px); opacity: 0.7; }
+    .pfx { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-bottom: var(--space-16); }
+    .pfx b { font-size: 36px; }
+    .pfeel { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .pfeel .jf-photo { justify-self: stretch; max-width: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pd-sun::before { animation: none; }
+  }
+</style>

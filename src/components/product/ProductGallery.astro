@@ -1,0 +1,105 @@
+---
+/**
+ * 6. Recent installs. Filter chips (All, Photos, Videos), a grid of tiles that open in a lightbox
+ * (ProductLightbox.astro). On a phone the tiles are a horizontal snap scroller. Video tiles are stills
+ * with a play badge for now. The tiles open from the middle once the grid is in view.
+ * Ported from jf-product.css (.gl-chips, .gl) and the installs part of reference/product-pages/js/product.js.
+ */
+import { Picture, getImage } from 'astro:assets';
+import { photo } from '../../content/media';
+import { productUi } from '../../content/products/shared';
+import type { ProductContent } from '../../content/products';
+
+interface Props { p: ProductContent }
+const { p } = Astro.props;
+const g = p.gallery;
+const ui = productUi.gallery;
+/* A larger copy of each photo for the lightbox. */
+const full = await Promise.all(g.tiles.map((t) => getImage({ src: photo(t.photo), width: 1200, format: 'webp' })));
+---
+
+<section class="pd-sec" data-theme={g.theme} data-island-dark={g.islandDark ? '' : undefined}>
+  <div class="jf-wrap">
+    <div class="pd-head">
+      <div class="pd-head__l">
+        <span class="jf-label">{g.label}</span>
+        <h2 class="jf-h1" style={`max-width: ${g.headingWidth}`}>{g.heading}</h2>
+      </div>
+      <div class="gl-chips" role="group" aria-label={ui.chipsLabel}>
+        {ui.chips.map((c, i) => <button type="button" class="gl-chip" data-filter={c.filter} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
+      </div>
+    </div>
+    <div class="gl" data-rv data-gallery>
+      {g.tiles.map((t, i) => (
+        <button type="button" class:list={['gl__tile', { 'gl__tile--big': t.size === 'big', 'gl__tile--tall': t.size === 'tall' }]}
+          data-kind={t.kind} data-title={t.title} data-sub={t.sub} data-full={full[i].src} style={`--i: ${i}`}
+          aria-label={`${t.title}: ${t.sub}. ${t.kind === 'video' ? ui.playVideo : ui.viewPhoto}`}>
+          <Picture src={photo(t.photo)} alt="" draggable="false" loading="lazy" style={`object-position: ${t.position}`}
+            widths={[400, 700, 1000, 1400]} sizes={t.size === 'big' ? '(max-width: 767px) 76vw, 50vw' : '(max-width: 767px) 76vw, 25vw'} formats={['avif', 'webp']} />
+          {t.tagged && <span class="gl__tag">{productUi.placeholderTag}</span>}
+          {t.kind === 'video' && <span class="gl__play"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 0.5v9l8-4.5z"></path></svg><span>{ui.videoBadge}</span></span>}
+          <span class="gl__cap">{t.title}<small>{t.sub}</small></span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Filters dim the tiles that do not match (they stay in place and leave the tab order). */
+  const gl = document.querySelector<HTMLElement>('[data-gallery]');
+  if (gl) {
+    const tiles = Array.from(gl.querySelectorAll<HTMLButtonElement>('.gl__tile'));
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.gl-chip'));
+    chips.forEach((c) => c.addEventListener('click', () => {
+      const filter = c.dataset.filter;
+      chips.forEach((o) => o.setAttribute('aria-pressed', o === c ? 'true' : 'false'));
+      tiles.forEach((t) => {
+        const on = filter === 'all' || t.dataset.kind === filter;
+        t.classList.toggle('is-dim', !on);
+        t.tabIndex = on ? 0 : -1;
+      });
+    }));
+  }
+</script>
+
+<style is:global>
+  .gl-chips { display: flex; gap: 8px; justify-self: end; }
+  .gl-chip { height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: none; color: var(--ink); font: 400 15px/1 var(--font-sans); cursor: pointer; transition: background-color var(--jf-quick) var(--jf-ease), color var(--jf-quick) var(--jf-ease), border-color var(--jf-quick) var(--jf-ease); }
+  .gl-chip:hover { border-color: var(--ink); }
+  .gl-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .gl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 300px; gap: 16px; }
+  .gl__tile { position: relative; padding: 0; border: 0; background: var(--bg-raised); cursor: pointer; overflow: hidden; color: #F7F4EE; text-align: left; font-family: var(--font-sans); transition: clip-path 1100ms var(--jf-ease-in-out) calc(var(--i) * 110ms), opacity var(--jf-calm) var(--jf-ease); }
+  /* The tiles open from the middle; armed only once scripts run, so they are never hidden without them */
+  .js-on .gl__tile { clip-path: inset(0 50% 0 50%); }
+  .js-on .gl.is-on .gl__tile { clip-path: inset(0 0 0 0); }
+  .gl__tile--big { grid-column: span 2; grid-row: span 2; }
+  .gl__tile--tall { grid-row: span 2; }
+  .gl__tag { position: absolute; z-index: 1; left: 10px; top: 10px; padding: 3px 8px; background: #F7F4EE; color: #55514A; font-size: 12px; line-height: 1.4; }
+  .gl__tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--jf-ease); }
+  .gl__tile:hover img { transform: scale(1.035); }
+  .gl__tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.62), rgba(20, 19, 17, 0) 42%); }
+  .gl__tile:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+  .gl__cap { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; display: grid; gap: 2px; font-size: 15px; font-weight: 500; }
+  .gl__cap small { font-size: 13px; font-weight: 400; opacity: 0.8; }
+  .gl__play { position: absolute; z-index: 1; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border-radius: var(--radius-full); background: rgba(20, 19, 17, 0.72); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .gl__play svg { width: 10px; height: 10px; fill: currentColor; }
+  .gl__tile--big .gl__play { left: 50%; top: 50%; width: 72px; height: 72px; padding: 0; justify-content: center; transform: translate(-50%, -50%); transition: transform var(--jf-quick) var(--jf-ease), background-color var(--jf-quick) var(--jf-ease); }
+  .gl__tile--big .gl__play svg { width: 20px; height: 20px; margin-left: 4px; }
+  .gl__tile--big .gl__play span { display: none; }
+  .gl__tile--big:hover .gl__play { transform: translate(-50%, -50%) scale(1.06); background: var(--action); }
+  .gl__tile.is-dim { opacity: 0.22; }
+
+  @media (max-width: 767.98px) {
+    .gl-chips { justify-self: start; }
+    .gl { display: flex; gap: 12px; margin: 0 -32px; padding: 0 32px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .gl::-webkit-scrollbar { display: none; }
+    .gl__tile { flex: none; width: 76%; aspect-ratio: 4 / 5; scroll-snap-align: center; }
+    .gl__tile--big .gl__play { width: 60px; height: 60px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl__tile { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+    .js-on .gl__tile { clip-path: none; }
+  }
+</style>

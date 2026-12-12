@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jan Furnishings page transitions on a phone, reference mockup</title>
+<link rel="stylesheet" href="assets/jf.css"><link rel="stylesheet" href="assets/jf-hero.css"><link rel="stylesheet" href="assets/jf-menu.css"><link rel="stylesheet" href="assets/jf-transitions.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body { margin: 0; background: #EFEBE3; }</style>
+</head>
+<body>
+<!-- Reference mockup. Open at 390px wide. The frame is a stand-in for the browser window: four page tops as pictures, the real header, and the transition layer between them. Use the header links, the three windows on the home page, or the buttons underneath. -->
+<div class="jf js-on ptd ptd--m hx--m" style="width: 390px; height: 956px">
+<div class="ptd__frame" style="width: 390px; height: 844px">
+<div class="ptd__page is-on is-settling" data-page="home"><img src="assets/pt-home-m.jpg" alt="The top of the home page"><a class="ptd__hot" href="#" data-go="sheers" aria-label="View sheers" style="left: 0px; top: 72px; width: 390px; height: 62px"></a><a class="ptd__hot" href="#" data-go="curtains" aria-label="View blackout curtains" style="left: 0px; top: 138px; width: 390px; height: 133px"></a><a class="ptd__hot" href="#" data-go="blinds" aria-label="View blackout blinds" style="left: 0px; top: 275px; width: 390px; height: 280px"></a></div>
+<div class="ptd__page" data-page="sheers"><img src="assets/pt-sheers-m.jpg" alt="The top of the sheers page"><img class="ptd__early" src="assets/pt-sheers-early-m.jpg" alt=""></div>
+<div class="ptd__page" data-page="curtains"><img src="assets/pt-curtains-m.jpg" alt="The top of the blackout curtains page"><img class="ptd__early" src="assets/pt-curtains-early-m.jpg" alt=""></div>
+<div class="ptd__page" data-page="blinds"><img src="assets/pt-blinds-m.jpg" alt="The top of the blackout blinds page"><img class="ptd__early" src="assets/pt-blinds-early-m.jpg" alt=""></div>
+<div class="pt" aria-hidden="true"></div>
+<div class="mn mn--b ptd__top" data-theme="paper" style="position: absolute; z-index: 9; inset: 0; overflow: visible; pointer-events: none"><div class="mn__dim"></div><div class="mn-box" style="pointer-events: auto"><div class="mn-head"><a class="mn-head__brand" href="#" data-go="home" aria-label="Jan Furnishings, home"><img class="only-paper" src="assets/jf-symbol.svg" alt="" height="24"><img class="only-charcoal" src="assets/jf-symbol-inverse.svg" alt="" height="24"><img class="only-paper" src="assets/jf-wordmark.svg" alt="" height="14"><img class="only-charcoal" src="assets/jf-wordmark-inverse.svg" alt="" height="14"></a>
+<div class="mn-head__end"><a class="jf-btn jf-btn--primary jf-btn--sm" href="#">Book a visit</a>
+<button type="button" class="mn-btn" aria-label="Menu" aria-expanded="false" aria-controls="mn-nav"><i></i><i></i><i></i><span class="mn-btn__cord"></span><span class="mn-btn__bead"></span></button></div></div><div class="mn-fold"><div class="mn-fold__clip"><nav class="mn-nav" id="mn-nav" aria-label="Main"><ul class="mn-nav__big"><li data-i style="--i: 0"><a href="#" data-go="sheers">Sheers<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"></path></svg></a></li><li data-i style="--i: 1"><a href="#" data-go="curtains">Blackout curtains<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"></path></svg></a></li><li data-i style="--i: 2"><a href="#" data-go="blinds">Blackout blinds<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"></path></svg></a></li></ul>
+<ul class="mn-nav__small" data-i style="--i: 3"><li><a href="#">How it works</a></li><li><a href="#">Pricing</a></li><li><a href="#">Recent installs</a></li><li><a href="#">Questions</a></li></ul>
+<div class="mn-nav__foot" data-i style="--i: 4"><a class="jf-link" href="#">Message us on WhatsApp <svg class="jf-link__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"></path></svg></a><span class="mn-nav__lang"><a href="#" aria-current="true">English</a><a href="#" lang="ar">العربية</a></span></div></nav></div></div></div></div>
+</div>
+<div class="ptd__bar"><div class="ptd__set"><span>Go to</span><button type="button" class="ptd__go" data-go="home" aria-pressed="true">Home</button><button type="button" class="ptd__go" data-go="sheers" aria-pressed="false">Sheers</button><button type="button" class="ptd__go" data-go="curtains" aria-pressed="false">Curtains</button><button type="button" class="ptd__go" data-go="blinds" aria-pressed="false">Blinds</button></div><div class="ptd__set"><span>Speed</span><button type="button" data-speed="1" aria-pressed="true">Normal</button><button type="button" data-speed="0.25" aria-pressed="false">Quarter speed</button></div></div>
+</div>
+<script src="js/transition-frag.js"></script><script src="js/transition-layer.js"></script><script src="js/transitions-demo.js"></script>
+<script>window.live = jfTransitions(document.querySelector(".ptd"));</script>
+</body>
+</html>

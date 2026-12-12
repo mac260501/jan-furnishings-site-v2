@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jan Furnishings page transitions, reference mockup</title>
+<link rel="stylesheet" href="assets/jf.css"><link rel="stylesheet" href="assets/jf-hero.css"><link rel="stylesheet" href="assets/jf-menu.css"><link rel="stylesheet" href="assets/jf-transitions.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>body { margin: 0; background: #EFEBE3; }</style>
+</head>
+<body>
+<!-- Reference mockup. Open at 1440px wide or more. The frame is a stand-in for the browser window: four page tops as pictures, the real header, and the transition layer between them. Use the header links, the three windows on the home page, or the buttons underneath. -->
+<div class="jf js-on ptd" style="width: 1440px; height: 964px">
+<div class="ptd__frame" style="width: 1440px; height: 900px">
+<div class="ptd__page is-on is-settling" data-page="home"><img src="assets/pt-home-d.jpg" alt="The top of the home page"><a class="ptd__hot" href="#" data-go="sheers" aria-label="View sheers" style="left: 0px; top: 96px; width: 334px; height: 424px"></a><a class="ptd__hot" href="#" data-go="curtains" aria-label="View blackout curtains" style="left: 338px; top: 96px; width: 332px; height: 424px"></a><a class="ptd__hot" href="#" data-go="blinds" aria-label="View blackout blinds" style="left: 676px; top: 96px; width: 764px; height: 804px"></a></div>
+<div class="ptd__page" data-page="sheers"><img src="assets/pt-sheers-d.jpg" alt="The top of the sheers page"><img class="ptd__early" src="assets/pt-sheers-early-d.jpg" alt=""></div>
+<div class="ptd__page" data-page="curtains"><img src="assets/pt-curtains-d.jpg" alt="The top of the blackout curtains page"><img class="ptd__early" src="assets/pt-curtains-early-d.jpg" alt=""></div>
+<div class="ptd__page" data-page="blinds"><img src="assets/pt-blinds-d.jpg" alt="The top of the blackout blinds page"><img class="ptd__early" src="assets/pt-blinds-early-d.jpg" alt=""></div>
+<div class="pt" aria-hidden="true"></div>
+<div class="ptd__top hx" data-theme="paper"><header class="hx-head">
+<a class="hx-head__brand" href="#" data-go="home" aria-label="Jan Furnishings, home"><img class="only-paper" src="assets/jf-symbol.svg" alt="" height="24"><img class="only-charcoal" src="assets/jf-symbol-inverse.svg" alt="" height="24"><span class="hx-head__word"><img class="only-paper" src="assets/jf-wordmark.svg" alt="Jan Furnishings" height="14"><img class="only-charcoal" src="assets/jf-wordmark-inverse.svg" alt="Jan Furnishings" height="14"></span></a>
+<nav class="hx-head__nav" aria-label="Main"><a class="jf-header__link" href="#" data-go="sheers" data-nav>Sheers</a><a class="jf-header__link" href="#" data-go="curtains" data-nav>Blackout curtains</a><a class="jf-header__link" href="#" data-go="blinds" data-nav>Blackout blinds</a><span class="hx-head__extra"><a class="jf-header__link" href="#">How it works</a></span></nav>
+<div class="hx-head__end"><a class="jf-btn jf-btn--primary jf-btn--sm" href="#">Book a visit</a><button type="button" class="hx-head__menu" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h16M3 14h16"></path></svg></button></div>
+</header></div>
+</div>
+<div class="ptd__bar"><div class="ptd__set"><span>Go to</span><button type="button" class="ptd__go" data-go="home" aria-pressed="true">Home</button><button type="button" class="ptd__go" data-go="sheers" aria-pressed="false">Sheers</button><button type="button" class="ptd__go" data-go="curtains" aria-pressed="false">Blackout curtains</button><button type="button" class="ptd__go" data-go="blinds" aria-pressed="false">Blackout blinds</button></div><div class="ptd__set"><span>Speed</span><button type="button" data-speed="1" aria-pressed="true">Normal</button><button type="button" data-speed="0.25" aria-pressed="false">Quarter speed</button></div><span class="ptd__hint">The header links and the three windows on the home page work too.</span></div>
+</div>
+<script src="js/transition-frag.js"></script><script src="js/transition-layer.js"></script><script src="js/transitions-demo.js"></script>
+<script>window.live = jfTransitions(document.querySelector(".ptd"));</script>
+</body>
+</html>

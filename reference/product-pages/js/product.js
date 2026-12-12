@@ -73,24 +73,60 @@ function jfProduct(frame) {
     try { shaderStage(proxy, frag); } catch (e) { cv.style.display = 'none'; }
   }
 
-  /* Hero: the cloth draws across once. Blackout: then you can look outside. Sheers: then you can let a breeze in. */
+  /* Hero: the words come first, within a second, and never wait for the shader. The cloth draws across once behind them
+     and has landed about two and a half seconds after its first frame. Then: look outside, or let a breeze in. */
   var ph = sc.querySelector('.ph');
   if (ph) (function () {
     var kind = ph.getAttribute('data-hero'), sheer = kind === 'sheers', blinds = kind === 'blinds';
-    var t0 = performance.now(), WAIT = 0.9, SECS = sheer ? 4.6 : (blinds ? 5.4 : 4.2), peek = tw(0), peeking = false, timer = 0;
+    var t0 = 0, born = performance.now(), WAIT = 0.3, DROP = 1.5, GAP = 0.35, SECS = sheer ? 2.4 : (blinds ? DROP + 2 * GAP : 2.2), peek = tw(0), peeking = false, timer = 0, set = false;
     // three blinds, each on its own spring: they come down one after another and the bar settles as it lands
     var bd = [0, 0, 0], bv = [0, 0, 0], moving = 0;
     var btn = ph.querySelector('.ph__peek'), label = btn.querySelector('span');
     // the hems hang from the tops: they trail while the cloth moves and swing once as it stops
     var hem = still ? 1 : 0, hemV = 0, last = performance.now(), look = 0, lookTo = 0;
     var base = JSON.parse(ph.getAttribute('data-uniforms'));
+    /* Blackout heroes open in daylight, so the type starts in ink and ends in paper, and nothing darkens ahead of the room.
+       dusk is how dark the room behind the copy is (0 day, 1 blackout), fitted to the renders. From it:
+       --scrim brings the dark backing in only once the room is already dark, and --tone flips the type (blinds).
+       On the curtains page the cloth itself passes behind the words, so the type changes along the curtain's edge instead. */
+    var dusk = -1, inks = null, wiped = [-1, 0];
+    function step(a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+    function paint(d) {
+      d = Math.min(1, Math.max(0, d)); if (Math.abs(d - dusk) < 0.003) return false; dusk = d;
+      ph.style.setProperty('--scrim', step(0.5, 1, d).toFixed(3)); ph.style.setProperty('--tone', step(0.44, 0.56, d).toFixed(3));
+      return true;
+    }
+    function measure() {
+      var r = ph.getBoundingClientRect(), z = r.width / ph.offsetWidth || 1;
+      inks = [].map.call(ph.querySelectorAll('.ph__copy > .jf-label, .ph__copy > h1, .ph__copy > .jf-lead, .ph__price, .ph__copy .jf-btn--secondary'), function (el) {
+        var b = el.getBoundingClientRect();
+        return { el: el, left: (b.left - r.left) / z, cx: (b.left + b.width / 2 - r.left) / z, mid: (b.top + b.height / 2 - r.top) / r.height, btn: el.classList.contains('jf-btn') };
+      });
+    }
+    /* Where the left curtain's leading edge crosses each line of type, from the same geometry the shader uses
+       (room.frag: XO, stack, lead(y)). The right curtain mirrors it. Left of the edge the type is paper, right of it ink. */
+    function wipe(c, lag) {
+      if (!inks) measure();
+      var W = ph.offsetWidth, asp = W / ph.offsetHeight, ext = asp >= 1 ? 3.62 : 3.62 + 1.08 * Math.min(1, (1 - asp) / 0.55), XO = 0.5 * ext * asp;
+      var open = XO - (Math.floor(XO * 2.25 / 0.37 + 0.5) * 0.031 + 0.06);
+      inks.forEach(function (k) {
+        var y = 1.31 + (0.5 - k.mid) * ext * 0.95, ld = open + (0.010 - open) * c + lag * Math.pow(Math.min(1, Math.max(0, 1 - y / 2.92)), 1.7);
+        var e = (0.5 - 0.526 * ld / XO) * W, r = W - e, soft = Math.min(44, Math.max(6, (r - e) * 0.5));      /* the change softens over the first fold; less as the gap narrows */
+        if (c > 0.97 || r - e < 6) { e = 99999; r = 99999; }
+        if (k.btn) k.el.style.setProperty('--k', Math.max(step(k.cx, k.cx + soft, e), step(k.cx, k.cx - soft, r)).toFixed(3));
+        else { k.el.style.setProperty('--e', (e - k.left).toFixed(1) + 'px'); k.el.style.setProperty('--r', (r - k.left).toFixed(1) + 'px'); k.el.style.setProperty('--w', soft.toFixed(1) + 'px'); }
+      });
+    }
+    window.addEventListener('resize', function () { inks = null; dusk = -1; });
     stage(ph.querySelector('canvas'), HERO_FRAG, function () {
       var now = performance.now(), dt = Math.min(1.5, (now - last) / 1000), steps = Math.max(1, Math.ceil(dt / 0.012)), h = dt / steps; last = now;
+      if (!t0) t0 = now;      /* the clock starts at the first frame drawn, so a slow compile never eats the motion */
       var x = still ? 1 : ease(Math.min(1, Math.max(0, ((now - t0) / 1000 - WAIT) / SECS)));
+      if (x >= 1 && !set) landed();
       if (blinds) {
         var s = (now - t0) / 1000 - WAIT, pk = val(peek), sp = 0;
         for (var k = 0; k < 3; k++) {
-          var down = still ? 1 : ease(Math.min(1, Math.max(0, (s - k * 1.15) / 3.1)));
+          var down = still ? 1 : ease(Math.min(1, Math.max(0, (s - k * GAP) / DROP)));
           var up = ease(Math.min(1, Math.max(0, pk * 1.5 - k * 0.25)));
           var target = down * (1 - 0.72 * up);
           for (var m = 0; m < steps; m++) { bv[k] += (70 * (target - bd[k]) - 12 * bv[k]) * h; bd[k] += bv[k] * h; if (bd[k] > 1) { bd[k] = 1; bv[k] = -bv[k] * 0.28; } if (bd[k] < 0) { bd[k] = 0; bv[k] = 0; } }
@@ -101,6 +137,8 @@ function jfProduct(frame) {
         look += (lookTo - look) * (1 - Math.exp(-dt * 2.2));
         var ub = {}; for (var kb in base) ub[kb] = base[kb];
         ub.uD0 = bd[0]; ub.uD1 = bd[1]; ub.uD2 = bd[2]; ub.uMove = moving; ub.uLook = look; ub.uLive = still ? 0 : 1;
+        paint(Math.pow(ph.offsetWidth < ph.offsetHeight ? bd[0] : (bd[0] + bd[1]) / 2, 3.2));      /* the copy sits in front of the first two windows; a phone has one */
+        ub.fast = !still && (sp > 0.004 || s < SECS + 0.4);
         return ub;
       }
       var close = sheer ? x : x * (1 - 0.66 * val(peek)), u = {}, key;
@@ -108,12 +146,17 @@ function jfProduct(frame) {
       if (still) { hem = close; hemV = 0; }
       look += (lookTo - look) * (1 - Math.exp(-dt * 2.2));
       for (key in base) u[key] = base[key];
-      var r = ph.getBoundingClientRect();
+      var r = { width: ph.offsetWidth, height: ph.offsetHeight };
       u.uClose = close; u.uLag = Math.max(-0.26, Math.min(0.26, (close - hem) * 1.5 * Math.min(1, r.width / r.height / 1.6)));
       u.uLook = look; u.uLive = still ? 0 : 1;
+      u.fast = !still && (x < 1 || Math.abs(hemV) > 0.004 || Math.abs(val(peek) - peek.to) > 0.001);
+      if (!sheer) {
+        paint(r.width < r.height ? Math.pow(close, 1.55) : Math.pow(Math.min(1, close / 0.86), 1.1));
+        if (!inks || Math.abs(close - wiped[0]) > 0.0015 || Math.abs(u.uLag - wiped[1]) > 0.003) { wiped = [close, u.uLag]; wipe(close, u.uLag); }
+      }
       if (sheer) {
         // the air is never quite still; the button opens the door for a while
-        var s = (now - t0) / 1000, idle = 0.20 + 0.07 * Math.sin(s * 0.23) + 0.05 * Math.sin(s * 0.61 + 1.3);
+        var s = (now - born) / 1000, idle = 0.20 + 0.07 * Math.sin(s * 0.23) + 0.05 * Math.sin(s * 0.61 + 1.3);
         u.uWind = still ? 0.15 : Math.min(1, idle * (0.5 + 0.5 * x) + 0.80 * val(peek));
       }
       return u;
@@ -122,7 +165,10 @@ function jfProduct(frame) {
       ph.addEventListener('pointermove', function (e) { var r = ph.getBoundingClientRect(); lookTo = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2)); });
       ph.addEventListener('pointerleave', function () { lookTo = 0; });
     }
-    setTimeout(function () { ph.classList.add('is-lit'); }, still ? 0 : (WAIT + SECS * 0.72) * 1000);
+    /* the button to play with the cloth waits until the cloth has landed; the timer covers a hero with no shader */
+    function landed() { set = true; ph.classList.add('is-set'); }
+    setTimeout(function () { ph.classList.add('is-lit'); }, still ? 0 : WAIT * 1000);
+    setTimeout(function () { if (!set) landed(); }, still ? 0 : (WAIT + SECS + 1.2) * 1000);
     function shut() { peeking = false; clearTimeout(timer); go(peek, 0, sheer ? 3.4 : (blinds ? 2.6 : 1.9)); label.textContent = btn.getAttribute('data-open'); btn.setAttribute('aria-pressed', 'false'); setTimeout(function () { if (!peeking) ph.classList.remove('is-peek'); }, still ? 0 : 1100); }
     btn.setAttribute('aria-pressed', 'false');
     if (sheer && still) btn.hidden = true;
@@ -143,6 +189,7 @@ function jfProduct(frame) {
       var a = val(w[0]), b = val(w[1]), c = val(w[2]), s = a + b + c || 1, u = {};
       for (var key in base) u[key] = base[key];
       u.uPleat = u.uA = a / s; u.uWave = u.uB = b / s; u.uEyelet = u.uC = c / s;
+      u.fast = !still && (Math.abs(a - w[0].to) + Math.abs(b - w[1].to) + Math.abs(c - w[2].to) > 0.002);
       return u;
     });
     function pick(i, focus) {

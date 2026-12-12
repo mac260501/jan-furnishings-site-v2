@@ -32,6 +32,7 @@ export const blackoutCurtains: ProductContent = {
     },
     canvasLabel: 'A sunlit room with a tall window. Blackout curtains close from both sides until the room is dim and one thin line of daylight is left',
     posters: { desktop: 'hero-blackout-curtains-desktop.jpg', phone: 'hero-blackout-curtains-phone.jpg' },
+    openPosters: { desktop: 'hero-blackout-curtains-desktop-open.jpg', phone: 'hero-blackout-curtains-phone-open.jpg' },
     label: 'Blackout curtains',
     headline: 'Total darkness, whenever you want it.',
     headlineWidth: '13ch',

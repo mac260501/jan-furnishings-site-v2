@@ -93,6 +93,8 @@ function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => voi
       uniforms() {
         const v = w.map(value), sum = v.reduce((a, b) => a + b, 0) || 1, u: Uniforms = { ...base };
         names.forEach((n, k) => { u[n] = v[k] / sum; });
+        // every frame while the picture is changing from one style to the next
+        u.fast = !still && w.reduce((d, t, k) => d + Math.abs(v[k] - t.to), 0) > 0.002;
         return u;
       },
       onReady() { canvas.classList.add('is-ready'); },

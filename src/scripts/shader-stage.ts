@@ -10,7 +10,9 @@
  *   resolution steps down (to 80, 65, 50, then 40 per cent); when it holds at 57 or more it steps back up,
  *   waiting longer each time a step up has to be undone.
  * - It draws only while the canvas is on screen and the tab is visible, at most about 33 frames a
- *   second (like the reference), and stops the loop otherwise.
+ *   second (like the reference), and stops the loop otherwise. While the scene is playing a motion it
+ *   returns `fast: true` with its uniforms and gets every frame instead; `fast` is a control key, never
+ *   sent to the shader.
  * - Under reduced motion time stands still and it draws only when the uniforms or the size change.
  * - onReady fires after the first frame is on the canvas; onFail when WebGL2 is missing, the shader does
  *   not compile, or drawing throws. The caller keeps its still picture in both of those cases.
@@ -18,7 +20,8 @@
 import COMMON from '../shaders/common.glsl?raw';
 
 export type UniformValue = number | string | readonly number[];
-export type Uniforms = Record<string, UniformValue>;
+/** Uniform values by name, plus `fast`: true while the scene is moving, for every frame rather than ~33 a second. */
+export type Uniforms = Record<string, UniformValue | boolean | undefined> & { fast?: boolean };
 
 export interface StageOptions {
   canvas: HTMLCanvasElement;
@@ -33,6 +36,8 @@ const VERT = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID<<1&2,gl_Verte
 const MAX_DPR = 1.5;
 const MAX_PIXELS = 2.1e6;
 const MIN_FRAME_MS = 30;
+/** While moving: every frame, but no more than about 80 a second on a high-refresh screen (as the reference). */
+const FAST_FRAME_MS = 12;
 const START_TIME = 12;
 const STEPS = [1, 0.8, 0.65, 0.5, 0.4];
 const WINDOW_MS = 2000;
@@ -51,7 +56,7 @@ export function shaderStage(o: StageOptions) {
   let gl: WebGL2RenderingContext | null = null;
   const loc = new Map<string, WebGLUniformLocation | null>();
   let raf = 0, shown = false, dead = false, ready = false, dirty = true;
-  let time = START_TIME, last = 0, drawn = 0, before = '';
+  let time = START_TIME, last = 0, drawn = 0, before = '', brisk = false;
   // adaptive resolution
   let level = 0, ticks = 0, windowStart = 0, hold = 0, wait = 4000, steppedUp = 0;
 
@@ -93,9 +98,9 @@ export function shaderStage(o: StageOptions) {
     return true;
   }
 
-  function put(name: string, v: UniformValue) {
+  function put(name: string, v: UniformValue | boolean | undefined) {
     const at = loc.get(name);
-    if (!at || !gl) return;
+    if (!at || !gl || typeof v === 'boolean' || v === undefined) return;
     if (typeof v === 'number') gl.uniform1f(at, v);
     else if (typeof v === 'string') gl.uniform3fv(at, rgb(v));
     else if (v.length === 2) gl.uniform2fv(at, v);
@@ -114,6 +119,7 @@ export function shaderStage(o: StageOptions) {
     const w = Math.max(2, Math.round(cw * s)), h = Math.max(2, Math.round(ch * s));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; }
     const u = o.uniforms();
+    brisk = !!u.fast; // a scene that is playing a motion asks for every frame; at rest it idles at ~33 a second
     if (still) {
       const text = JSON.stringify(u);
       if (!dirty && text === before) return;
@@ -121,7 +127,7 @@ export function shaderStage(o: StageOptions) {
     }
     dirty = false;
     gl.viewport(0, 0, w, h);
-    for (const k in u) put(k, u[k]);
+    for (const k in u) if (k !== 'fast') put(k, u[k]);
     put('uTime', time);
     put('uResolution', [w, h]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -153,7 +159,7 @@ export function shaderStage(o: StageOptions) {
     raf = requestAnimationFrame(tick);
     ticks++;
     if (now - windowStart >= WINDOW_MS) tune(now);
-    if (now - last < MIN_FRAME_MS) return;
+    if (now - last < (brisk ? FAST_FRAME_MS : MIN_FRAME_MS)) return;
     try { draw(now); } catch (e) { fail(String(e)); }
   }
 

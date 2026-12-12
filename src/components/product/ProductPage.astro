@@ -23,7 +23,7 @@ import ProductLightbox from './ProductLightbox.astro';
 import { getImage } from 'astro:assets';
 import { photo } from '../../content/media';
 import { site } from '../../content/site';
-import { heroPosters, POSTER_PHONE, POSTER_WIDE } from './hero-posters';
+import { heroPosters, POSTER_PHONE, POSTER_WIDE, MOTION, STILL } from './hero-posters';
 import type { ProductContent } from '../../content/products';
 
 interface Props { p: ProductContent }
@@ -45,9 +45,12 @@ const ogUrl = new URL(`/${p.slug}`, Astro.site);
     <meta property="og:image:width" content={String(og.attributes.width)} />
     <meta property="og:image:height" content={String(og.attributes.height)} />
     <meta property="og:image:alt" content={p.hero.canvasLabel} />
-    {/* The hero poster is the largest paint: fetch it first */}
-    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.wide.avif.srcSet.attribute} imagesizes="100vw" media={POSTER_WIDE} fetchpriority="high" />
-    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.narrow.avif.srcSet.attribute} imagesizes="100vw" media={POSTER_PHONE} fetchpriority="high" />
+    {/* The hero poster is the largest paint: fetch it first. Only the one whose media matches is fetched:
+        the opening poster when the hero will animate, the settled one under reduced motion. */}
+    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.openWide.avif.srcSet.attribute} imagesizes="100vw" media={`${POSTER_WIDE} and ${MOTION}`} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.wide.avif.srcSet.attribute} imagesizes="100vw" media={`${POSTER_WIDE} and ${STILL}`} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.openNarrow.avif.srcSet.attribute} imagesizes="100vw" media={`${POSTER_PHONE} and ${MOTION}`} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.narrow.avif.srcSet.attribute} imagesizes="100vw" media={`${POSTER_PHONE} and ${STILL}`} fetchpriority="high" />
   </Fragment>
   <Header theme={p.headerTheme} />
   <main id="main" tabindex="-1">

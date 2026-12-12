@@ -157,9 +157,6 @@ export const hero = {
 export const areas = {
   label: 'Homes fitted in',
   listLabel: 'Areas of Dubai we have fitted homes in',
-  /** The strip's pause and play button (screen-reader labels; the button shows an icon). */
-  pause: 'Pause the area logos',
-  play: 'Play the area logos',
   /** Seconds for one full loop of the marquee. */
   loop: 84,
   // Logos supplied by Mohammad (src/assets/areas). PLACEHOLDER (permission): SOURCES.txt notes that

@@ -35,7 +35,7 @@ export const anchors = {
 
 export const links = {
   home: '/',
-  // PLACEHOLDER (not built yet): the product pages, the partner page and Arabic get their own handoff.
+  // PLACEHOLDER (not built yet): the partner page and Arabic get their own handoff.
   sheers: '/sheers',
   blackoutCurtains: '/blackout-curtains',
   blackoutBlinds: '/blackout-blinds',
@@ -44,6 +44,20 @@ export const links = {
   // PLACEHOLDER (Mohammad to supply): the WhatsApp number. Becomes https://wa.me/<number>.
   whatsapp: '#whatsapp',
 } as const;
+
+/** Sections that only the home page has. On any other page, links to them go to the home page. */
+const homeOnly: readonly string[] = [anchors.how, anchors.pricing, anchors.installs];
+
+/** A page's path as it is served: no extension, no trailing slash, the home page as "/". */
+export function servedPath(pathname: string): string {
+  const p = pathname.replace(/\.html$/, '').replace(/(^|\/)index$/, '/').replace(/(.)\/$/, '$1');
+  return p || '/';
+}
+
+/** A link as it should be written on the page at `pathname` (Astro.url.pathname). */
+export function pageHref(href: string, pathname: string): string {
+  return servedPath(pathname) !== '/' && homeOnly.includes(href) ? links.home + href : href;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Products: always in this order
@@ -143,9 +157,6 @@ export const hero = {
 export const areas = {
   label: 'Homes fitted in',
   listLabel: 'Areas of Dubai we have fitted homes in',
-  /** The strip's pause and play button (screen-reader labels; the button shows an icon). */
-  pause: 'Pause the area logos',
-  play: 'Play the area logos',
   /** Seconds for one full loop of the marquee. */
   loop: 84,
   // Logos supplied by Mohammad (src/assets/areas). PLACEHOLDER (permission): SOURCES.txt notes that

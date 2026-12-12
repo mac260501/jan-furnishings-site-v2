@@ -12,8 +12,9 @@
  * and the wordmark on two lines.
  */
 import Arrow from '../shared/Arrow.astro';
-import { footer, site } from '../../content/site';
+import { footer, site, pageHref } from '../../content/site';
 
+const to = (href: string) => pageHref(href, Astro.url.pathname);
 const one = ['J', 'a', 'n', ' ', 'F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
 const lineA = ['J', 'a', 'n'];
 const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
@@ -36,7 +37,7 @@ const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
           <div class={i === 2 ? 'ft__col--contact' : undefined}>
             <h3 class="ft__h">{col.heading}</h3>
             <ul class="ft__list">
-              {col.items.map((item) => ('href' in item ? <li><a href={item.href}>{item.label}</a></li> : <li><span>{item.label}</span></li>))}
+              {col.items.map((item) => ('href' in item ? <li><a href={to(item.href)}>{item.label}</a></li> : <li><span>{item.label}</span></li>))}
             </ul>
           </div>
         ))}

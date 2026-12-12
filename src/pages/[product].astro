@@ -1,0 +1,13 @@
+---
+/** The three product pages: /sheers, /blackout-curtains and /blackout-blinds. */
+import ProductPage from '../components/product/ProductPage.astro';
+import { productPages } from '../content/products';
+
+export function getStaticPaths() {
+  return productPages.map((p) => ({ params: { product: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props;
+---
+
+<ProductPage p={p} />

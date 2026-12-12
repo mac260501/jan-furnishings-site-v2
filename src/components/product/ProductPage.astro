@@ -1,0 +1,85 @@
+---
+/**
+ * The product page template. One layout for all three products; everything that differs comes from the
+ * product's content file (src/content/products). Sections, top to bottom, as in docs/PRODUCT-PAGES-BRIEF.md:
+ * header, hero, facts and "What it is like", styles, accessories, recent installs, brochure, pairing band,
+ * questions, booking, footer and floating island.
+ *
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../sections/Header.astro';
+import Questions from '../sections/Questions.astro';
+import Booking from '../sections/Booking.astro';
+import Footer from '../sections/Footer.astro';
+import FloatingIsland from '../sections/FloatingIsland.astro';
+import ProductHero from './ProductHero.astro';
+import ProductFacts from './ProductFacts.astro';
+import ProductStyles from './ProductStyles.astro';
+import ProductAccessories from './ProductAccessories.astro';
+import ProductGallery from './ProductGallery.astro';
+import ProductBrochure from './ProductBrochure.astro';
+import ProductPairing from './ProductPairing.astro';
+import ProductLightbox from './ProductLightbox.astro';
+import { getImage } from 'astro:assets';
+import { photo } from '../../content/media';
+import { site } from '../../content/site';
+import { heroPosters, POSTER_PHONE, POSTER_WIDE } from './hero-posters';
+import type { ProductContent } from '../../content/products';
+
+interface Props { p: ProductContent }
+const { p } = Astro.props;
+const posters = await heroPosters(p.hero);
+/* Open Graph: the desktop hero poster, as a 1200px JPEG for link previews */
+const og = await getImage({ src: photo(p.meta.ogImage.replace(/\.jpg$/, '')), width: 1200, format: 'jpg' });
+const ogUrl = new URL(`/${p.slug}`, Astro.site);
+---
+
+<BaseLayout title={p.meta.title} description={p.meta.description} theme={p.theme} kind="pd">
+  <Fragment slot="head">
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={p.meta.title} />
+    <meta property="og:description" content={p.meta.description} />
+    <meta property="og:url" content={ogUrl} />
+    <meta property="og:image" content={new URL(og.src, Astro.site)} />
+    <meta property="og:image:width" content={String(og.attributes.width)} />
+    <meta property="og:image:height" content={String(og.attributes.height)} />
+    <meta property="og:image:alt" content={p.hero.canvasLabel} />
+    {/* The hero poster is the largest paint: fetch it first */}
+    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.wide.avif.srcSet.attribute} imagesizes="100vw" media={POSTER_WIDE} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.narrow.avif.srcSet.attribute} imagesizes="100vw" media={POSTER_PHONE} fetchpriority="high" />
+  </Fragment>
+  <Header theme={p.headerTheme} />
+  <main id="main" tabindex="-1">
+    <ProductHero p={p} posters={posters} />
+    <ProductFacts p={p} />
+    <ProductStyles p={p} />
+    <ProductAccessories p={p} />
+    <ProductGallery p={p} />
+    <ProductBrochure />
+    <ProductPairing p={p} />
+    <div data-theme="paper" style="background: var(--bg); color: var(--ink)">
+      <Questions items={p.questions} />
+    </div>
+    <Booking />
+  </main>
+  <Footer slot="footer" />
+  <Fragment slot="after">
+    <FloatingIsland />
+    <ProductLightbox />
+  </Fragment>
+</BaseLayout>
+
+<style is:global>
+  /* Shared by every product page band (reference/product-pages/assets/jf-product.css) */
+  .pd-sec { padding: var(--space-24) 0; background: var(--bg); color: var(--ink); }
+  .pd-sec.pd-sec--join { padding-top: 0; }
+  .pd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: end; margin-bottom: var(--space-12); }
+  .pd-head__l { display: flex; flex-direction: column; gap: 16px; }
+
+  @media (max-width: 767.98px) {
+    .pd-sec { padding: var(--space-16) 0; }
+    .pd-sec.pd-sec--join { padding-top: var(--space-12); }
+    .pd-head { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 32px; }
+  }
+</style>

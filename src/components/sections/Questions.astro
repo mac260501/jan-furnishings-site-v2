@@ -4,15 +4,21 @@
  * in the icon and lowers the answer like a blind: the text is pinned to the bottom edge of the opening panel.
  * 520 ms to open, 360 ms to close. The first question opens once, 450 ms after the list first comes into
  * view (unless one has already been opened). Ported from reference/assets/jf-close.css (.fq) and sections.js.
- * FAQPage structured data uses the same six questions and answers.
+ * FAQPage structured data uses the same questions and answers.
+ * Product pages pass their own questions; the intro above them is the same everywhere.
  */
 import Arrow from '../shared/Arrow.astro';
 import { questions } from '../../content/site';
 
+interface Props {
+  items?: readonly { q: string; a: string }[];
+}
+const { items = questions.items } = Astro.props;
+
 const faq = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: questions.items.map((item) => ({
+  mainEntity: items.map((item) => ({
     '@type': 'Question',
     name: item.q,
     acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -30,7 +36,7 @@ const faq = {
         <a class="jf-link" href={questions.link.href} style="align-self: flex-start">{questions.link.label} <Arrow class="jf-link__arrow" /></a>
       </div>
       <div class="fq__list" data-rv data-faq>
-        {questions.items.map((item, i) => (
+        {items.map((item, i) => (
           <div class="fq__item">
             <h3 style="margin: 0">
               <button type="button" class="fq__btn" aria-expanded="false" aria-controls={`fq-${i}`} id={`fq-b${i}`}>

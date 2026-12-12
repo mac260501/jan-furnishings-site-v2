@@ -1,0 +1,190 @@
+---
+/**
+ * 7. Brochure. A flip book: a two-page spread on desktop, one page at a time on a phone. Turn a page by
+ * clicking or tapping it, dragging it across, the arrow keys (the book is focusable) or the buttons.
+ * Ported from reference/product-pages/assets/jf-product.css (.fbs, .fb, .bp) and jfFlip in js/product.js.
+ *
+ * The 12 pages are rendered here in the spread structure (each leaf carries two pages, front and back);
+ * on a phone src/scripts/flip-book.ts moves the same page elements into one leaf per page. Sizes and the
+ * spread's resting tilt are media queries, so the layout is right before any script runs.
+ *
+ * PLACEHOLDER: the pages are stand-ins (see src/content/products/brochure.ts). Give a page an `image` and
+ * that image replaces the drawn page.
+ */
+import { brochure, brochurePages } from '../../content/products/brochure';
+
+const pages = brochurePages;
+const total = pages.length;
+const leaves = Math.ceil(total / 2);
+const name = (i: number) => (i === 0 ? 'Front cover' : i === total - 1 ? 'Back cover' : `Page ${i + 1} of ${total}`);
+const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
+---
+
+<section class="pd-sec" id="brochure" data-theme="paper">
+  <div class="jf-wrap">
+    <div class="fbs">
+      <div class="fbs__text">
+        <span class="jf-label">{brochure.label}</span>
+        <h2 class="jf-h1" style={`max-width: ${brochure.headingWidth}`}>{brochure.heading}</h2>
+        <p class="jf-lead">{brochure.lead}</p>
+        {/* PLACEHOLDER: no brochure PDF yet */}
+        <a class="jf-link" href={brochure.download.href} data-placeholder>{brochure.download.label} <svg class="jf-link__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></a>
+        <p class="fbs__hint fbs__hint--spread">{brochure.hint.spread}</p>
+        <p class="fbs__hint fbs__hint--single">{brochure.hint.single}</p>
+      </div>
+      <div class="fb" data-flip data-pages={total} data-at="start">
+        <div class="fb__stage">
+          <div class="fb__book" tabindex="0" role="group" aria-roledescription="book" aria-label={brochure.bookLabel}>
+            <div class="fb__block fb__block--l"></div>
+            <div class="fb__block fb__block--r"></div>
+            {Array.from({ length: leaves }, (_, l) => (
+              <div class="fb__leaf" style={`--z: ${(leaves - l) * 0.5}px`}>
+                {[2 * l, 2 * l + 1].map((i, side) => (
+                  <div class:list={['fb__face', side ? 'fb__face--b' : 'fb__face--f']}>
+                    {pages[i] && (() => {
+                      const pg = pages[i];
+                      const hidden = i > 0 ? 'true' : undefined;
+                      if (pg.image) {
+                        return <div class="bp bp--image" role="group" aria-roledescription="page" aria-label={name(i)} aria-hidden={hidden} data-page={i}><img src={pg.image} alt={pg.heading} loading="lazy" /></div>;
+                      }
+                      return (
+                        <div class:list={['bp', { 'bp--dark': pg.dark }]} role="group" aria-roledescription="page" aria-label={name(i)} aria-hidden={hidden} data-page={i}>
+                          {pg.dark ? (
+                            <>
+                              <img src="/brand/jf-symbol-inverse.svg" alt="" width="39" height="26" />
+                              <div class="bp__cover">
+                                <span class="bp__lab">{pg.label}</span>
+                                <h4>{pg.heading}</h4>
+                                <div class="bp__rule"></div>
+                                <p style="margin: 0">{pg.footnote}</p>
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <span class="bp__lab">{pg.label}</span>
+                              <h4>{pg.heading}</h4>
+                              {pg.list && <ul class="bp__list">{pg.list.map((it) => <li>{it.name}{it.value && <span>{it.value}</span>}</li>)}</ul>}
+                              {pg.types && <div class="bp__tri">{pg.types.map((t) => <div><i style={`--c: ${t.colour}`}></i><span>{t.name}<small>{t.sub}</small></span></div>)}</div>}
+                              {pg.swatches && <div class="bp__sw">{pg.swatches.map((s) => <span><i style={`--c: ${s.colour}`}></i>{s.code}</span>)}</div>}
+                              {pg.note && <p>{pg.note}</p>}
+                              <div class="bp__foot"><span>{pg.number}</span><span>{pg.foot}</span></div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="fb__bar">
+          <button type="button" class="jf-btn jf-btn--secondary fb__btn fb__btn--prev" aria-label={brochure.prev} disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></button>
+          <span class="fb__count" aria-live="polite"><span class="fb__count--spread">Front cover</span><span class="fb__count--single">Page 1 of {total}</span></span>
+          <button type="button" class="jf-btn jf-btn--secondary fb__btn fb__btn--next" aria-label={brochure.next}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startFlipBook } from '../../scripts/flip-book';
+
+  const fb = document.querySelector<HTMLElement>('[data-flip]');
+  if (fb) startFlipBook(fb);
+</script>
+
+<style is:global>
+  .fbs { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-12); align-items: center; }
+  .fbs__text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .fbs__hint { margin: 0; font-size: 14px; color: var(--ink-muted); }
+  .fb { --pw: 340px; --ph: 378px; display: grid; justify-items: center; gap: 28px; }
+  .fb__stage { width: 100%; display: grid; place-items: center; perspective: 2400px; padding: 28px 0 36px; }
+  .fb__book { position: relative; width: calc(var(--pw) * 2); height: var(--ph); font-size: calc(var(--pw) / 30); transform-style: preserve-3d; transform: translateX(var(--shift, 0px)) rotateX(var(--rx, 7deg)) rotateY(var(--ry, 0deg)); transition: transform 1000ms var(--jf-ease); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .fb__leaf { position: absolute; left: var(--pw); top: 0; width: var(--pw); height: var(--ph); transform-origin: left center; transform-style: preserve-3d; transform: translateZ(var(--z, 0px)) rotateY(var(--a, 0deg)); transition: transform 900ms cubic-bezier(0.45, 0.05, 0.25, 1); cursor: pointer; }
+  .fb__leaf.is-drag { transition: none; }
+  .fb__leaf.is-gone { visibility: hidden; transition: transform 900ms cubic-bezier(0.45, 0.05, 0.25, 1), visibility 0s linear 900ms; }
+  .fb__face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #F7F4EE; color: #1C1B19; box-shadow: inset 0 0 0 1px rgba(28, 27, 25, 0.10); }
+  .fb__face--b { transform: rotateY(180deg); }
+  .fb__face::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(28, 27, 25, 0.20), rgba(28, 27, 25, 0) 14%); }
+  .fb__face--b::after { background: linear-gradient(270deg, rgba(28, 27, 25, 0.20), rgba(28, 27, 25, 0) 14%); }
+  .fb__face::before { content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: #1C1B19; opacity: 0; }
+  .fb__leaf.is-turning .fb__face::before { animation: fb-shade 900ms cubic-bezier(0.45, 0.05, 0.25, 1); }
+  @keyframes fb-shade { 0%, 100% { opacity: 0; } 50% { opacity: 0.12; } }
+  .fb__block { position: absolute; top: 0; width: var(--pw); height: var(--ph); background: #EDE7DB; transform: translateZ(-2px); transition: opacity 500ms var(--jf-ease); }
+  .fb__block--r { left: var(--pw); box-shadow: 2px 2px 0 #E2DACB, 4px 4px 0 #D6CDBC, 6px 6px 0 #CBC1AE, 14px 18px 30px rgba(20, 19, 17, 0.28); }
+  .fb__block--l { left: 0; box-shadow: -2px 2px 0 #E2DACB, -4px 4px 0 #D6CDBC, -6px 6px 0 #CBC1AE, -14px 18px 30px rgba(20, 19, 17, 0.28); }
+  .fb[data-at="start"] .fb__block--l, .fb[data-at="end"] .fb__block--r { opacity: 0; }
+  /* The closed book rests at an angle, and opens out a little under the pointer (spread only) */
+  @media (min-width: 768px) {
+    .fb[data-at="start"] .fb__book { --shift: calc(var(--pw) / -2); --ry: -17deg; --rx: 10deg; }
+    .fb[data-at="start"] .fb__book:hover { --ry: -9deg; }
+    .fb[data-at="end"] .fb__book { --shift: calc(var(--pw) / 2); --ry: 17deg; --rx: 10deg; }
+  }
+  .fb__bar { display: flex; align-items: center; gap: 16px; }
+  .fb__count { min-width: 150px; text-align: center; font-size: 14px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .fbs__hint--single, .fb__count--single { display: none; }
+  .fb__btn { width: 48px; height: 48px; padding: 0; justify-content: center; }
+  .fb__btn svg { width: 16px; height: 16px; flex: none; }
+  .fb__btn--prev svg { transform: scaleX(-1); }
+  .fb__btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* Brochure pages: sized in em so they scale with the book */
+  .bp { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 2.4em 2.2em 1.8em; font-family: var(--font-sans); line-height: 1.45; }
+  .bp--dark { background: #1C1B19; color: #F7F4EE; }
+  .bp__lab { font-size: 0.86em; font-weight: 500; letter-spacing: 0.04em; color: #85601A; }
+  .bp--dark .bp__lab { color: #CC9C3C; }
+  .bp h4 { margin: 0.5em 0 0; font-size: 2.1em; line-height: 1.1; font-weight: 500; letter-spacing: -0.015em; }
+  .bp p { margin: 0.9em 0 0; font-size: 1em; color: #55514A; }
+  .bp--dark p { color: #B5AFA5; }
+  .bp__foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 0.78em; color: #8A8377; }
+  .bp__rule { height: 1px; background: #9E7422; margin: 1.2em 0; }
+  .bp--dark .bp__rule { background: #CC9C3C; }
+  .bp__list { margin: 1.2em 0 0; padding: 0; list-style: none; display: grid; gap: 0.75em; font-size: 1em; }
+  .bp__list li { display: flex; justify-content: space-between; gap: 1em; padding-bottom: 0.75em; border-bottom: 1px solid #DDD6C9; }
+  .bp__list span { color: #55514A; }
+  .bp__sw { margin-top: 1.4em; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em 0.7em; font-size: 0.72em; color: #55514A; }
+  .bp__sw i { display: block; aspect-ratio: 1; margin-bottom: 0.4em; background: var(--c); background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.10) 0 2px, rgba(0, 0, 0, 0.06) 2px 5px); }
+  .bp__tri { margin-top: 1.4em; display: grid; gap: 0.9em; }
+  .bp__tri div { display: grid; grid-template-columns: 5.2em 1fr; gap: 1em; align-items: center; font-size: 1em; }
+  .bp__tri i { display: block; height: 4em; background: var(--c); background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 3px, rgba(0, 0, 0, 0.10) 3px 8px); }
+  .bp__tri small { display: block; font-size: 0.82em; color: #55514A; }
+  .bp__cover { margin-top: auto; }
+  .bp__cover h4 { font-size: 3em; }
+  .bp img { display: block; height: 2.6em; width: auto; align-self: flex-start; }
+  /* A real page image, when one replaces a drawn page */
+  .bp--image { padding: 0; }
+  .bp--image img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Tablets and small laptops: the open spread (two 340px pages) no longer fits beside the text, so the book
+     goes under it */
+  @media (min-width: 768px) and (max-width: 1139.98px) {
+    .fbs { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  }
+
+  /* Phone: one page at a time */
+  @media (max-width: 767.98px) {
+    .fbs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .fb { --pw: 290px; --ph: 322px; }
+    .fb__stage { padding: 20px 0 28px; overflow: hidden; margin: 0 -32px; width: calc(100% + 64px); }
+    .fb__book { width: var(--pw); --rx: 4deg; }
+    .fb__leaf { left: 0; }
+    .fb__block--r { left: 0; }
+    .fb__block--l { display: none; }
+    .fbs__hint--spread, .fb__count--spread { display: none; }
+    .fbs__hint--single { display: block; }
+    .fb__count--single { display: inline; }
+  }
+
+  /* Very small phones: the counter gives way so the bar fits the column */
+  @media (max-width: 379.98px) {
+    .fb__count { min-width: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fb__book, .fb__leaf, .fb__block { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+    .fb__leaf.is-turning .fb__face::before { animation: none; }
+  }
+</style>

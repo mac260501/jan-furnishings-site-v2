@@ -8,13 +8,20 @@
  * pull cord. On desktop the row wrapper is display: contents and the menu parts are hidden, so the
  * desktop header is exactly as before.
  */
-import { header, links, site } from '../../content/site';
+import { header, links, site, pageHref } from '../../content/site';
+
+interface Props {
+  /** The header's own theme. Left out on the home page, where it takes the page theme. */
+  theme?: 'paper' | 'charcoal';
+}
+const { theme } = Astro.props;
 
 const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
 const m = header.menu;
+const to = (href: string) => pageHref(href, Astro.url.pathname);
 ---
 
-<header class="hx-head" data-header>
+<header class="hx-head" data-header data-theme={theme}>
   <div class="hx-head__row">
     <a class="hx-head__brand" href={links.home} aria-label={`${site.name}, home`}>
       <img class="only-paper" src="/brand/jf-symbol.svg" alt="" width="36" height="24" />
@@ -25,9 +32,9 @@ const m = header.menu;
       </span>
     </a>
     <nav class="hx-head__nav" aria-label="Main">
-      {header.nav.filter((l) => !('extra' in l)).map((l) => <a class="jf-header__link" href={l.href}>{l.label}</a>)}
+      {header.nav.filter((l) => !('extra' in l)).map((l) => <a class="jf-header__link" href={to(l.href)}>{l.label}</a>)}
       {header.nav.filter((l) => 'extra' in l).map((l) => (
-        <span class="hx-head__extra"><a class="jf-header__link" href={l.href}>{l.label}</a></span>
+        <span class="hx-head__extra"><a class="jf-header__link" href={to(l.href)}>{l.label}</a></span>
       ))}
     </nav>
     <div class="hx-head__end">
@@ -43,11 +50,11 @@ const m = header.menu;
       <nav class="mn-nav" id="phone-menu" aria-label="Main">
         <ul class="mn-nav__big">
           {m.big.map((l, i) => (
-            <li data-i style={`--i: ${i}`}><a href={l.href}>{l.label}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></a></li>
+            <li data-i style={`--i: ${i}`}><a href={to(l.href)}>{l.label}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></a></li>
           ))}
         </ul>
         <ul class="mn-nav__small" data-i style="--i: 3">
-          {m.small.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          {m.small.map((l) => <li><a href={to(l.href)}>{l.label}</a></li>)}
         </ul>
         <div class="mn-nav__foot" data-i style="--i: 4">
           <a class="jf-link" href={m.whatsapp.href}>{m.whatsapp.label} <svg class="jf-link__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></a>

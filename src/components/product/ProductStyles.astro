@@ -1,0 +1,131 @@
+---
+/**
+ * 4. Styles. One picture with three tabs joined to its bottom edge, and one description panel.
+ * - The selected tab is filled; the fill slides between tabs (480 ms). Panels cross-fade.
+ * - Previous and next arrows: beside the panel on desktop, at the top right of the panel on a phone.
+ * - Clicking the picture goes to the next style; swiping it sideways goes either way; arrow keys move
+ *   between tabs (and select, as in the reference).
+ * - The picture is drawn live (heading3d.frag or blindtypes.frag) and cross-fades between styles over
+ *   900 ms by tweening three weights. Until the canvas has drawn its first frame, and for good if WebGL
+ *   is unavailable, the still of the selected style shows instead. The canvas is only set up once the
+ *   section is near the viewport.
+ * Ported from reference/product-pages/assets/jf-product.css (.st) and the styles part of js/product.js.
+ */
+import { Picture } from 'astro:assets';
+import { photo } from '../../content/media';
+import { productUi } from '../../content/products/shared';
+import type { ProductContent } from '../../content/products';
+
+interface Props { p: ProductContent }
+const { p } = Astro.props;
+const s = p.styles;
+const n = s.items.length;
+const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
+---
+
+<section class="pd-sec" id="styles" data-theme={s.theme} data-island-dark={s.islandDark ? '' : undefined}>
+  <div class="jf-wrap">
+    <div class="pd-head">
+      <div class="pd-head__l">
+        <span class="jf-label">{s.label}</span>
+        <h2 class="jf-h1" style={`max-width: ${s.headingWidth}`}>{s.heading}</h2>
+      </div>
+      <p class="jf-lead">{s.lead}</p>
+    </div>
+    <div class="st" data-styles data-shader={s.shader} data-uniforms={JSON.stringify(s.uniforms)} data-weights={s.weights.join(' ')}>
+      <div class="st__stage">
+        <div class="st__view">
+          {s.items.map((it, i) => (
+            <div class:list={['st__still', { 'is-on': i === 0 }]}>
+              <Picture src={photo(it.still.replace(/\.jpg$/, ''))} alt="" loading="lazy" widths={[600, 900, 1200]} sizes="(max-width: 767px) 100vw, 56vw" formats={['avif', 'webp']} />
+            </div>
+          ))}
+          <canvas class="st__gl" role="img" aria-label={s.canvasLabel}></canvas>
+        </div>
+        <div class="st__tabs" role="tablist" aria-label={s.tablistLabel}>
+          {s.items.map((it, i) => (
+            <button type="button" class="st__tab" role="tab" id={`st-tab-${i}`} aria-controls={`st-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{it.name}</button>
+          ))}
+          <span class="st__pill" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="st__side">
+        <div class="st__panels">
+          {s.items.map((it, i) => (
+            <div class:list={['st__panel', { 'is-on': i === 0 }]} role="tabpanel" id={`st-panel-${i}`} aria-labelledby={`st-tab-${i}`} aria-hidden={i === 0 ? undefined : 'true'}>
+              <span class="st__count">{i + 1} of {n}</span>
+              <h3 class="st__name">{it.name}</h3>
+              <p class="st__text">{it.text}</p>
+              <span class="st__on">{it.on}</span>
+            </div>
+          ))}
+        </div>
+        <div class="st__nav">
+          <button type="button" class="jf-btn jf-btn--secondary st__arrow st__arrow--prev" aria-label={productUi.styles.prev}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></button>
+          <button type="button" class="jf-btn jf-btn--secondary st__arrow st__arrow--next" aria-label={productUi.styles.next}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startStyles } from '../../scripts/product-styles';
+
+  const st = document.querySelector<HTMLElement>('[data-styles]');
+  if (st) startStyles(st);
+</script>
+
+<style is:global>
+  .st { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); align-items: center; }
+  .st__view { position: relative; aspect-ratio: 1.55; overflow: hidden; background: #EFE9DD; border: 1px solid var(--line-strong); touch-action: pan-y; cursor: pointer; }
+  /* Stills: the first paint, and the picture for good if WebGL is unavailable. They cross-fade like the drawing. */
+  .st__still { position: absolute; inset: 0; opacity: 0; transition: opacity var(--jf-reveal) var(--jf-ease-in-out); }
+  .st__still.is-on { opacity: 1; }
+  .st__still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .st__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--jf-calm) var(--jf-ease); }
+  .st__gl.is-ready { opacity: 1; }
+  .st__gl[hidden] { display: none; }
+  .st__stage { min-width: 0; }
+  .st__tabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line-strong); border-top: 0; background: var(--bg-raised); }
+  .st__tab { position: relative; z-index: 1; min-height: 56px; padding: 8px 10px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--ink); font-family: var(--font-sans); font-size: 17px; font-weight: 500; line-height: 1.2; cursor: pointer; transition: color var(--jf-quick) var(--jf-ease), background-color var(--jf-quick) var(--jf-ease); }
+  .st__tab:first-child { border-left: 0; }
+  .st__tab:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .st__tab[aria-selected="true"] { color: var(--bg); background: none; }
+  .st__tab:focus-visible { outline: 2px solid var(--action); outline-offset: -4px; }
+  .st__pill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / 3); background: var(--ink); transform: translateX(calc(var(--at, 0) * 100%)); transition: transform var(--jf-calm) var(--jf-ease); }
+  .st__side { display: grid; gap: 28px; align-content: center; }
+  .st__panels { display: grid; }
+  .st__panel { grid-area: 1 / 1; display: grid; gap: 12px; align-content: start; opacity: 0; transform: translateY(8px); visibility: hidden; transition: opacity var(--jf-quick) var(--jf-ease), transform var(--jf-quick) var(--jf-ease), visibility 0s linear var(--jf-quick); }
+  .st__panel.is-on { opacity: 1; transform: none; visibility: visible; transition: opacity var(--jf-calm) var(--jf-ease) 120ms, transform var(--jf-calm) var(--jf-ease) 120ms, visibility 0s; }
+  .st__count { font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .st__name { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 500; letter-spacing: -0.015em; color: var(--ink); }
+  .st__text { margin: 0; font-size: 18px; line-height: 1.55; max-width: 40ch; color: var(--ink-muted); }
+  .st__on { padding-top: 12px; border-top: 1px solid var(--gold); justify-self: start; font-size: 14px; color: var(--ink); }
+  .st__nav { display: flex; gap: 8px; }
+  .st__arrow { width: 48px; height: 48px; padding: 0; justify-content: center; }
+  .st__arrow svg { width: 16px; height: 16px; flex: none; }
+  .st__arrow--prev svg { transform: scaleX(-1); }
+
+  /* Tablets: side by side the picture gets too small and the tab names wrap, so it takes the full width */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .st { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  }
+
+  @media (max-width: 767.98px) {
+    .st { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .st__view { aspect-ratio: 1.3; margin: 0 -32px; border-left: 0; border-right: 0; }
+    .st__tabs { margin: 0 -32px; border-left: 0; border-right: 0; }
+    .st__tab { font-size: 15px; min-height: 52px; padding: 6px 4px; }
+    .st__side { position: relative; gap: 0; }
+    .st__nav { position: absolute; top: 0; right: 0; gap: 8px; }
+    .st__arrow { width: 44px; height: 44px; }
+    .st__panel { padding-right: 0; gap: 8px; }
+    .st__name { padding-right: 108px; font-size: 24px; }
+    .st__text { font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .st__pill, .st__panel, .st__still, .st__gl { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  }
+</style>

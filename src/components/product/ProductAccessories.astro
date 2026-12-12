@@ -1,0 +1,84 @@
+---
+/**
+ * 5. Accessories. Photo tiles in a four-column grid on desktop, a list with a thumbnail on a phone.
+ * The last item is a note with a "Book a visit" link: a tile when it completes a row of four, a slim
+ * full-width strip when the tiles already fill the row (the content sets which).
+ * Stand-in photos show a small "Placeholder" tag. Ported from jf-product.css (.ax).
+ */
+import { Picture } from 'astro:assets';
+import Arrow from '../shared/Arrow.astro';
+import { photo } from '../../content/media';
+import { anchors } from '../../content/site';
+import { productUi } from '../../content/products/shared';
+import type { ProductContent } from '../../content/products';
+
+interface Props { p: ProductContent }
+const { p } = Astro.props;
+const a = p.accessories;
+/* The band joins the one above it (no top padding) when both have the same theme, as in the reference. */
+const join = (a.theme ?? p.theme) === (p.styles.theme ?? p.theme);
+---
+
+<section class:list={['pd-sec', { 'pd-sec--join': join }]} data-theme={a.theme} data-island-dark={a.islandDark ? '' : undefined}>
+  <div class="jf-wrap">
+    <div class="pd-head">
+      <div class="pd-head__l">
+        <span class="jf-label">{a.label}</span>
+        <h2 class="jf-h1" style={`max-width: ${a.headingWidth}`}>{a.heading}</h2>
+      </div>
+      <p class="jf-lead">{a.lead}</p>
+    </div>
+    <ul class="ax">
+      {a.items.map((it) => (
+        <li class="ax__it">
+          <figure class:list={['ax__ph', { 'ax__ph--fit': it.fit }]}>
+            <Picture src={photo(it.photo)} alt={it.alt} loading="lazy" style={`object-position: ${it.position}`} widths={[240, 340, 680]} sizes="(max-width: 767px) 112px, (max-width: 1439px) 25vw, 326px" formats={['avif', 'webp']} />
+            {it.placeholder && <span class="ax__tag">{productUi.placeholderTag}</span>}
+          </figure>
+          <div class="ax__tx"><b>{it.title}</b><span>{it.text}</span></div>
+        </li>
+      ))}
+      <li class:list={['ax__it', 'ax__it--note', { 'ax__it--strip': a.note.strip }]}>
+        <div class="ax__tx"><b>{a.note.title}</b><span>{a.note.text}</span></div>
+        <a class="jf-link" href={anchors.book}>{a.note.link} <Arrow class="jf-link__arrow" /></a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .ax { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; margin: 0; padding: 0; list-style: none; }
+  .ax__it { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .ax__ph { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--bg-raised); border: 1px solid var(--line); }
+  .ax__ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ax__ph--fit { background: #fff; }
+  .ax__ph--fit img { object-fit: contain; padding: 0 14px; box-sizing: border-box; }
+  .ax__tag { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; background: var(--bg); font-size: 12px; line-height: 1.4; color: var(--ink-muted); }
+  .ax b { display: block; font-size: 18px; line-height: 1.3; font-weight: 500; }
+  .ax span:not(.ax__tag) { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+  .ax__it--note { justify-content: space-between; align-items: flex-start; padding: 24px; border: 1px solid var(--line); background: var(--bg-raised); }
+  .ax__it--note .jf-link { min-height: 44px; display: inline-flex; align-items: center; }
+  .ax__it--strip { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; padding: 18px 24px; }
+  .ax__it--strip .ax__tx { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .ax__it--strip .ax__tx span { margin-top: 0; }
+
+  .ax__it--strip .jf-link { flex: none; white-space: nowrap; }
+
+  /* Tablets: four columns squeeze the text, so two (the note still completes the last row) */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .ax { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 767.98px) {
+    .ax { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+    .ax__it { flex-direction: row; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .ax__ph { flex: none; width: 112px; aspect-ratio: 1; }
+    .ax__ph--fit img { padding: 0 6px; }
+    .ax__tag { left: 4px; bottom: 4px; padding: 2px 6px; font-size: 11px; }
+    .ax b { font-size: 17px; }
+    .ax__it--strip { grid-column: auto; }
+    .ax__it--strip .ax__tx { display: block; }
+    .ax__it--strip .ax__tx span { margin-top: 4px; }
+    .ax__it--note { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; padding: 20px; border: 1px solid var(--line); }
+  }
+</style>

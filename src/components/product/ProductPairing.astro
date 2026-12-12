@@ -1,0 +1,72 @@
+---
+/**
+ * 8. Pairing band. One of the pricing-section window scenes, a heading, one line, a link to the paired
+ * page and a price. The scene is drawn by the same runner as the home pricing cards
+ * (src/scripts/price-scenes.ts), with the CSS scene underneath as the fallback.
+ * Ported from jf-product.css (.pp); the scene and price styles are src/styles/window-scene.css.
+ */
+import Arrow from '../shared/Arrow.astro';
+import '../../styles/window-scene.css';
+import { links, pricing } from '../../content/site';
+import type { ProductContent } from '../../content/products';
+
+interface Props { p: ProductContent }
+const { p } = Astro.props;
+const pp = p.pairing;
+---
+
+<section class="pd-sec pd-sec--join" data-theme={pp.theme} data-island-dark={pp.islandDark ? '' : undefined}>
+  <div class="jf-wrap">
+    <div class="pp" data-rv data-pairing>
+      <div class="pw" aria-hidden="true">
+        <div class="pw__floor"></div><div class="pw__win"></div><div class="pw__rail"></div><div class="pw__sheer"></div>
+        {pp.sceneKind === 3 && <Fragment><div class="pw__cur pw__cur--l"></div><div class="pw__cur pw__cur--r"></div></Fragment>}
+        <canvas class="pw__gl" data-kind={pp.sceneKind} role="img" aria-label={pp.sceneLabel}></canvas>
+      </div>
+      <div class="pp__text">
+        <span class="jf-label">{pp.label}</span>
+        <h3 class="pc__name" style="font-size: 28px">{pp.heading}</h3>
+        <p class="pc__feel" style="margin: 0; max-width: 44ch">{pp.line}</p>
+        <a class="jf-link" href={links[pp.link.to]} style="margin-top: 8px">{pp.link.label} <Arrow class="jf-link__arrow" /></a>
+      </div>
+      <div class="pp__side">
+        <div class="pc__price"><span class="pc__cur">{pricing.currency}</span> <span class="pc__num"><span class="pc__d"><i>{pp.price.from}</i></span> <span class="pc__to">to</span> <span class="pc__d"><i>{pp.price.to}</i></span></span></div>
+        <p class="pc__unit">{pp.price.unit}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onReveal } from '../../scripts/reveal';
+  import { startScenes } from '../../scripts/price-scenes';
+
+  const band = document.querySelector<HTMLElement>('[data-pairing]');
+  if (band) {
+    const scenes = startScenes(band);
+    onReveal(band, (on) => scenes.set(band, on));
+  }
+</script>
+
+<style is:global>
+  .pp { display: grid; grid-template-columns: 300px minmax(0, 1fr) auto; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-raised); overflow: hidden; }
+  .pp .pw { aspect-ratio: auto; min-height: 220px; height: 100%; }
+  .pp__text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px; padding: 32px; }
+  .pp__side { display: flex; flex-direction: column; justify-content: center; padding: 32px 36px 32px 8px; }
+  .pp__side .pc__price { margin-top: 0; }
+
+  /* Tablets: three columns leave the text a sliver, so the price moves under the text, beside the scene */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .pp { grid-template-columns: 280px minmax(0, 1fr); }
+    .pp .pw { grid-row: 1 / span 2; }
+    .pp__text { padding: 32px 32px 0; }
+    .pp__side { grid-column: 2; padding: 20px 32px 32px; }
+  }
+
+  @media (max-width: 767.98px) {
+    .pp { grid-template-columns: minmax(0, 1fr); }
+    .pp .pw { min-height: 0; height: auto; aspect-ratio: 16 / 10; }
+    .pp__text { padding: 20px 20px 0; }
+    .pp__side { padding: 18px 20px 22px; }
+  }
+</style>

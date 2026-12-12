@@ -1,0 +1,119 @@
+---
+/**
+ * 2. Hero. Full viewport height (100svh, at least 620px). A live drawing fills it: the product closes
+ * once, then settles. The copy sits bottom left and fades in, with the scrim behind it, when the cloth is
+ * 72% of the way across; the hero button sits bottom right on desktop and under the other buttons on a
+ * phone. Ported from reference/product-pages/assets/jf-product.css (.ph) and the hero block of jfProduct.
+ *
+ * - First paint is the poster (the drawing's end state), preloaded, with explicit dimensions; the phone
+ *   poster below 700px. The canvas is created after the page has loaded and fades in over the poster
+ *   once its first frame is drawn (src/scripts/product-hero.ts).
+ * - If WebGL 2 is unavailable or the shader fails, the poster stays, the copy shows and the button stays
+ *   hidden. Without script the copy simply shows.
+ * - Under reduced motion only the end state is drawn and the copy shows at once; the sheers button is
+ *   hidden (as in the reference), the other two work without animation.
+ */
+import { anchors } from '../../content/site';
+import { POSTER_PHONE as PHONE, type HeroPosters } from './hero-posters';
+import type { ProductContent } from '../../content/products';
+
+interface Props { p: ProductContent; posters: HeroPosters }
+const { p, posters } = Astro.props;
+const h = p.hero;
+const { desktop, phone, wide, narrow, fallback } = posters;
+const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
+
+/* The hero button's icon, from the reference */
+const eye = '<path d="M1.5 8s2.4-4.5 6.5-4.5S14.500 8 14.500 8s-2.4 4.500-6.500 4.500S1.500 8 1.500 8z"></path><circle cx="8" cy="8" r="2"></circle>';
+const icons = {
+  curtains: eye,
+  sheers: '<path d="M1.5 5.5h7.2a2 2 0 1 0-2-2M1.5 8.500h11a2 2 0 1 1-2 2M1.500 11.500h5"></path>',
+  blinds: eye,
+};
+---
+
+<section
+  class:list={['ph', `ph--${h.kind}`, { 'ph--light': h.light }]}
+  data-theme={h.theme}
+  data-island-dark={h.islandDark ? '' : undefined}
+  data-hero={h.kind}
+  data-shader={h.shader}
+  data-uniforms={JSON.stringify(h.uniforms)}
+>
+  <picture class="ph__poster">
+    <source media={PHONE} type="image/avif" srcset={narrow.avif.srcSet.attribute} sizes="100vw" width={phone.width} height={phone.height} />
+    <source media={PHONE} type="image/webp" srcset={narrow.webp.srcSet.attribute} sizes="100vw" width={phone.width} height={phone.height} />
+    <source type="image/avif" srcset={wide.avif.srcSet.attribute} sizes="100vw" />
+    <source type="image/webp" srcset={wide.webp.srcSet.attribute} sizes="100vw" />
+    <img src={fallback.src} alt="" width={desktop.width} height={desktop.height} fetchpriority="high" decoding="async" />
+  </picture>
+  <canvas class="ph__gl" role="img" aria-label={h.canvasLabel}></canvas>
+  <div class="jf-wrap ph__in">
+    <div class="ph__copy">
+      <span class="jf-label">{h.label}</span>
+      <h1 class="jf-display" style={`max-width: ${h.headlineWidth}`}>{h.headline}</h1>
+      <p class="jf-lead" style={`max-width: ${h.leadWidth}`}>{h.lead}</p>
+      <p class="ph__price"><b>{h.price.amount}</b> {h.price.rest}</p>
+      <div class="jf-row">
+        <a class="jf-btn jf-btn--primary" href={anchors.book}>{h.book} <svg class="jf-btn__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></a>
+        <a class="jf-btn jf-btn--secondary" href="#styles">{h.seeStyles}</a>
+      </div>
+    </div>
+    <button type="button" class="jf-btn jf-btn--secondary ph__peek" data-off data-open={h.peek.open} data-close={h.peek.close} aria-pressed="false">
+      <svg viewBox="0 0 16 16" aria-hidden="true" set:html={icons[h.kind]}></svg><span>{h.peek.open}</span>
+    </button>
+  </div>
+</section>
+
+<script>
+  import { startHero } from '../../scripts/product-hero';
+
+  const ph = document.querySelector<HTMLElement>('[data-hero]');
+  if (ph) startHero(ph);
+</script>
+
+<style is:global>
+  .ph { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: #1C1B19; color: var(--ink); }
+  .ph__poster, .ph__poster img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .ph__poster img { object-fit: cover; }
+  .ph__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--jf-calm) var(--jf-ease); }
+  .ph__gl.is-ready { opacity: 1; }
+  .ph__gl[hidden] { display: none; }
+  .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.62), rgba(20, 19, 17, 0) 56%); opacity: 0; transition: opacity 1200ms var(--jf-ease); pointer-events: none; }
+  .ph.is-lit::after { opacity: 1; }
+  .ph.is-peek::after { opacity: 0; transition-duration: 500ms; }
+  .ph__in { position: absolute; z-index: 1; inset: 0; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: 64px; }
+  .ph__copy { max-width: 600px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; transition: opacity 1200ms var(--jf-ease), transform 1200ms var(--jf-ease); }
+  /* The copy waits for the cloth only when script is running; without it, it simply shows */
+  .js-on .ph:not(.is-lit) .ph__copy { opacity: 0; transform: translateY(14px); }
+  .js-on .ph.is-peek .ph__copy { opacity: 0; transition-duration: 450ms; }
+  .ph__price { margin: 0; padding-top: 14px; border-top: 1px solid var(--gold); font-size: 17px; line-height: 1.5; color: var(--ink-muted); }
+  .ph__price b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ph__peek { flex: none; opacity: 0; transition: opacity 900ms var(--jf-ease); }
+  .ph.is-lit .ph__peek { opacity: 1; }
+  /* Held back until the drawing runs; it keeps its space so nothing moves when it appears */
+  .ph__peek[data-off] { visibility: hidden; }
+  .ph__peek svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .ph--blinds::after { background: linear-gradient(90deg, rgba(20, 19, 17, 0.92) 0%, rgba(20, 19, 17, 0.88) 46%, rgba(20, 19, 17, 0.30) 58%, rgba(20, 19, 17, 0) 66%); -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 56%, transparent 78%); mask-image: linear-gradient(0deg, #000 0%, #000 56%, transparent 78%); }
+  .ph--light { background: #E6D9BE; }
+  .ph--light::after { background: radial-gradient(90% 100% at 0% 100%, rgba(247, 244, 238, 0.66) 0%, rgba(247, 244, 238, 0.50) 34%, rgba(247, 244, 238, 0.16) 58%, rgba(247, 244, 238, 0) 72%); }
+  .ph--light .ph__price { color: var(--ink); }
+  .ph--light .jf-lead { color: var(--ink); }
+  .ph--light .ph__peek { background: rgba(247, 244, 238, 0.86); }
+
+  @media (max-width: 767.98px) {
+    .ph::after { background: linear-gradient(0deg, rgba(20, 19, 17, 0.80), rgba(20, 19, 17, 0.52) 58%, rgba(20, 19, 17, 0) 86%); }
+    .ph--blinds::after { background: linear-gradient(0deg, rgba(20, 19, 17, 0.92), rgba(20, 19, 17, 0.84) 60%, rgba(20, 19, 17, 0) 82%); -webkit-mask-image: none; mask-image: none; }
+    .ph--light::after { background: linear-gradient(0deg, rgba(247, 244, 238, 0.56), rgba(247, 244, 238, 0.42) 50%, rgba(247, 244, 238, 0) 78%); }
+    .ph--light .jf-btn--secondary { background: rgba(247, 244, 238, 0.86); }
+    .ph__in { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 20px; padding-bottom: 32px; }
+    .ph__copy { gap: 16px; }
+    .ph .jf-display { font-size: 40px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ph__copy, .ph::after, .ph__peek, .ph__gl { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+    /* No breeze without motion: the sheers button is not offered (as in the reference) */
+    .ph--sheers .ph__peek { display: none; }
+  }
+</style>

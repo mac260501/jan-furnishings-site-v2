@@ -5,8 +5,6 @@
  * header, hero, facts and "What it is like", styles, accessories, recent installs, brochure, pairing band,
  * questions, booking, footer and floating island.
  *
- * Built so far: everything but the hero (step 6), which is held by an empty band of the right height
- * until then.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../sections/Header.astro';
@@ -14,6 +12,7 @@ import Questions from '../sections/Questions.astro';
 import Booking from '../sections/Booking.astro';
 import Footer from '../sections/Footer.astro';
 import FloatingIsland from '../sections/FloatingIsland.astro';
+import ProductHero from './ProductHero.astro';
 import ProductFacts from './ProductFacts.astro';
 import ProductStyles from './ProductStyles.astro';
 import ProductAccessories from './ProductAccessories.astro';
@@ -21,18 +20,23 @@ import ProductGallery from './ProductGallery.astro';
 import ProductBrochure from './ProductBrochure.astro';
 import ProductPairing from './ProductPairing.astro';
 import ProductLightbox from './ProductLightbox.astro';
+import { heroPosters, POSTER_PHONE, POSTER_WIDE } from './hero-posters';
 import type { ProductContent } from '../../content/products';
 
 interface Props { p: ProductContent }
 const { p } = Astro.props;
-const h = p.hero;
+const posters = await heroPosters(p.hero);
 ---
 
 <BaseLayout title={p.meta.title} description={p.meta.description} theme={p.theme} kind="pd">
+  <Fragment slot="head">
+    {/* The hero poster is the largest paint: fetch it first */}
+    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.wide.avif.srcSet.attribute} imagesizes="100vw" media={POSTER_WIDE} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset={posters.narrow.avif.srcSet.attribute} imagesizes="100vw" media={POSTER_PHONE} fetchpriority="high" />
+  </Fragment>
   <Header theme={p.headerTheme} />
   <main id="main" tabindex="-1">
-    {/* Step 6 replaces this band with the hero. */}
-    <section class:list={['ph', `ph--${h.kind}`, { 'ph--light': h.light }]} data-theme={h.light ? 'paper' : undefined} data-island-dark={h.islandDark ? '' : undefined}></section>
+    <ProductHero p={p} posters={posters} />
     <ProductFacts p={p} />
     <ProductStyles p={p} />
     <ProductAccessories p={p} />
@@ -57,9 +61,6 @@ const h = p.hero;
   .pd-sec.pd-sec--join { padding-top: 0; }
   .pd-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-12); align-items: end; margin-bottom: var(--space-12); }
   .pd-head__l { display: flex; flex-direction: column; gap: 16px; }
-
-  .ph { position: relative; overflow: hidden; height: 100svh; min-height: 620px; background: #1C1B19; color: var(--ink); }
-  .ph--light { background: #E6D9BE; }
 
   @media (max-width: 767.98px) {
     .pd-sec { padding: var(--space-16) 0; }

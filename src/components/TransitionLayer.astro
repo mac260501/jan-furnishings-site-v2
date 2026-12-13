@@ -1,0 +1,15 @@
+---
+/**
+ * The page transition layer: the cloth that closes over the page you are leaving and opens on the next one.
+ * One element, persisted across navigations, over the page and under the header. aria-hidden and never
+ * focusable; with reduced motion it is not shown at all (src/styles/transitions.css).
+ * Driven by src/scripts/page-transitions.ts; drawn by src/scripts/transition-layer.ts.
+ */
+import '../styles/transitions.css';
+---
+
+<div class="pt-layer" data-transition-layer aria-hidden="true" transition:persist="page-transition"></div>
+
+<script>
+  import '../scripts/page-transitions';
+</script>

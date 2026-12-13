@@ -78,10 +78,13 @@ const icons = {
 </section>
 
 <script>
+  import { onPage } from '../../scripts/page';
   import { startHero } from '../../scripts/product-hero';
 
-  const ph = document.querySelector<HTMLElement>('[data-hero]');
-  if (ph) startHero(ph);
+  onPage(() => {
+    const ph = document.querySelector<HTMLElement>('.ph[data-hero]');
+    return ph ? startHero(ph) : undefined;
+  });
 </script>
 
 <style is:global>

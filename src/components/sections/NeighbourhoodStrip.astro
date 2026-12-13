@@ -48,14 +48,16 @@ const list = areas.list.map((a) => {
 </div>
 
 <script>
+  import { onPage } from '../../scripts/page';
   /* A finger held on the strip pauses it until it lifts (or the page takes the gesture over to scroll).
      Under reduced motion nothing moves, so the list is not a tab stop. */
-  const view = document.querySelector<HTMLElement>('.ar__view');
-  if (view) {
+  onPage(() => {
+    const view = document.querySelector<HTMLElement>('.ar__view');
+    if (!view) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) view.querySelector('[tabindex]')?.removeAttribute('tabindex');
     view.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') view.classList.add('is-held'); });
     for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) view.addEventListener(type, () => view.classList.remove('is-held'));
-  }
+  });
 </script>
 
 <style is:global>

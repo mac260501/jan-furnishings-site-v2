@@ -46,6 +46,7 @@ import { photo } from '../../content/media';
 </div>
 
 <script>
+  import { onPage } from '../../scripts/page';
   /*
    * The wide pane. The reference animates flex-grow (900 ms, the brand ease), which moves the panes in
    * layout and counts as layout shift. Here each pane keeps a fixed layout position and only its size
@@ -53,8 +54,9 @@ import { photo } from '../../content/media';
    * (size = free space x grow / total grow, grow eased with cubic-bezier(0.22, 1, 0.36, 1)),
    * so every frame matches the reference while nothing shifts.
    */
-  const hx = document.querySelector<HTMLElement>('[data-hero]');
-  if (hx) {
+  onPage(() => {
+    const hx = document.querySelector<HTMLElement>('.hx[data-hero]');
+    if (!hx) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const phone = matchMedia('(max-width: 767.98px)');
     const panes = Array.from(hx.querySelectorAll<HTMLElement>('.hx-pane'));
@@ -137,13 +139,18 @@ import { photo } from '../../content/media';
     });
     trio.addEventListener('mouseleave', () => { hold = false; });
     const resize = () => { grow = targetFor(active); from = grow.slice(); to = grow.slice(); apply(); };
-    new ResizeObserver(resize).observe(trio);
+    const ro = new ResizeObserver(resize);
+    ro.observe(trio);
     phone.addEventListener('change', resize);
     apply();
-    if (!still) setInterval(() => { if (!hold) pane((active + 1) % panes.length); }, every);
+    const cycle = still ? 0 : window.setInterval(() => { if (!hold) pane((active + 1) % panes.length); }, every);
     hx.classList.add('js-on');
-    setTimeout(() => hx.classList.add('is-ready'), 250);
-  }
+    const ready = window.setTimeout(() => hx.classList.add('is-ready'), 250);
+    return () => {
+      clearInterval(cycle); clearTimeout(ready); cancelAnimationFrame(raf);
+      ro.disconnect(); phone.removeEventListener('change', resize);
+    };
+  });
 </script>
 
 <style is:global>

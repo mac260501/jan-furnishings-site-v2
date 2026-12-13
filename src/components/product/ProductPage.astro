@@ -7,7 +7,6 @@
  *
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Header from '../sections/Header.astro';
 import Questions from '../sections/Questions.astro';
 import Booking from '../sections/Booking.astro';
 import Footer from '../sections/Footer.astro';
@@ -34,7 +33,7 @@ const og = await getImage({ src: photo(p.meta.ogImage.replace(/\.jpg$/, '')), wi
 const ogUrl = new URL(`/${p.slug}`, Astro.site);
 ---
 
-<BaseLayout title={p.meta.title} description={p.meta.description} theme={p.theme} kind="pd">
+<BaseLayout title={p.meta.title} description={p.meta.description} theme={p.theme} kind="pd" headerTheme={p.headerTheme}>
   <Fragment slot="head">
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -52,7 +51,6 @@ const ogUrl = new URL(`/${p.slug}`, Astro.site);
     <link rel="preload" as="image" type="image/avif" imagesrcset={posters.openNarrow.avif.srcSet.attribute} imagesizes="100vw" media={`${POSTER_PHONE} and ${MOTION}`} fetchpriority="high" />
     <link rel="preload" as="image" type="image/avif" imagesrcset={posters.narrow.avif.srcSet.attribute} imagesizes="100vw" media={`${POSTER_PHONE} and ${STILL}`} fetchpriority="high" />
   </Fragment>
-  <Header theme={p.headerTheme} />
   <main id="main" tabindex="-1">
     <ProductHero p={p} posters={posters} />
     <ProductFacts p={p} />

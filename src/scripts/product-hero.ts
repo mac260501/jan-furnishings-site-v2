@@ -24,6 +24,9 @@
  *   replaces the opening one and the type goes to its blackout values (.is-still).
  * - Reduced motion: the end state only, the words and the button at once; the sheers button is hidden by
  *   CSS, the other two jump without animation.
+ * - Arriving through a page transition (the cloth covers the page): the drawing starts at once and shows its
+ *   opening frame under the cloth, says so with jf:hero-ready, and holds its clock, the words and the
+ *   button timer until the cloth starts to open (jf:reveal).
  */
 import type { Uniforms } from './shader-stage';
 
@@ -57,9 +60,14 @@ export function startHero(ph: HTMLElement) {
   const label = btn.querySelector('span')!;
   const base = JSON.parse(ph.dataset.uniforms ?? '{}') as Uniforms;
   const WAIT = 0.3, DROP = 1.5, GAP = 0.35, SECS = sheer ? 2.4 : blinds ? DROP + 2 * GAP : 2.2;
-  const born = performance.now();
+  let born = performance.now();
+  // a page transition's cloth is covering this page: hold the clock until it opens
+  let waiting = !still && !!document.querySelector('[data-transition-layer][data-covering]');
   const peek: Tween = { from: 0, to: 0, t0: 0, dur: 0 };
-  let t0 = 0, peeking = false, timer = 0, set = false, failed = false;
+  let t0 = 0, peeking = false, timer = 0, set = false, failed = false, gone = false;
+  let stage: { destroy(): void } | null = null;
+  const timers: number[] = [];
+  const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(fn, ms)); };
   // three blinds, each on its own spring: they come down one after another and the bar settles as it lands
   const bd = [0, 0, 0], bv = [0, 0, 0];
   let moving = 0;
@@ -108,7 +116,8 @@ export function startHero(ph: HTMLElement) {
       }
     }
   }
-  addEventListener('resize', () => { W = ph.offsetWidth; H = ph.offsetHeight; inks = null; dusk = -1; });
+  const onResize = () => { W = ph.offsetWidth; H = ph.offsetHeight; inks = null; dusk = -1; };
+  addEventListener('resize', onResize);
 
   function landed() {
     if (set || failed) return;
@@ -119,11 +128,11 @@ export function startHero(ph: HTMLElement) {
   function uniforms(): Uniforms {
     const now = performance.now(), dt = Math.min(1.5, (now - last) / 1000), steps = Math.max(1, Math.ceil(dt / 0.012)), h = dt / steps;
     last = now;
-    if (!t0) t0 = now; // the clock starts at the first frame drawn, so a slow compile never eats the motion
-    const x = still ? 1 : ease(clamp01(((now - t0) / 1000 - WAIT) / SECS));
+    if (!t0 && !waiting) t0 = now; // the clock starts at the first frame drawn, so a slow compile never eats the motion
+    const x = still ? 1 : t0 ? ease(clamp01(((now - t0) / 1000 - WAIT) / SECS)) : 0;
     if (x >= 1) landed();
     if (blinds) {
-      const s = (now - t0) / 1000 - WAIT, pk = val(peek);
+      const s = (t0 ? (now - t0) / 1000 : 0) - WAIT, pk = val(peek);
       let sp = 0;
       for (let k = 0; k < 3; k++) {
         const down = still ? 1 : ease(clamp01((s - k * GAP) / DROP));
@@ -172,6 +181,7 @@ export function startHero(ph: HTMLElement) {
   function fail() {
     failed = true;
     canvas.hidden = true;
+    document.dispatchEvent(new CustomEvent('jf:hero-ready')); // nothing to wait for
     ph.querySelectorAll('source[data-open]').forEach((s) => s.remove());
     ph.classList.add('is-still', 'is-lit');
     ph.classList.remove('is-set');
@@ -187,14 +197,15 @@ export function startHero(ph: HTMLElement) {
     try {
       [frag, { shaderStage }] = await Promise.all([load().then((m) => m.default), import('./shader-stage')]);
     } catch { return fail(); }
+    if (gone) return;
     // The button: when the cloth lands, or 1.2 s after it should have landed if the first frame is slow.
     // Timed from here, when the drawing can start (after load), so a slow page load does not show it early.
-    if (!still) setTimeout(landed, (WAIT + SECS + 1.2) * 1000);
-    shaderStage({
+    if (!still && !waiting) later(landed, (WAIT + SECS + 1.2) * 1000);
+    stage = shaderStage({
       canvas,
       frag,
       uniforms,
-      onReady() { canvas.classList.add('is-ready'); },
+      onReady() { canvas.classList.add('is-ready'); document.dispatchEvent(new CustomEvent('jf:hero-ready')); },
       onFail: fail,
     });
   }
@@ -207,8 +218,18 @@ export function startHero(ph: HTMLElement) {
     ph.addEventListener('pointerleave', () => { lookTo = 0; });
   }
 
-  // The words: on their own timer, never waiting for the drawing.
-  setTimeout(() => ph.classList.add('is-lit'), still ? 0 : WAIT * 1000);
+  // The words: on their own timer, never waiting for the drawing. Under a transition's cloth, from when it opens.
+  const words = () => later(() => ph.classList.add('is-lit'), still ? 0 : WAIT * 1000);
+  const onReveal = () => {
+    if (!waiting) return;
+    waiting = false;
+    born = performance.now();
+    if (t0) t0 = born; // the first frame is already up: the clock starts now
+    words();
+    later(landed, (WAIT + SECS + 1.2) * 1000);
+  };
+  if (waiting) document.addEventListener('jf:reveal', onReveal);
+  else words();
   if (still) landed();
 
   function shut() {
@@ -217,7 +238,7 @@ export function startHero(ph: HTMLElement) {
     go(peek, 0, sheer ? 3.4 : blinds ? 2.6 : 1.9);
     label.textContent = btn.dataset.open ?? '';
     btn.setAttribute('aria-pressed', 'false');
-    setTimeout(() => { if (!peeking) ph.classList.remove('is-peek'); }, still ? 0 : 1100);
+    later(() => { if (!peeking) ph.classList.remove('is-peek'); }, still ? 0 : 1100);
   }
   btn.addEventListener('click', () => {
     if (peeking) return shut();
@@ -230,6 +251,18 @@ export function startHero(ph: HTMLElement) {
   });
 
   // The drawing waits for the page to finish loading, so the poster and the words come first.
+  const onLoad = () => begin();
   if (document.readyState === 'complete') begin();
-  else addEventListener('load', () => begin(), { once: true });
+  else addEventListener('load', onLoad, { once: true });
+
+  // The page is leaving: stop everything and release the WebGL context.
+  return () => {
+    gone = true;
+    removeEventListener('resize', onResize);
+    removeEventListener('load', onLoad);
+    document.removeEventListener('jf:reveal', onReveal);
+    timers.forEach(clearTimeout);
+    clearTimeout(timer);
+    stage?.destroy();
+  };
 }

@@ -90,10 +90,13 @@ const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
 </section>
 
 <script>
+  import { onPage } from '../../scripts/page';
   import { startFlipBook } from '../../scripts/flip-book';
 
-  const fb = document.querySelector<HTMLElement>('[data-flip]');
-  if (fb) startFlipBook(fb);
+  onPage(() => {
+    const fb = document.querySelector<HTMLElement>('[data-flip]');
+    return fb ? startFlipBook(fb) : undefined;
+  });
 </script>
 
 <style is:global>

@@ -46,9 +46,11 @@ const full = await Promise.all(g.tiles.map((t) => getImage({ src: photo(t.photo)
 </section>
 
 <script>
+  import { onPage } from '../../scripts/page';
   /* Filters dim the tiles that do not match (they stay in place and leave the tab order). */
-  const gl = document.querySelector<HTMLElement>('[data-gallery]');
-  if (gl) {
+  onPage(() => {
+    const gl = document.querySelector<HTMLElement>('[data-gallery]');
+    if (!gl) return;
     const tiles = Array.from(gl.querySelectorAll<HTMLButtonElement>('.gl__tile'));
     const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.gl-chip'));
     chips.forEach((c) => c.addEventListener('click', () => {
@@ -60,7 +62,7 @@ const full = await Promise.all(g.tiles.map((t) => getImage({ src: photo(t.photo)
         t.tabIndex = on ? 0 : -1;
       });
     }));
-  }
+  });
 </script>
 
 <style is:global>

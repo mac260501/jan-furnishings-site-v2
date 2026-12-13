@@ -125,7 +125,7 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
 
 <style is:global>
   /* Header: a frosted bar that tightens into a compact one once the page scrolls */
-  .hx-head { position: fixed; z-index: 6; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); height: 64px; padding: 0 12px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-radius: 8px; color: var(--ink); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); transition: width 800ms var(--jf-ease), height 800ms var(--jf-ease), top 800ms var(--jf-ease), padding 800ms var(--jf-ease); }
+  .hx-head { position: fixed; z-index: 34; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); height: 64px; padding: 0 12px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-radius: 8px; color: var(--ink); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); transition: width 800ms var(--jf-ease), height 800ms var(--jf-ease), top 800ms var(--jf-ease), padding 800ms var(--jf-ease); }
   .hx-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bg); opacity: 0.92; border: 1px solid var(--line); transition: opacity 800ms var(--jf-ease), background-color 900ms var(--jf-ease); }
   .hx-head__row { display: contents; }
   .hx-head__brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
@@ -154,11 +154,11 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
     .hx-head__row { display: flex; height: 56px; padding: 0 4px 0 14px; align-items: center; justify-content: space-between; gap: 12px; }
     .hx-head__nav { display: none; }
     .hx-head__end { gap: 4px; }
-    .hx-head.is-open { z-index: 26; }
+    .hx-head.is-open { z-index: 36; }
     .hx-head.is-open::before { opacity: 1; transition: opacity 320ms var(--jf-ease); }
 
     /* The page behind dims */
-    .mn__dim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(28, 27, 25, 0.5); opacity: 0; pointer-events: none; transition: opacity 320ms var(--jf-ease); }
+    .mn__dim { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(28, 27, 25, 0.5); opacity: 0; pointer-events: none; transition: opacity 320ms var(--jf-ease); }
     .mn__dim.is-open { opacity: 1; pointer-events: auto; transition-duration: 480ms; }
 
     /* The button: three slats and a pull cord */

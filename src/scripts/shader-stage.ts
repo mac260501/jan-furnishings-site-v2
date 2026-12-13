@@ -189,9 +189,13 @@ export function shaderStage(o: StageOptions) {
     invalidate() { dirty = true; },
     /** For the frame-rate report: frames drawn, current resolution step. */
     get stats() { return { drawn, level, scale: STEPS[level], width: canvas.width, height: canvas.height }; },
+    /** The page is leaving: stop drawing and release the WebGL context. */
     destroy() {
+      dead = true;
       stop(); seen.disconnect(); resized.disconnect();
       document.removeEventListener('visibilitychange', onVisible);
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      gl = null;
     },
   };
 }

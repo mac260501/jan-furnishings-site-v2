@@ -3,6 +3,7 @@
  * when its top passes 74% of the viewport height, and off again above that. Under reduced motion every
  * element is on from the start. Sections can subscribe to changes with onReveal().
  */
+import { onPage } from './page';
 type Listener = (on: boolean) => void;
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,10 +32,14 @@ function collect() {
   els = Array.from(document.querySelectorAll('[data-rv]'));
 }
 
-collect();
 addEventListener('scroll', ask, { passive: true });
 addEventListener('resize', ask);
-check();
+/* Each page has its own elements: collect them when it shows (and again after a client-side navigation) */
+onPage(() => {
+  collect();
+  check();
+  return () => { els = []; };
+});
 
 /** Calls fn now with the current state, and again whenever it changes. */
 export function onReveal(el: Element, fn: Listener) {

@@ -197,5 +197,13 @@ export function startScenes(root: HTMLElement) {
       }
       kick();
     },
+    /** The page is leaving: stop drawing and release every WebGL context. */
+    destroy() {
+      cancelAnimationFrame(raf); raf = 0;
+      seen.disconnect(); sized.disconnect();
+      document.removeEventListener('visibilitychange', kick);
+      for (const s of scenes) { s.gl?.getExtension('WEBGL_lose_context')?.loseContext(); s.gl = null; }
+      scenes.length = 0;
+    },
   };
 }

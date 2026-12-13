@@ -57,10 +57,12 @@ const faq = {
 <script type="application/ld+json" is:inline set:html={JSON.stringify(faq)} />
 
 <script>
+  import { onPage } from '../../scripts/page';
   import { onReveal } from '../../scripts/reveal';
 
-  const list = document.querySelector<HTMLElement>('[data-faq]');
-  if (list) {
+  onPage(() => {
+    const list = document.querySelector<HTMLElement>('[data-faq]');
+    if (!list) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const items = Array.from(list.querySelectorAll<HTMLElement>('.fq__item'));
     let shown = false;
@@ -72,10 +74,12 @@ const faq = {
       it.querySelector('.fq__btn')!.addEventListener('click', () => { shown = true; setOpen(it, !it.hasAttribute('data-open')); });
     });
     /* The first question opens once, shortly after the list first comes into view */
+    let first = 0;
     onReveal(list, (on) => {
-      if (on && !shown && items[0]) { shown = true; setTimeout(() => setOpen(items[0], true), still ? 0 : 450); }
+      if (on && !shown && items[0]) { shown = true; first = window.setTimeout(() => setOpen(items[0], true), still ? 0 : 450); }
     });
-  }
+    return () => clearTimeout(first);
+  });
 </script>
 
 <style is:global>

@@ -69,13 +69,15 @@ export function startStyles(st: HTMLElement) {
   });
   view.addEventListener('pointercancel', () => { sx = null; });
 
-  live(st, view, listeners);
+  // the page is leaving: the live picture stops and releases its WebGL context
+  return live(st, view, listeners);
 }
 
-function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => void)[]) {
+function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => void)[]): () => void {
   const canvas = st.querySelector<HTMLCanvasElement>('.st__gl');
   const load = SHADERS[st.dataset.shader ?? ''];
-  if (!canvas || !load) return;
+  if (!canvas || !load) return () => {};
+  let stage: { destroy(): void } | null = null, gone = false;
   const base = JSON.parse(st.dataset.uniforms ?? '{}') as Uniforms;
   const names = (st.dataset.weights ?? '').split(' ');
   const w: Tween[] = names.map((_, k) => ({ from: k ? 0 : 1, to: k ? 0 : 1, t0: 0, dur: 0 }));
@@ -87,7 +89,8 @@ function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => voi
     let frag: string;
     try { frag = (await load()).default; } catch { return; }
     const { shaderStage } = await import('./shader-stage');
-    shaderStage({
+    if (gone) return;
+    stage = shaderStage({
       canvas,
       frag,
       uniforms() {
@@ -102,4 +105,5 @@ function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => voi
     });
   }, { rootMargin: '50% 0px' });
   near.observe(view);
+  return () => { gone = true; near.disconnect(); stage?.destroy(); };
 }

@@ -3,8 +3,16 @@
  * Page shell for every page. Holds the document head, the self-hosted fonts and the page structure the
  * footer reveal needs: everything above the footer sits in .ft-above, which lifts off the footer
  * (built in step 8). The floating island goes in the "after" slot.
+ *
+ * Navigation runs through Astro's client router with its own animation off: the page transition layer
+ * (TransitionLayer, src/scripts/page-transitions.ts) draws the cloth instead. The header and the layer are
+ * persisted across navigations, so the header never leaves; both sit outside .ft-above so they stack over
+ * the page (the layer over the floating island and lightbox, the header and its open menu over the layer).
  */
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import Header from '../components/sections/Header.astro';
+import TransitionLayer from '../components/TransitionLayer.astro';
 import plexRegular from '../assets/fonts/IBMPlexSans-Regular.woff2?url';
 import plexMedium from '../assets/fonts/IBMPlexSans-Medium.woff2?url';
 import { site, servedPath } from '../content/site';
@@ -16,15 +24,17 @@ interface Props {
   theme?: 'paper' | 'charcoal';
   /** Class naming the page template on the root (home, or pd for a product page). */
   kind?: 'home' | 'pd';
+  /** The header's own theme; left out where it takes the page theme (the home page). */
+  headerTheme?: 'paper' | 'charcoal';
 }
 
-const { title = site.title, description = site.description, theme = 'paper', kind = 'home' } = Astro.props;
+const { title = site.title, description = site.description, theme = 'paper', kind = 'home', headerTheme } = Astro.props;
 // Pages are served without a trailing slash or extension (/sheers), so the canonical is written that way too.
 const canonical = new URL(servedPath(Astro.url.pathname), Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,16 +47,21 @@ const canonical = new URL(servedPath(Astro.url.pathname), Astro.site);
     <link rel="preload" href={plexRegular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={plexMedium} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <div class={`jf ${kind}`} data-theme={theme} id="top">
       <script is:inline>document.currentScript.parentElement.classList.add('js-on');</script>
       <a class="jf-btn jf-btn--primary jf-skip" href="#main">{site.skip}</a>
+      <div class="hx-keep" transition:persist="site-header">
+        <Header theme={headerTheme} />
+      </div>
       <div class="ft-above">
         <slot />
       </div>
       <slot name="footer" />
       <slot name="after" />
+      <TransitionLayer />
     </div>
   </body>
 </html>
@@ -54,6 +69,8 @@ const canonical = new URL(servedPath(Astro.url.pathname), Astro.site);
 <style is:global>
   /* The page above the footer lifts off it (reference/assets/jf-close.css). */
   .ft-above { position: relative; z-index: 1; background: var(--bg); }
+  /* The persisted header's holder: no box of its own */
+  .hx-keep { display: contents; }
   /* Skip link: out of sight until it receives keyboard focus */
   .jf-skip { position: fixed; z-index: 40; top: 12px; left: 12px; transform: translateY(-200%); }
   .jf-skip:focus-visible { transform: none; }

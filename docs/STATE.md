@@ -1,0 +1,117 @@
+# Project state and handover
+
+Read this after `CLAUDE.md` and before starting work. It records where the build stands, what was decided and why,
+the conventions the code relies on, and how work is checked. Last updated at the end of part 2 of
+`docs/TRANSITIONS-PAGES-BRIEF.md` (commit `dd174cd`).
+
+## Where things are
+
+- Repo: this folder, `jan-furnishings-site-v2`, inside `~/Desktop/Jan Group/Jan Furnishings/Website/`. GitHub: `mac260501/jan-furnishings-site-v2`. Netlify builds `main` (`netlify.toml`: `npm run build`, publish `dist`, Node 22).
+- Owner: Mohammad (the user). Jan is the business owner who signs off copy, hours and prices.
+- Source files outside the repo, in `~/Desktop/Jan Group/Jan Furnishings/`: `Assets/` (original photos, `dubai-neighborhoods/` logos, `materials/` fabric close-ups), `jan-furnishings-handoff/` (the original handoff).
+- Branch: `feature/product-pages`. PR #4 (product pages) is **merged**. After the merge the branch carries, unpushed and not in any PR yet:
+  - `0cb2938` the transitions brief and its reference mockups
+  - `7ff1635` part 1, product heroes retimed
+  - `dd174cd` part 2, page transitions
+  - plus the commit that adds this file and `tools/qa/`
+  Mohammad may want these pushed and opened as a new PR before part 3. Ask.
+
+## Setup
+
+```sh
+cd "~/Desktop/Jan Group/Jan Furnishings/Website/jan-furnishings-site-v2"
+npm install
+npm run dev            # http://localhost:4321
+npm run build          # runs astro check, then astro build into dist/
+npx astro check        # types only
+```
+
+- Node: local is 25, Netlify uses 22. `package.json` engines `>=22.23.4`.
+- In the Claude desktop app the dev server is started with the preview tool, name `site`. Its `launch.json` lives in the **parent** folder, `~/Desktop/Jan Group/Jan Furnishings/.claude/launch.json` (runs `npm --prefix Website/jan-furnishings-site-v2 run dev` on port 4321). Do not start dev servers from Bash.
+- Reference mockups need an HTTP server (they load relative assets): `cd reference && python3 -m http.server 4400 --bind 127.0.0.1`, then `http://127.0.0.1:4400/product-pages/sheers-desktop.html`, `/home-desktop.html`, `/transitions/transitions-desktop.html` (its `window.live.seek(dest, T)` draws one frame), `/pages/contact-desktop.html`, etc.
+- Built site with clean URLs: `npm run build && node tools/qa/serve.mjs dist 4500`. Needed for timing and frame-rate measurements and for testing the client router (Python's server cannot map `/sheers` to `sheers.html`).
+- Fonts were subset with `fonttools` + `brotli` (`python3 -m pip install --user fonttools brotli`, run by Mohammad). Only needed again if the font files change.
+
+## Working agreement (Mohammad's preferences)
+
+- **DO NOT REDESIGN.** The reference mockups are the spec. If the reference and a brief disagree, ask. Where the reference has a plain bug the brief overrides, follow the brief and say so.
+- **Plan first.** At the start of a brief or part: read everything it names, give a short plan (files that change, conflicts with what is built), and wait for "Go ahead".
+- **Stop after each step or part for review.** Do not start the next one until told ("Commit, start step N" / "Commit, plan part N").
+- **Commit only when asked.** One feature branch is fine; no branch per step. Push and open PRs only when asked. Mohammad merges.
+- **Verify with commands**, not by reading code. Report differences from the reference honestly, with numbers. For the transitions brief: do not report a part as done without pasting the output of the checks at the end of `docs/TRANSITIONS-PAGES-BRIEF.md` (lines for later parts are expected to fail; say which).
+- Every motion respects `prefers-reduced-motion` (final state, no timers). All copy, prices and questions are in the server-rendered HTML. No AI or stock images beyond the provided files. Placeholders stay flagged and replaceable (`placeholder: true` / `PLACEHOLDER` comments), never invented.
+- Copy: sentence case, no contractions, none of "luxury", "bespoke", "premium", no emoji, no exclamation marks. Dubai only. Never a fixed price before measuring or a guaranteed date.
+
+## Status
+
+| Brief | State |
+| --- | --- |
+| `docs/BUILD-BRIEF.md` (home page) | Done. PRs #1, #2, #3 merged |
+| `docs/MENU-BRIEF.md` (phone menu, version B) | Done, in PR #3 |
+| `docs/PRODUCT-PAGES-BRIEF.md` (three product pages, 10 steps incl. a responsive pass) | Done. PR #4 merged |
+| `docs/TRANSITIONS-PAGES-BRIEF.md` part 1, product heroes retimed | Done, `7ff1635` (not pushed) |
+| … part 2, page transitions | Done, `dd174cd` (not pushed) |
+| … part 3, contact page `/contact` | **Next.** Not started |
+| … part 4, partner page `/partners` | Open |
+| … part 5, performance pass | Open |
+
+Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`. `/contact`, `/partners`, `/ar` are linked but 404 (the brief's checks for them fail until parts 3 and 4).
+
+## Decisions already made (do not re-ask)
+
+Home and site-wide
+- Neighbourhood strip uses Mohammad's community logos (`src/assets/areas`, from `Assets/dubai-neighborhoods`), enlarged, separated by short gold dividers (not the reference's dashed boxes). Logo permission is still unverified (placeholder note in `site.ts`).
+- The strip has **no visible pause button** (product brief). It pauses on hover (devices that hover), while a finger is held, and while keyboard focus is in it; the logo list is a tab stop with the focus ring drawn round the whole strip. Static under reduced motion, and then not a tab stop.
+- Phone header stays full width and does not compact on scroll; desktop compacts. Phone menu is version B (the header bar opens into the menu).
+- Home hero pane animation replays the flex arithmetic in script so nothing shifts (CLS 0). Recent installs ring curves more on phones. "We make" uses the real fabric close-ups from `Assets/materials`.
+- Fonts: IBM Plex Sans subset to the full Latin range.
+- Open Graph tags on product pages only; the home page has none.
+- Pages are built as one file each (`build.format: 'file'`) so Netlify serves `/sheers` without a redirect; canonicals have no trailing slash (`servedPath()` in `site.ts`).
+
+Product pages
+- Posters: the re-exported reference posters (the earlier committed ones were double width with a blank half).
+- Lightbox buttons keep a light focus ring (the reference's ink ring is invisible on the dark lightbox). Elsewhere focus rings follow the site's global rule, as the reference does.
+- Sheers "Let a breeze in" is hidden under reduced motion (the brief; the reference tries to hide it but its CSS keeps it showing).
+- Responsive pass: tablets (768–1023) stack the styles picture above its panel, two-column accessories, pairing price under the text; the brochure goes under its text below 1140px; below 380px the brochure counter shrinks and booking time chips get less padding. 1440 and 390 unchanged.
+- Product page links to home-only sections (How it works, Pricing, Recent installs) go to `/#…` via `pageHref()`; Questions, Book a visit, Back to top stay on the page.
+
+Transitions brief
+- Part 1: if WebGL 2 fails the hero button stays hidden (product brief), even though the new brief's fallback timer would show it. With no script but motion allowed, the opening poster shows with ink (day) type; a `<picture>` cannot avoid that without downloading both posters. The `is-set` fallback timer starts when the drawing starts (after load), not at script start, so a slow load cannot show the button mid-close.
+- Part 2: the header is rendered by `BaseLayout` and persisted (`transition:persist`), outside `.ft-above`, and copies the new page's theme and link targets at each swap. The layer's root class is `.pt-layer` (the reference's `.pt` is the home pricing tile). Touch start prefetches (Astro's hover strategy has no touch). The destination's hero shader is fetched when navigation starts.
+- **Unconfirmed:** the brief's "After 4 s, let it through regardless" is implemented as: after 4 s holding closed, the cloth opens on the current page and the navigation finishes whenever the page arrives (no second cloth). Mohammad has not confirmed this reading; the alternative is a full page load.
+
+## Architecture and conventions
+
+- Stack: Astro 7.4.13 (static), React 19 islands only where state is needed (`BookingForm`, `FloatingIsland`, `InstallsRing`, all `client:idle`), Tailwind 4 without preflight (so `[hidden]` needs `display: none` where a class sets `display`), TypeScript.
+- Tokens: `src/styles/tokens.css` (from `tokens/`). Themes: `data-theme="paper" | "charcoal"`. Motion variables `--jf-ease`, `--jf-ease-in-out`, `--jf-quick` (220 ms), `--jf-calm` (480 ms), `--jf-reveal` (900 ms).
+- Styles: each section component carries `<style is:global>` ported from the reference CSS. The reference's phone classes (`.pd--m X`, `.mr--m`, `.bk--m`) become `@media (max-width: 767.98px)`. Tablet band 768–1023.98. `global.css` is in a CSS layer, so unlayered component rules beat it regardless of specificity.
+- Content lives in `src/content/` (`site.ts` for the home page and shared copy, `products/*.ts` per product, `brochure.ts`, `media.ts` resolving photo keys). Components hold no copy.
+- Images: originals in `photos/`, mirrored into `src/assets/photos/` (that copy is what the build uses through Astro's image pipeline). `photo(key)` resolves by file name.
+- Script lifecycle (since part 2): pages change through Astro's client router, and bundled scripts run only once, so **every component script registers through `onPage(setup)`** (`src/scripts/page.ts`). Setup runs for the page showing and for every page swapped in; the function it returns runs on `astro:before-swap` and must release observers, window listeners, timers and WebGL contexts. Find elements by selectors unique to that component (the home hero is `.hx[data-hero]`, the product hero `.ph[data-hero]`). The inline `js-on` marker is re-added on `astro:after-swap`.
+- Reveal: `src/scripts/reveal.ts` adds `is-on` to `[data-rv]` when its top passes 74% of the viewport (all on under reduced motion); `onReveal(el, fn)`. Hidden starting states are gated on `.js-on` so no-script shows everything.
+- WebGL: `src/scripts/shader-stage.ts` is the shared runner (DPR cap 1.5, ~2.1 MP cap, adaptive resolution steps, off-screen pause, `fast: true` in the uniforms for every frame while moving, one frame under reduced motion, `destroy()` releases the context). Pricing and pairing scenes use `price-scenes.ts` (`destroy()` too). Shaders in `src/shaders/`; `//COMMON` is replaced with `common.glsl`. Do not copy the reference's `shader-kit.js`.
+- Page transitions: `src/components/TransitionLayer.astro` (the persisted `[data-transition-layer]` element), `src/scripts/transition-layer.ts` (the cloth, a port of `reference/transitions/js/transition-layer.js`, constants unchanged), `src/scripts/page-transitions.ts` (router wiring). While a cloth covers the page the layer has `data-covering`; it fires `jf:reveal` when it starts to open; the product hero fires `jf:hero-ready` after its first frame (or on failure).
+- Stacking: page < floating island (20) < lightbox (30) < transition layer (32) < header (34) < menu dim (35) < open header (36) < skip link (40).
+- Booking: `src/lib/booking.ts` `submitBooking()` is the one place a request leaves the page. **Not wired** (Mohammad decides where requests go). The partner form in part 4 should follow the same pattern and ask before wiring.
+
+## Checking work
+
+The harness is in `tools/qa/` (see its README). The usual checks:
+
+- Layout against the reference: run `tools/qa/sweep.js` on the reference page and on the build at 1440×900 and 390×844 with `--reduce`, then `node tools/qa/sweepcmp.mjs ref.json build.json`; expect "0 differences over 1px". The same tool compares the previous build with the current one to prove a change moved nothing (build the previous commit with `git stash`, copy `dist`, serve both with `serve.mjs`).
+- Pixels: screenshot regions with `cdp.mjs --shot` and compare with `pngdiff.py`. Shaders under `--reduce` draw one fixed frame (time 12), so build and reference compare exactly.
+- Behaviour: small eval scripts through `cdp.mjs` (`--pre` to hook WebGL or record events). Use `cdpKey` for real key presses (synthetic `keydown` does not activate buttons).
+- Measure timing and frame rates on the production build (`serve.mjs`), not the dev server.
+- Always end with `npx astro check` and `npm run build` (0 errors, 0 warnings), and for the transitions brief its own check list.
+
+## Known and open
+
+- Part 2 note: arriving on a product page, the cloth waits up to 400 ms beyond `swap` for the hero's first frame. On the build the first frame usually lands within about 20 ms of the reveal, sometimes 140–180 ms after; once 1.4 s after (a stall). Part 5 can shorten the hero's start (shader compile).
+- Heavy heroes (`room.frag`, `sheer.frag`), measured at the end of the product brief on a 390×844 phone profile, CPU 4× slower: about 30 draws a second on an Apple M3 GPU, settling at 80% resolution; with software WebGL, the 40% floor at about 11 a second. At 1440 the curtains hero is GPU-bound at 16–22 draws a second on this machine (the reference too). Part 5 is where this gets worked on; the brief says not to change the shaders.
+- Hero LCP: before part 1 it was about 5.9 s (the words waited for the cloth). Part 1 shows the words 0.3 s after the page shows; LCP has not been re-measured since. Do it in part 5.
+- Desktop header compacts on scroll with layout properties: a small layout shift (CLS 0.0087) while scrolling. Pre-existing, from the home page; not changed.
+- Placeholders (all flagged in `src/content/`): accessory photos (another company's), the blinds gallery photos (stock), video tiles (stills), the 12 brochure pages and the brochure PDF link, page titles and descriptions, the stock "What it is like" photos, the WhatsApp number (`#whatsapp`), the area logos' permission, `/ar` and `/partners` routes, booking delivery. Part 3 and 4 add the placeholders listed in the transitions brief.
+
+## Next: part 3, contact page
+
+Read `docs/TRANSITIONS-PAGES-BRIEF.md` section 3 and `reference/pages/contact-*.html`, `reference/pages/assets/jf-more.css` (`.mr-*`, `.cx-*`), `reference/pages/js/more.js`. Plan first and wait. Points the brief makes that touch existing code: reuse the `BookingForm` island unchanged (do not fork it); header in its charcoal theme on this page; no floating island and no bottom booking section; add "Contact us" as the first item of the footer's Contact column and "Contact" after "Questions" in the phone menu's small links; the new page's scripts go through `onPage()`; the Dubai clock refreshes every 20 s (clear the interval in its cleanup).

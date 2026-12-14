@@ -1,26 +1,32 @@
 ---
 /**
  * 2. Hero. Full viewport height (100svh, at least 620px). A live drawing fills it: the product closes
- * once, then settles. The copy sits bottom left and fades in, with the scrim behind it, when the cloth is
- * 72% of the way across; the hero button sits bottom right on desktop and under the other buttons on a
- * phone. Ported from reference/product-pages/assets/jf-product.css (.ph) and the hero block of jfProduct.
+ * once, then settles. The words come first: they fade in 0.3 s after the page shows and never wait for
+ * the drawing. The hero button appears once the cloth has landed; it sits bottom right on desktop and under
+ * the other buttons on a phone. Ported from reference/product-pages/assets/jf-product.css (.ph) and the
+ * hero block of jfProduct ("the words come first").
  *
- * - First paint is the poster (the drawing's end state), preloaded, with explicit dimensions; the phone
- *   poster below 700px. The canvas is created after the page has loaded and fades in over the poster
- *   once its first frame is drawn (src/scripts/product-hero.ts).
- * - If WebGL 2 is unavailable or the shader fails, the poster stays, the copy shows and the button stays
- *   hidden. Without script the copy simply shows.
- * - Under reduced motion only the end state is drawn and the copy shows at once; the sheers button is
- *   hidden (as in the reference), the other two work without animation.
+ * - First paint is a poster, preloaded, with explicit dimensions; the phone poster below 700px. A hero that
+ *   will animate opens on the opening poster (the drawing's first frame); under reduced motion it shows the
+ *   settled poster. The canvas is created after the page has loaded and fades in over the poster once its
+ *   first frame is drawn (src/scripts/product-hero.ts).
+ * - Blackout heroes open in daylight: the type starts in ink and ends in paper, and the dark backing only
+ *   arrives once the room is dark (--scrim, --tone; on the curtains page the type changes along the
+ *   curtain's edge, --e/--r/--w). The day values sit in the same media query as the opening poster.
+ * - If WebGL 2 is unavailable or the shader fails, the settled poster replaces the opening one, the type
+ *   goes to its blackout values and the button stays hidden.
+ * - Under reduced motion only the end state is drawn, with paper type; the sheers button is hidden, the
+ *   other two work without animation.
  */
 import { anchors } from '../../content/site';
-import { POSTER_PHONE as PHONE, type HeroPosters } from './hero-posters';
+import { POSTER_PHONE as PHONE, MOTION, type HeroPosters } from './hero-posters';
 import type { ProductContent } from '../../content/products';
 
 interface Props { p: ProductContent; posters: HeroPosters }
 const { p, posters } = Astro.props;
 const h = p.hero;
-const { desktop, phone, wide, narrow, fallback } = posters;
+const { desktop, phone, wide, narrow, openWide, openNarrow, fallback } = posters;
+const PHONE_MOVING = `${PHONE} and ${MOTION}`;
 const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
 
 /* The hero button's icon, from the reference */
@@ -40,9 +46,15 @@ const icons = {
   data-shader={h.shader}
   data-uniforms={JSON.stringify(h.uniforms)}
 >
+  {/* Opening poster when the hero will animate (data-open: removed by the script if WebGL 2 is missing,
+      so the settled poster takes over); the settled poster otherwise */}
   <picture class="ph__poster">
+    <source data-open media={PHONE_MOVING} type="image/avif" srcset={openNarrow.avif.srcSet.attribute} sizes="100vw" width={phone.width} height={phone.height} />
+    <source data-open media={PHONE_MOVING} type="image/webp" srcset={openNarrow.webp.srcSet.attribute} sizes="100vw" width={phone.width} height={phone.height} />
     <source media={PHONE} type="image/avif" srcset={narrow.avif.srcSet.attribute} sizes="100vw" width={phone.width} height={phone.height} />
     <source media={PHONE} type="image/webp" srcset={narrow.webp.srcSet.attribute} sizes="100vw" width={phone.width} height={phone.height} />
+    <source data-open media={MOTION} type="image/avif" srcset={openWide.avif.srcSet.attribute} sizes="100vw" />
+    <source data-open media={MOTION} type="image/webp" srcset={openWide.webp.srcSet.attribute} sizes="100vw" />
     <source type="image/avif" srcset={wide.avif.srcSet.attribute} sizes="100vw" />
     <source type="image/webp" srcset={wide.webp.srcSet.attribute} sizes="100vw" />
     <img src={fallback.src} alt="" width={desktop.width} height={desktop.height} fetchpriority="high" decoding="async" />
@@ -59,17 +71,20 @@ const icons = {
         <a class="jf-btn jf-btn--secondary" href="#styles">{h.seeStyles}</a>
       </div>
     </div>
-    <button type="button" class="jf-btn jf-btn--secondary ph__peek" data-off data-open={h.peek.open} data-close={h.peek.close} aria-pressed="false">
+    <button type="button" class="jf-btn jf-btn--secondary ph__peek" data-open={h.peek.open} data-close={h.peek.close} aria-pressed="false">
       <svg viewBox="0 0 16 16" aria-hidden="true" set:html={icons[h.kind]}></svg><span>{h.peek.open}</span>
     </button>
   </div>
 </section>
 
 <script>
+  import { onPage } from '../../scripts/page';
   import { startHero } from '../../scripts/product-hero';
 
-  const ph = document.querySelector<HTMLElement>('[data-hero]');
-  if (ph) startHero(ph);
+  onPage(() => {
+    const ph = document.querySelector<HTMLElement>('.ph[data-hero]');
+    return ph ? startHero(ph) : undefined;
+  });
 </script>
 
 <style is:global>
@@ -79,21 +94,53 @@ const icons = {
   .ph__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--jf-calm) var(--jf-ease); }
   .ph__gl.is-ready { opacity: 1; }
   .ph__gl[hidden] { display: none; }
-  .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.62), rgba(20, 19, 17, 0) 56%); opacity: 0; transition: opacity 1200ms var(--jf-ease); pointer-events: none; }
+  .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.62), rgba(20, 19, 17, 0) 56%); opacity: 0; transition: opacity 800ms var(--jf-ease); pointer-events: none; }
   .ph.is-lit::after { opacity: 1; }
   .ph.is-peek::after { opacity: 0; transition-duration: 500ms; }
   .ph__in { position: absolute; z-index: 1; inset: 0; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: 64px; }
-  .ph__copy { max-width: 600px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; transition: opacity 1200ms var(--jf-ease), transform 1200ms var(--jf-ease); }
-  /* The copy waits for the cloth only when script is running; without it, it simply shows */
+  .ph__copy { max-width: 600px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; transition: opacity 800ms var(--jf-ease), transform 800ms var(--jf-ease); }
+  /* The words wait for their own short timer only when script is running; without it, they simply show */
   .js-on .ph:not(.is-lit) .ph__copy { opacity: 0; transform: translateY(14px); }
   .js-on .ph.is-peek .ph__copy { opacity: 0; transition-duration: 450ms; }
   .ph__price { margin: 0; padding-top: 14px; border-top: 1px solid var(--gold); font-size: 17px; line-height: 1.5; color: var(--ink-muted); }
   .ph__price b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .ph__peek { flex: none; opacity: 0; transition: opacity 900ms var(--jf-ease); }
-  .ph.is-lit .ph__peek { opacity: 1; }
-  /* Held back until the drawing runs; it keeps its space so nothing moves when it appears */
-  .ph__peek[data-off] { visibility: hidden; }
+  /* The button to play with the cloth waits until the cloth has landed (is-set). It keeps its space. */
+  .ph__peek { flex: none; opacity: 0; visibility: hidden; transition: opacity 600ms var(--jf-ease), visibility 0s linear 600ms; }
+  .ph.is-set .ph__peek { opacity: 1; visibility: visible; transition-delay: 0s; }
   .ph__peek svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+  /* Blackout heroes open in daylight: ink type on the lit room, paper type once the cloth has shut the light out.
+     product-hero.ts sets these every frame from the cloth, so nothing darkens ahead of the room. With no
+     script, or reduced motion, they stay at the blackout values.
+     --scrim: the dark backing behind the copy. --tone: the type on the blinds page, 0 ink to 1 paper.
+     --e / --r / --w: on the curtains page, where the left and right curtain edges cross a line of type and how
+     softly it changes; the type is paper over cloth, ink over glass. (From the reference, as it is.) */
+  .ph--curtains, .ph--blinds { --scrim: 1; --tone: 1; }
+  /* its own compositor layer, so following --scrim each frame changes only its opacity, not the page's paint */
+  .ph.ph--curtains::after, .ph.ph--blinds::after { opacity: var(--scrim); transition: none; will-change: opacity; }
+  .ph--blinds .ph__in {
+    --k: calc(var(--tone) * 100%);
+    --ink: color-mix(in srgb, #1c1b19, #f7f4ee var(--k));
+    --ink-muted: color-mix(in srgb, #2b2925, #b5afa5 var(--k));
+    --line-strong: color-mix(in srgb, #5a554c, #8c867b var(--k));
+    --gold: color-mix(in srgb, #8a641c, #cc9c3c var(--k));
+    --gold-text: color-mix(in srgb, #6c4d10, #cc9c3c var(--k));
+    color: var(--ink);
+  }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .ph--curtains .ph__copy > .jf-label, .ph--curtains .ph__copy > h1, .ph--curtains .ph__copy > .jf-lead, .ph--curtains .ph__price, .ph--curtains .ph__price b {
+      background-image: linear-gradient(90deg, var(--night) calc(var(--e, 99999px) - var(--w, 44px)), var(--day) var(--e, 99999px), var(--day) var(--r, 99999px), var(--night) calc(var(--r, 99999px) + var(--w, 44px)));
+      -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    }
+    .ph--curtains .ph__copy > h1, .ph--curtains .ph__price b { --night: #f7f4ee; --day: #1c1b19; }
+    .ph--curtains .ph__copy > .jf-lead, .ph--curtains .ph__price { --night: #b5afa5; --day: #2b2925; }
+    .ph--curtains .ph__copy > .jf-label { --night: #cc9c3c; --day: #6c4d10; }
+    .ph--curtains .ph__copy .jf-btn--secondary { color: color-mix(in srgb, #1c1b19, #f7f4ee calc(var(--k, 1) * 100%)); border-color: color-mix(in srgb, #5a554c, #8c867b calc(var(--k, 1) * 100%)); }
+  }
+  @media (forced-colors: active) {
+    .ph--curtains .ph__copy * { background-image: none !important; color: CanvasText !important; -webkit-text-fill-color: currentColor !important; }
+  }
+  .ph--curtains::after { background: radial-gradient(118% 128% at 0% 100%, rgba(20, 19, 17, 0.88) 0%, rgba(20, 19, 17, 0.78) 34%, rgba(20, 19, 17, 0.36) 56%, rgba(20, 19, 17, 0) 74%); }
   .ph--blinds::after { background: linear-gradient(90deg, rgba(20, 19, 17, 0.92) 0%, rgba(20, 19, 17, 0.88) 46%, rgba(20, 19, 17, 0.30) 58%, rgba(20, 19, 17, 0) 66%); -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 56%, transparent 78%); mask-image: linear-gradient(0deg, #000 0%, #000 56%, transparent 78%); }
   .ph--light { background: #E6D9BE; }
   .ph--light::after { background: radial-gradient(90% 100% at 0% 100%, rgba(247, 244, 238, 0.66) 0%, rgba(247, 244, 238, 0.50) 34%, rgba(247, 244, 238, 0.16) 58%, rgba(247, 244, 238, 0) 72%); }
@@ -101,8 +148,17 @@ const icons = {
   .ph--light .jf-lead { color: var(--ink); }
   .ph--light .ph__peek { background: rgba(247, 244, 238, 0.86); }
 
+  /* First paint of a hero that will animate: the opening poster (the daylit room) is showing, so the type is
+     in its day state before any script runs. Same media query as the opening poster's <source>.
+     The script takes over every value from the first frame; if WebGL 2 is missing it adds .is-still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ph--curtains:not(.is-still), .ph--blinds:not(.is-still) { --scrim: 0; --tone: 0; }
+    .ph--curtains:not(.is-still) { --e: 0px; }
+  }
+
   @media (max-width: 767.98px) {
     .ph::after { background: linear-gradient(0deg, rgba(20, 19, 17, 0.80), rgba(20, 19, 17, 0.52) 58%, rgba(20, 19, 17, 0) 86%); }
+    .ph--curtains::after { background: linear-gradient(0deg, rgba(20, 19, 17, 0.90), rgba(20, 19, 17, 0.74) 56%, rgba(20, 19, 17, 0) 84%); }
     .ph--blinds::after { background: linear-gradient(0deg, rgba(20, 19, 17, 0.92), rgba(20, 19, 17, 0.84) 60%, rgba(20, 19, 17, 0) 82%); -webkit-mask-image: none; mask-image: none; }
     .ph--light::after { background: linear-gradient(0deg, rgba(247, 244, 238, 0.56), rgba(247, 244, 238, 0.42) 50%, rgba(247, 244, 238, 0) 78%); }
     .ph--light .jf-btn--secondary { background: rgba(247, 244, 238, 0.86); }
@@ -113,7 +169,7 @@ const icons = {
 
   @media (prefers-reduced-motion: reduce) {
     .ph__copy, .ph::after, .ph__peek, .ph__gl { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
-    /* No breeze without motion: the sheers button is not offered (as in the reference) */
+    /* No breeze without motion: the sheers button is not offered (the brief; the reference means to hide it too) */
     .ph--sheers .ph__peek { display: none; }
   }
 </style>

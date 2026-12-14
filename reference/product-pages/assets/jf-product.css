@@ -8,18 +8,48 @@
 /* ---------- Hero: the product's own movement, drawn live ---------- */
 .ph { position: relative; overflow: hidden; background: #1C1B19; color: var(--ink); }
 .ph__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.62), rgba(20, 19, 17, 0) 56%); opacity: 0; transition: opacity 1200ms var(--jf-ease); pointer-events: none; }
+.ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.62), rgba(20, 19, 17, 0) 56%); opacity: 0; transition: opacity 800ms var(--jf-ease); pointer-events: none; }
 .ph.is-lit::after { opacity: 1; }
 .ph.is-peek::after { opacity: 0; transition-duration: 500ms; }
 .ph__in { position: absolute; z-index: 1; inset: 0; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: 64px; }
-.ph__copy { max-width: 600px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; opacity: 0; transform: translateY(14px); transition: opacity 1200ms var(--jf-ease), transform 1200ms var(--jf-ease); }
+.ph__copy { max-width: 600px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; opacity: 0; transform: translateY(14px); transition: opacity 800ms var(--jf-ease), transform 800ms var(--jf-ease); }
 .ph.is-lit .ph__copy { opacity: 1; transform: none; }
 .ph.is-peek .ph__copy { opacity: 0; transition-duration: 450ms; }
 .ph__price { margin: 0; padding-top: 14px; border-top: 1px solid var(--gold); font-size: 17px; line-height: 1.5; color: var(--ink-muted); }
 .ph__price b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
-.ph__peek { flex: none; opacity: 0; transition: opacity 900ms var(--jf-ease); }
-.ph.is-lit .ph__peek { opacity: 1; }
+.ph__peek { flex: none; opacity: 0; visibility: hidden; transition: opacity 600ms var(--jf-ease), visibility 0s linear 600ms; }
+.ph.is-set .ph__peek { opacity: 1; visibility: visible; transition-delay: 0s; }
 .ph__peek svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+/* Blackout heroes open in daylight: ink type on the lit room, paper type once the cloth has shut the light out.
+   product.js sets these every frame from the cloth, so nothing darkens ahead of the room. With no script they stay at the blackout values.
+   --scrim: the dark backing behind the copy. --tone: the type on the blinds page, 0 ink to 1 paper.
+   --e / --r / --w: on the curtains page, where the left and right curtain edges cross a line of type and how softly it changes;
+   the type is paper over cloth, ink over glass. */
+.ph--curtains, .ph--blinds { --scrim: 1; --tone: 1; }
+.ph.ph--curtains::after, .ph.ph--blinds::after { opacity: var(--scrim); transition: none; }
+.ph--blinds .ph__in {
+  --k: calc(var(--tone) * 100%);
+  --ink: color-mix(in srgb, #1c1b19, #f7f4ee var(--k));
+  --ink-muted: color-mix(in srgb, #2b2925, #b5afa5 var(--k));
+  --line-strong: color-mix(in srgb, #5a554c, #8c867b var(--k));
+  --gold: color-mix(in srgb, #8a641c, #cc9c3c var(--k));
+  --gold-text: color-mix(in srgb, #6c4d10, #cc9c3c var(--k));
+  color: var(--ink);
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .ph--curtains .ph__copy > .jf-label, .ph--curtains .ph__copy > h1, .ph--curtains .ph__copy > .jf-lead, .ph--curtains .ph__price, .ph--curtains .ph__price b {
+    background-image: linear-gradient(90deg, var(--night) calc(var(--e, 99999px) - var(--w, 44px)), var(--day) var(--e, 99999px), var(--day) var(--r, 99999px), var(--night) calc(var(--r, 99999px) + var(--w, 44px)));
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  }
+  .ph--curtains .ph__copy > h1, .ph--curtains .ph__price b { --night: #f7f4ee; --day: #1c1b19; }
+  .ph--curtains .ph__copy > .jf-lead, .ph--curtains .ph__price { --night: #b5afa5; --day: #2b2925; }
+  .ph--curtains .ph__copy > .jf-label { --night: #cc9c3c; --day: #6c4d10; }
+  .ph--curtains .ph__copy .jf-btn--secondary { color: color-mix(in srgb, #1c1b19, #f7f4ee calc(var(--k, 1) * 100%)); border-color: color-mix(in srgb, #5a554c, #8c867b calc(var(--k, 1) * 100%)); }
+}
+@media (forced-colors: active) {
+  .ph--curtains .ph__copy * { background-image: none !important; color: CanvasText !important; -webkit-text-fill-color: currentColor !important; }
+}
+.ph--curtains::after { background: radial-gradient(118% 128% at 0% 100%, rgba(20, 19, 17, 0.88) 0%, rgba(20, 19, 17, 0.78) 34%, rgba(20, 19, 17, 0.36) 56%, rgba(20, 19, 17, 0) 74%); }
 .ph--blinds::after { background: linear-gradient(90deg, rgba(20, 19, 17, 0.92) 0%, rgba(20, 19, 17, 0.88) 46%, rgba(20, 19, 17, 0.30) 58%, rgba(20, 19, 17, 0) 66%); -webkit-mask-image: linear-gradient(0deg, #000 0%, #000 56%, transparent 78%); mask-image: linear-gradient(0deg, #000 0%, #000 56%, transparent 78%); }
 .ph--light { background: #E6D9BE; }
 .ph--light::after { background: radial-gradient(90% 100% at 0% 100%, rgba(247, 244, 238, 0.66) 0%, rgba(247, 244, 238, 0.50) 34%, rgba(247, 244, 238, 0.16) 58%, rgba(247, 244, 238, 0) 72%); }
@@ -204,6 +234,7 @@
 .pd--m .pd-sec { padding: var(--space-16) 0; }
 .pd--m .pd-head { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 32px; }
 .pd--m .ph::after { background: linear-gradient(0deg, rgba(20, 19, 17, 0.80), rgba(20, 19, 17, 0.52) 58%, rgba(20, 19, 17, 0) 86%); }
+.pd--m .ph--curtains::after { background: linear-gradient(0deg, rgba(20, 19, 17, 0.90), rgba(20, 19, 17, 0.74) 56%, rgba(20, 19, 17, 0) 84%); }
 .pd--m .ph--blinds::after { background: linear-gradient(0deg, rgba(20, 19, 17, 0.92), rgba(20, 19, 17, 0.84) 60%, rgba(20, 19, 17, 0) 82%); -webkit-mask-image: none; mask-image: none; }
 .pd--m .ph--light::after { background: linear-gradient(0deg, rgba(247, 244, 238, 0.56), rgba(247, 244, 238, 0.42) 50%, rgba(247, 244, 238, 0) 78%); }
 .pd--m .ph--light .jf-btn--secondary { background: rgba(247, 244, 238, 0.86); }

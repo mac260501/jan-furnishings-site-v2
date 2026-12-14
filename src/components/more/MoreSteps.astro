@@ -1,0 +1,63 @@
+---
+/**
+ * "What happens after you send it" (contact page), and the partner page's steps in part 4: three steps on a
+ * gold rail with rings. When it scrolls into view (shared 74% reveal rule) the rail draws and the steps
+ * arrive 260 ms apart; on phones the rail is vertical. When it is the last section above the footer, the page
+ * wraps it in .mr-end with the gold hem and cord.
+ * Ported from reference/pages/assets/jf-more.css (.mr-rail, .mr-step) and reference/pages/contact-*.html.
+ */
+import '../../styles/more.css';
+
+interface Props {
+  heading: string;
+  items: readonly { title: string; text: string }[];
+  /** Paper raised background, as on the contact page */
+  raised?: boolean;
+  id?: string;
+}
+const { heading, items, raised = true, id } = Astro.props;
+---
+
+<section class:list={['mr-sec', { 'mr-sec--raised': raised }]} id={id}>
+  <div class="jf-wrap">
+    <div class="mr-head"><h2 class="jf-h1">{heading}</h2></div>
+    <ol class="mr-rail" data-rv>
+      {items.map((s, i) => (
+        <li class="mr-step" style={`--i: ${i}`}><span class="mr-step__n">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/reveal';
+</script>
+
+<style is:global>
+  .mr-rail { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); margin: var(--space-16) 0 0; padding: 36px 0 0; list-style: none; }
+  .mr-rail::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.5px; background: var(--gold); transform-origin: 0 50%; transition: transform 1100ms var(--jf-ease-in-out); }
+  .mr-step { position: relative; display: flex; flex-direction: column; gap: 10px; transition: opacity 700ms var(--jf-ease), transform 700ms var(--jf-ease); transition-delay: calc(var(--i) * 260ms + 200ms); }
+  /* Starting states are armed only once scripts run, so with no script the rail and steps simply show */
+  .js-on .mr-rail::before { transform: scaleX(0); }
+  .js-on .mr-step { opacity: 0; transform: translateY(10px); }
+  .js-on .mr-rail.is-on::before { transform: none; }
+  .js-on .mr-rail.is-on .mr-step { opacity: 1; transform: none; }
+  .mr-step::before { content: ""; position: absolute; left: 0; top: -43px; width: 13px; height: 13px; border: 1.5px solid var(--gold); border-radius: var(--radius-full); background: var(--bg-raised); }
+  .mr-sec:not(.mr-sec--raised) .mr-step::before { background: var(--bg); }
+  .mr-step__n { font-size: 13px; line-height: 1.3; font-weight: 500; letter-spacing: 0.04em; color: var(--gold-text); font-variant-numeric: tabular-nums; }
+  .mr-step h3 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; }
+  .mr-step p { margin: 0; max-width: 34ch; font-size: 17px; line-height: 1.6; color: var(--ink-muted); }
+
+  @media (max-width: 767.98px) {
+    .mr-rail { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: var(--space-8); padding: 0 0 0 30px; }
+    .mr-rail::before { left: 6px; right: auto; top: 6px; bottom: 6px; width: 1.5px; height: auto; transform-origin: 50% 0; }
+    .js-on .mr-rail::before { transform: scaleY(0); }
+    .js-on .mr-rail.is-on::before { transform: none; }
+    .mr-step::before { left: -30px; top: 2px; }
+    .mr-step h3 { font-size: 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mr-rail::before, .mr-step { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  }
+</style>

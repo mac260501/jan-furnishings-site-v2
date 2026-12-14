@@ -49,8 +49,11 @@ export interface ProductContent {
     shader: 'room' | 'sheer' | 'blind';
     uniforms: Uniforms;
     canvasLabel: string;
-    /** Poster file names in /posters: the first paint, and the fallback when WebGL is not available. */
+    /** Poster file names in /posters: the settled state, the first paint when the hero will not animate
+        (reduced motion, no WebGL 2) and the fallback. */
     posters: { desktop: string; phone: string };
+    /** The opening state, the first paint of a hero that is about to animate, so it does not flash dark first. */
+    openPosters: { desktop: string; phone: string };
     label: string;
     headline: string;
     headlineWidth: string;

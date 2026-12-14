@@ -38,14 +38,17 @@ const pp = p.pairing;
 </section>
 
 <script>
+  import { onPage } from '../../scripts/page';
   import { onReveal } from '../../scripts/reveal';
   import { startScenes } from '../../scripts/price-scenes';
 
-  const band = document.querySelector<HTMLElement>('[data-pairing]');
-  if (band) {
+  onPage(() => {
+    const band = document.querySelector<HTMLElement>('[data-pairing]');
+    if (!band) return;
     const scenes = startScenes(band);
     onReveal(band, (on) => scenes.set(band, on));
-  }
+    return () => scenes.destroy();
+  });
 </script>
 
 <style is:global>

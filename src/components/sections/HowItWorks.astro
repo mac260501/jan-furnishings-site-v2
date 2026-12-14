@@ -95,8 +95,10 @@ const [s1, s2, s3, s4] = how.steps;
 </section>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-how]');
-  if (root) {
+  import { onPage } from '../../scripts/page';
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-how]');
+    if (!root) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const list = root.querySelector<HTMLElement>('.hw__list')!;
     const fill = root.querySelector<HTMLElement>('.hw__fill')!;
@@ -125,7 +127,8 @@ const [s1, s2, s3, s4] = how.steps;
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask);
     how();
-  }
+    return () => { removeEventListener('scroll', ask); removeEventListener('resize', ask); };
+  });
 </script>
 
 <style is:global>

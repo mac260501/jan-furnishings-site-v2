@@ -46,6 +46,7 @@ import { photo } from '../../content/media';
 </div>
 
 <script>
+  import { onPage } from '../../scripts/page';
   /*
    * The wide pane. The reference animates flex-grow (900 ms, the brand ease), which moves the panes in
    * layout and counts as layout shift. Here each pane keeps a fixed layout position and only its size
@@ -53,8 +54,9 @@ import { photo } from '../../content/media';
    * (size = free space x grow / total grow, grow eased with cubic-bezier(0.22, 1, 0.36, 1)),
    * so every frame matches the reference while nothing shifts.
    */
-  const hx = document.querySelector<HTMLElement>('[data-hero]');
-  if (hx) {
+  onPage(() => {
+    const hx = document.querySelector<HTMLElement>('.hx[data-hero]');
+    if (!hx) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const phone = matchMedia('(max-width: 767.98px)');
     const panes = Array.from(hx.querySelectorAll<HTMLElement>('.hx-pane'));
@@ -83,9 +85,11 @@ import { photo } from '../../content/media';
     const targetFor = (i: number): number[] => panes.map((_, k) => (k === i ? wide() : 1));
     let grow = targetFor(0), from = grow.slice(), to = grow.slice(), t0 = 0, raf = 0;
 
+    /* The trio's size, read on resize only (never inside the animation frame) */
+    let tw = trio.clientWidth, th = trio.clientHeight;
     /* Sizes and offsets for a set of grow factors, as flex: 1 1 0 would lay them out */
     const layout = (g: number[]) => {
-      const total = phone.matches ? trio.clientHeight : trio.clientWidth;
+      const total = phone.matches ? th : tw;
       /* Phones: the panes share only the space below the floating header; the top pane still runs up
          behind it. Keeps every label clear of the header (it slid under it in the reference on screens
          shorter than about 900px). Must match HEAD in the CSS below. */
@@ -136,14 +140,23 @@ import { photo } from '../../content/media';
       p.addEventListener('focus', () => { hold = true; pane(i); });
     });
     trio.addEventListener('mouseleave', () => { hold = false; });
-    const resize = () => { grow = targetFor(active); from = grow.slice(); to = grow.slice(); apply(); };
-    new ResizeObserver(resize).observe(trio);
+    const resize = (es?: ResizeObserverEntry[] | MediaQueryListEvent) => {
+      const box = Array.isArray(es) ? es[es.length - 1].contentRect : null;
+      tw = box ? box.width : trio.clientWidth; th = box ? box.height : trio.clientHeight;
+      grow = targetFor(active); from = grow.slice(); to = grow.slice(); apply();
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(trio);
     phone.addEventListener('change', resize);
     apply();
-    if (!still) setInterval(() => { if (!hold) pane((active + 1) % panes.length); }, every);
+    const cycle = still ? 0 : window.setInterval(() => { if (!hold) pane((active + 1) % panes.length); }, every);
     hx.classList.add('js-on');
-    setTimeout(() => hx.classList.add('is-ready'), 250);
-  }
+    const ready = window.setTimeout(() => hx.classList.add('is-ready'), 250);
+    return () => {
+      clearInterval(cycle); clearTimeout(ready); cancelAnimationFrame(raf);
+      ro.disconnect(); phone.removeEventListener('change', resize);
+    };
+  });
 </script>
 
 <style is:global>

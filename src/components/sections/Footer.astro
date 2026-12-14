@@ -28,7 +28,7 @@ const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
         <p class="ft__say">{footer.say}</p>
         <p class="ft__sub">{footer.sub}</p>
         <div class="ft__acts">
-          <a class="jf-btn jf-btn--primary" href={footer.cta.href}>{footer.cta.label} <Arrow class="jf-btn__arrow" /></a>
+          <a class="jf-btn jf-btn--primary" href={to(footer.cta.href)}>{footer.cta.label} <Arrow class="jf-btn__arrow" /></a>
           <a class="jf-link ft__wa" href={footer.whatsapp.href}>{footer.whatsapp.label} <Arrow class="jf-link__arrow" /></a>
         </div>
       </div>
@@ -64,9 +64,11 @@ const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
 </footer>
 
 <script>
-  const foot = document.querySelector<HTMLElement>('[data-footer]');
-  const above = document.querySelector<HTMLElement>('.ft-above');
-  if (foot && above) {
+  import { onPage } from '../../scripts/page';
+  onPage(() => {
+    const foot = document.querySelector<HTMLElement>('[data-footer]');
+    const above = document.querySelector<HTMLElement>('.ft-above');
+    if (!foot || !above) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let queued = false;
     let on: boolean | null = null;
@@ -86,9 +88,11 @@ const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
     addEventListener('scroll', ask, { passive: true });
     addEventListener('resize', ask);
-    new ResizeObserver(ask).observe(foot);
+    const ro = new ResizeObserver(ask);
+    ro.observe(foot);
     frame();
-  }
+    return () => { removeEventListener('scroll', ask); removeEventListener('resize', ask); ro.disconnect(); };
+  });
 </script>
 
 <style is:global>

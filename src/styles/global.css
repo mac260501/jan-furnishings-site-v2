@@ -195,6 +195,9 @@
 
 /* Logo variants per theme. Unlayered so component display rules cannot override it. */
 [data-theme="charcoal"] .only-paper, [data-theme="paper"] .only-charcoal { display: none; }
+/* A header with a theme of its own (charcoal on the paper contact page) shows that theme's logo, whatever the
+   page's theme. block is the header logo's own display (.hx-head__brand img). */
+.hx-head[data-theme="charcoal"] .only-charcoal, .hx-head[data-theme="paper"] .only-paper { display: block; }
 
 @keyframes jf-spin { to { transform: rotate(360deg); } }
 @keyframes jf-rise { from { opacity: 0; transform: translateY(-4px); } }

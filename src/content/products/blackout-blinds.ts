@@ -25,6 +25,7 @@ export const blackoutBlinds: ProductContent = {
     uniforms: { uCloth: '#BDB7AD', uWall: '#EFEAE0', uFloor: '#B79B78', uDay: '#F4F4F0', uGlass: 0.42 },
     canvasLabel: 'A room with three tall windows on a clear morning. A blackout blind comes down over each window in turn until the room is dark and only a thin line of light is left down each side',
     posters: { desktop: 'hero-blackout-blinds-desktop.jpg', phone: 'hero-blackout-blinds-phone.jpg' },
+    openPosters: { desktop: 'hero-blackout-blinds-desktop-open.jpg', phone: 'hero-blackout-blinds-phone-open.jpg' },
     label: 'Blackout blinds',
     headline: 'Blackout that rolls up out of the way.',
     headlineWidth: '17ch',

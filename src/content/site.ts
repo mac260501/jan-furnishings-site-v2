@@ -7,6 +7,8 @@
  * never a fixed price before measuring, never a guaranteed date.
  */
 
+import { money } from '../lib/partner-calc';
+
 // ---------------------------------------------------------------------------------------------
 // Site and links
 // ---------------------------------------------------------------------------------------------
@@ -33,20 +35,38 @@ export const anchors = {
   top: '#top',
 } as const;
 
+// PLACEHOLDER (Mohammad to confirm it is the number to publish): the number in the transitions brief's
+// reference (+971 50 880 6292). Every WhatsApp link and the contact page's Call row are built from it.
+export const phone = {
+  /** As written on the page */
+  shown: '+971 50 880 6292',
+  /** Digits only, country code first, for wa.me and tel: */
+  digits: '971508806292',
+} as const;
+
+// PLACEHOLDER (the address on the new domain): the email in the transitions brief's reference.
+export const email = 'info@thejanfurniture.com';
+
 export const links = {
   home: '/',
   // PLACEHOLDER (not built yet): the partner page and Arabic get their own handoff.
   sheers: '/sheers',
   blackoutCurtains: '/blackout-curtains',
   blackoutBlinds: '/blackout-blinds',
+  contact: '/contact',
   partners: '/partners',
   arabic: '/ar',
-  // PLACEHOLDER (Mohammad to supply): the WhatsApp number. Becomes https://wa.me/<number>.
-  whatsapp: '#whatsapp',
+  whatsapp: `https://wa.me/${phone.digits}`,
+  call: `tel:+${phone.digits}`,
+  email: `mailto:${email}`,
 } as const;
 
 /** Sections that only the home page has. On any other page, links to them go to the home page. */
 const homeOnly: readonly string[] = [anchors.how, anchors.pricing, anchors.installs];
+/** Pages with no questions of their own: their Questions links go to the home page's. */
+const noQuestions: readonly string[] = [links.contact];
+/** Pages with no booking form: their "Book a visit" links go to the contact page, which opens on the form. */
+const noBooking: readonly string[] = [links.partners];
 
 /** A page's path as it is served: no extension, no trailing slash, the home page as "/". */
 export function servedPath(pathname: string): string {
@@ -56,7 +76,10 @@ export function servedPath(pathname: string): string {
 
 /** A link as it should be written on the page at `pathname` (Astro.url.pathname). */
 export function pageHref(href: string, pathname: string): string {
-  return servedPath(pathname) !== '/' && homeOnly.includes(href) ? links.home + href : href;
+  const page = servedPath(pathname);
+  if (page === '/') return href;
+  if (href === anchors.book && noBooking.includes(page)) return links.contact;
+  return homeOnly.includes(href) || (href === anchors.questions && noQuestions.includes(page)) ? links.home + href : href;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -95,6 +118,7 @@ export const header = {
       { label: 'Pricing', href: anchors.pricing },
       { label: 'Recent installs', href: anchors.installs },
       { label: 'Questions', href: anchors.questions },
+      { label: 'Contact', href: links.contact },
     ],
     whatsapp: { label: 'Message us on WhatsApp', href: links.whatsapp },
     languages: [
@@ -468,6 +492,7 @@ export const footer = {
     {
       heading: 'Contact',
       items: [
+        { label: 'Contact us', href: links.contact },
         { label: 'Book a visit', href: anchors.book },
         { label: 'Message us on WhatsApp', href: links.whatsapp },
         { label: 'Dubai, United Arab Emirates' },
@@ -499,4 +524,157 @@ export const island = {
   /** Shown for a moment while the page scrolls to the form; "for" is followed by the day, e.g. "Tue 1 Dec". */
   leaving: 'Opening the booking form',
   leavingFor: 'Opening the form for',
+} as const;
+
+// ---------------------------------------------------------------------------------------------
+// Contact page (/contact). docs/TRANSITIONS-PAGES-BRIEF.md section 3, reference/pages/contact-*.html
+// PLACEHOLDER (Mohammad to sign off): all copy on this page is a draft.
+// ---------------------------------------------------------------------------------------------
+
+export const contactPage = {
+  // PLACEHOLDER (Jan to sign off): the reference has no page title or description.
+  title: 'Contact | Jan Furnishings',
+  description: 'Book a free home visit anywhere in Dubai, or message, call or email Jan Furnishings first.',
+  label: 'Contact',
+  heading: 'Book a visit, or just ask.',
+  lead: 'Pick a day and we come to you. If you would rather talk first, message or call.',
+  /** Phones only: above the form */
+  quick: { label: 'Message us on WhatsApp', href: links.whatsapp },
+  ways: [
+    { key: 'WhatsApp', value: phone.shown, href: links.whatsapp, external: true },
+    { key: 'Call', value: phone.shown, href: links.call },
+    { key: 'Email', value: email, href: links.email },
+  ],
+  // PLACEHOLDER (Jan's real hours and days off): the reference answers every day, 9 am to 8 pm, Dubai time.
+  hours: {
+    /** 24-hour clock, Dubai time: answering from `open` until `shut` */
+    open: 9,
+    shut: 20,
+    /** Shown without script, where the live clock cannot run */
+    still: 'We answer from 9 am to 8 pm, Dubai time.',
+    line: 'Every day, 9 am to 8 pm. Home visits anywhere in Dubai.',
+  },
+  /** The live clock line: "It is 2:10 pm in Dubai. We are answering now." Built in ContactTop's script. */
+  clock: { before: 'It is ', after: ' in Dubai. ', now: 'We are answering now.', from: 'We answer from ', tomorrow: ' tomorrow' },
+  steps: {
+    heading: 'What happens after you send it.',
+    items: [
+      { title: 'We confirm on WhatsApp', text: 'You get a message to confirm the day and time you picked, or to agree one.' },
+      { title: 'We come to you', text: 'We measure every window and bring fabric samples, so you see them in your own light.' },
+      { title: 'You get your quote', text: 'Before we leave. Fitting normally follows the same week and takes one day.' },
+    ],
+  },
+} as const;
+
+// ---------------------------------------------------------------------------------------------
+// Partner page (/partners). docs/TRANSITIONS-PAGES-BRIEF.md section 4, reference/pages/partners-*.html
+// PLACEHOLDER (Mohammad to sign off): all copy on this page is a draft.
+// ---------------------------------------------------------------------------------------------
+
+// PLACEHOLDER (Mohammad: expected to become 10). The partner's share of each invoice, in percent. Every rate
+// on /partners (heading, steps, questions, sign-up, calculator) is built from this one value.
+export const partnerRate = 15;
+const rate = `${partnerRate}%`;
+// PLACEHOLDER (Jan, against real job sizes): calculator ranges, starting values and the three shortcuts.
+const invoiceStart = 6000;
+
+export const partnerPage = {
+  // PLACEHOLDER (Jan to sign off): the reference has no page title or description.
+  title: 'Partners | Jan Furnishings',
+  description: `Introduce a client who is moving into a home in Dubai and earn ${rate} of what they spend on curtains and blinds.`,
+  hero: {
+    label: 'Partners',
+    heading: `Introduce a client. Earn ${rate} of what they spend.`,
+    lead: 'For relocation consultants, agents, designers and anyone whose clients are moving into a home in Dubai. We measure, make and fit their curtains and blinds. You are paid on every invoice.',
+    join: { label: 'Become a partner', href: '#join' },
+    how: { label: 'How it works', href: '#how' },
+  },
+  calc: {
+    label: 'What you could earn',
+    perLabel: 'Count clients by the week or the month',
+    perOptions: [
+      { value: 'week', label: 'A week' },
+      { value: 'month', label: 'A month' },
+    ],
+    perStart: 'month',
+    clients: { label: 'Clients you introduce', start: 4, max: { week: 10, month: 20 } },
+    invoice: { label: 'Average invoice', min: 2000, max: 30000, step: 500, start: invoiceStart },
+    setsLabel: 'Typical invoices',
+    sets: [
+      { label: 'Apartment', value: 4000 },
+      { label: 'Villa', value: 9000 },
+      { label: 'Whole villa', value: 20000 },
+    ],
+    earn: 'You earn',
+    yearLabel: 'a year at this pace',
+    eachLabel: 'from each client',
+    words: {
+      currency: 'AED',
+      one: 'client a',
+      many: 'clients a',
+      every: 'every',
+      units: { week: 'week', month: 'month' },
+      invoiceSay: ' with an average invoice of ',
+      brings: ' brings you ',
+    },
+  },
+  steps: {
+    heading: 'An introduction is all we need.',
+    items: [
+      // PLACEHOLDER (Jan): how a referral is tracked.
+      { title: 'Introduce your client', text: 'Send us their name and number on WhatsApp, or have them mention you when they book.' },
+      { title: 'We look after them', text: 'We visit, measure, quote and fit, normally within the same week. One person deals with them throughout.' },
+      // PLACEHOLDER (Jan): when a partner is paid.
+      { title: `You are paid ${rate}`, text: 'Of the invoice, once your client has paid. We send you the figure for every job.' },
+    ],
+  },
+  why: {
+    heading: 'Your name is on the introduction. We treat it that way.',
+    lead: "A referral puts your reputation in someone else's hands. This is what your client gets.",
+    points: [
+      { title: 'One point of contact', text: 'Your client deals with the same person from the first visit to the final fitting.' },
+      { title: 'A price range up front', text: 'Published per square metre, with the exact quote after we measure. Nothing for you to explain later.' },
+      { title: 'Fitted within the week', text: 'Installation normally happens the same week as the order and takes a single day.' },
+      // PLACEHOLDER (Jan): "Your client pays the same price as anyone else" is assumed.
+      { title: 'The same price as anyone else', text: 'Your commission comes from our side. Your client pays what every customer pays.' },
+    ],
+  },
+  questions: {
+    heading: 'What partners ask.',
+    // PLACEHOLDER (Jan): payment timing, tracking, same price and "no limit" are assumed.
+    items: [
+      { q: 'How much do I earn?', a: `${rate} of the invoice for every client you introduce who orders. On a typical AED ${money(invoiceStart)} job that is AED ${money((invoiceStart * partnerRate) / 100)}.` },
+      { q: 'When am I paid?', a: 'Once your client has paid their invoice. We send you the figure for each job.' },
+      { q: 'How do you know a client came from me?', a: 'Send us their name and number before we visit, or have them mention you when they book. We record it against your name.' },
+      { q: 'Does my client pay more?', a: 'No. Your client pays the same price as anyone else.' },
+      { q: 'Is there a limit to how many clients I can send?', a: 'No. Every client you introduce who orders counts.' },
+      { q: 'Do I need to sell anything?', a: 'No. An introduction is all we need. We do the visit, the quote and the fitting.' },
+    ],
+  },
+  join: {
+    id: 'join',
+    label: 'Become a partner',
+    heading: 'Tell us who you are. We set you up on WhatsApp.',
+    lead: 'Two details are enough to start. Everything else is optional.',
+    // PLACEHOLDER (Jan): "Free to join" and "No targets and no limit" are assumed.
+    sure: ['Free to join', 'No targets and no limit', `${rate} of every invoice`],
+    formLabel: 'Become a partner',
+    optional: 'optional',
+    name: { label: 'Your name', placeholder: 'Sara Ahmed', error: 'Enter your name', min: 2 },
+    tel: { label: 'WhatsApp number', placeholder: '050 123 4567', error: 'Enter your phone number', minDigits: 7 },
+    company: { label: 'Company', placeholder: 'Where you work' },
+    email: { label: 'Email', placeholder: 'you@company.com' },
+    role: { legend: 'What you do', options: ['Relocation', 'Real estate', 'Interior design', 'Fit-out', 'Property management', 'Holiday homes', 'Other'] },
+    notes: { label: 'Anything we should know', placeholder: 'How many clients you see a month, the areas you cover, anything else' },
+    send: 'Become a partner',
+    fine: 'We reply on WhatsApp to set you up.',
+    // PLACEHOLDER (not in the reference, needs sign-off): shown only if sending fails once delivery is wired.
+    sendError: 'We could not send your details. Please try again, or message us on WhatsApp.',
+    done: {
+      before: 'Thank you, ',
+      after: '.',
+      text: 'We will message you on WhatsApp to set you up. You can introduce a client any time from now.',
+      back: 'Change something',
+    },
+  },
 } as const;

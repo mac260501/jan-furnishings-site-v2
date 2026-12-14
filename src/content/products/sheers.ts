@@ -26,6 +26,7 @@ export const sheers: ProductContent = {
     uniforms: { uSheer: '#FBF7EE', uWall: '#EFE9DE', uFloor: '#C2A47E', uDay: '#F6F3EA', uGlass: 0.4 },
     canvasLabel: 'A room late in the day with glass from floor to ceiling. Sheer curtains close across the low sun, the light softens, and the fabric moves in a light breeze',
     posters: { desktop: 'hero-sheers-desktop.jpg', phone: 'hero-sheers-phone.jpg' },
+    openPosters: { desktop: 'hero-sheers-desktop-open.jpg', phone: 'hero-sheers-phone-open.jpg' },
     label: 'Sheers',
     headline: 'Soft daylight, without the glare.',
     headlineWidth: '13ch',

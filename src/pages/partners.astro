@@ -1,0 +1,32 @@
+---
+/**
+ * The partner page, /partners (docs/TRANSITIONS-PAGES-BRIEF.md section 4, reference/pages/partners-*.html).
+ * Top to bottom: hero with the earnings calculator, "An introduction is all we need", why a partner can put
+ * their name to it, partner questions (with FAQPage structured data), the charcoal sign-up, footer.
+ * Not on this page: the floating island and the booking section. The rate is partnerRate in site.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PartnerHero from '../components/more/PartnerHero.astro';
+import MoreSteps from '../components/more/MoreSteps.astro';
+import PartnerWhy from '../components/more/PartnerWhy.astro';
+import Questions from '../components/sections/Questions.astro';
+import PartnerJoin from '../components/more/PartnerJoin.astro';
+import Footer from '../components/sections/Footer.astro';
+import { partnerPage as p } from '../content/site';
+---
+
+<BaseLayout title={p.title} description={p.description} kind="mr">
+  <main id="main" tabindex="-1">
+    <PartnerHero />
+    <MoreSteps heading={p.steps.heading} items={p.steps.items} id="how" />
+    <PartnerWhy />
+    <div data-theme="paper" style="background: var(--bg-raised); color: var(--ink)">
+      <Questions items={p.questions.items} heading={p.questions.heading} />
+    </div>
+    <div class="mr-end" data-theme="charcoal">
+      <PartnerJoin />
+      <span class="ft-end__cord" aria-hidden="true"></span>
+    </div>
+  </main>
+  <Footer slot="footer" />
+</BaseLayout>

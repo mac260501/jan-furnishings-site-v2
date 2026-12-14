@@ -8,6 +8,7 @@ DO NOT REDESIGN. The design is finished and approved. Your job is to build it fa
 2. `docs/DESIGN.md`: the design rules and the approved exceptions
 3. `docs/PRODUCT.md`: the brand, the prices and what the site may never promise
 4. `reference/home-desktop.html` and `reference/home-phone.html`: the working mockup. Open them in a browser. This is the source of truth for layout, copy, spacing and motion
+5. `docs/STATE.md`: where the build stands now, decisions already made, conventions the code relies on, how work is checked, and what is next. Read it before starting any new work
 
 ## Rules that are easy to break
 

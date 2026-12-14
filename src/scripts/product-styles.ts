@@ -69,13 +69,15 @@ export function startStyles(st: HTMLElement) {
   });
   view.addEventListener('pointercancel', () => { sx = null; });
 
-  live(st, view, listeners);
+  // the page is leaving: the live picture stops and releases its WebGL context
+  return live(st, view, listeners);
 }
 
-function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => void)[]) {
+function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => void)[]): () => void {
   const canvas = st.querySelector<HTMLCanvasElement>('.st__gl');
   const load = SHADERS[st.dataset.shader ?? ''];
-  if (!canvas || !load) return;
+  if (!canvas || !load) return () => {};
+  let stage: { destroy(): void } | null = null, gone = false;
   const base = JSON.parse(st.dataset.uniforms ?? '{}') as Uniforms;
   const names = (st.dataset.weights ?? '').split(' ');
   const w: Tween[] = names.map((_, k) => ({ from: k ? 0 : 1, to: k ? 0 : 1, t0: 0, dur: 0 }));
@@ -87,12 +89,15 @@ function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => voi
     let frag: string;
     try { frag = (await load()).default; } catch { return; }
     const { shaderStage } = await import('./shader-stage');
-    shaderStage({
+    if (gone) return;
+    stage = shaderStage({
       canvas,
       frag,
       uniforms() {
         const v = w.map(value), sum = v.reduce((a, b) => a + b, 0) || 1, u: Uniforms = { ...base };
         names.forEach((n, k) => { u[n] = v[k] / sum; });
+        // every frame while the picture is changing from one style to the next
+        u.fast = !still && w.reduce((d, t, k) => d + Math.abs(v[k] - t.to), 0) > 0.002;
         return u;
       },
       onReady() { canvas.classList.add('is-ready'); },
@@ -100,4 +105,5 @@ function live(st: HTMLElement, view: HTMLElement, listeners: ((i: number) => voi
     });
   }, { rootMargin: '50% 0px' });
   near.observe(view);
+  return () => { gone = true; near.disconnect(); stage?.destroy(); };
 }

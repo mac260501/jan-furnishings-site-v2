@@ -90,15 +90,18 @@ const pair = pricing.pair;
 </section>
 
 <script>
+  import { onPage } from '../../scripts/page';
   import { onReveal } from '../../scripts/reveal';
   import { startScenes } from '../../scripts/price-scenes';
 
-  const grid = document.querySelector<HTMLElement>('[data-pricing]');
-  if (grid) {
+  onPage(() => {
+    const grid = document.querySelector<HTMLElement>('[data-pricing]');
+    if (!grid) return;
     const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-rv]'));
     const scenes = startScenes(grid);
     cards.forEach((card) => onReveal(card, (on) => scenes.set(card, on)));
-  }
+    return () => scenes.destroy();
+  });
 </script>
 
 <style is:global>

@@ -36,10 +36,13 @@ const { facts, feel } = p;
 </section>
 
 <script>
+  import { onPage } from '../../scripts/page';
   import { onReveal } from '../../scripts/reveal';
 
   /* The photo opens like the home page photos: its two covers part once it is in view. */
-  document.querySelectorAll<HTMLElement>('[data-feel-photo]').forEach((el) => onReveal(el, (on) => el.classList.toggle('is-in', on)));
+  onPage(() => {
+    document.querySelectorAll<HTMLElement>('[data-feel-photo]').forEach((el) => onReveal(el, (on) => el.classList.toggle('is-in', on)));
+  });
 </script>
 
 <style is:global>

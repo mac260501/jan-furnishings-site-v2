@@ -59,6 +59,10 @@ interface Scene {
   gl: WebGL2RenderingContext | null;
   loc: Record<string, WebGLUniformLocation | null>;
   a: Tween; b: Tween; peek: Tween;
+  /** The canvas size in CSS pixels, from the ResizeObserver (never read while drawing) */
+  cw: number; ch: number;
+  /** The card's reveal delay (its --d), in seconds, read once at the start */
+  delay: number;
   on: boolean;
   visible: boolean;
   dirty: boolean;
@@ -111,7 +115,8 @@ export function startScenes(root: HTMLElement) {
     const card = canvas.closest<HTMLElement>('[data-rv]')!;
     const s: Scene = {
       canvas, card, kind: Number(canvas.dataset.kind), gl: null, loc: {},
-      a: tween(0), b: tween(0), peek: tween(0), on: false, visible: false, dirty: true, last: 0, broken: false,
+      a: tween(0), b: tween(0), peek: tween(0), cw: 0, ch: 0, delay: (parseFloat(getComputedStyle(card).getPropertyValue('--d')) || 0) / 1000,
+      on: false, visible: false, dirty: true, last: 0, broken: false,
     };
     init(s);
     if (s.broken) continue;
@@ -132,15 +137,20 @@ export function startScenes(root: HTMLElement) {
     }
     kick();
   });
-  const sized = new ResizeObserver(() => { scenes.forEach((s) => (s.dirty = true)); kick(); });
+  const sized = new ResizeObserver((es) => {
+    // rounded like clientWidth, so the drawing buffer is the size it always was
+    for (const e of es) { const s = scenes.find((x) => x.canvas === e.target); if (s) { s.cw = Math.round(e.contentRect.width); s.ch = Math.round(e.contentRect.height); } }
+    scenes.forEach((s) => (s.dirty = true)); kick();
+  });
   scenes.forEach((s) => { seen.observe(s.canvas); sized.observe(s.canvas); });
   document.addEventListener('visibilitychange', kick);
 
   function draw(s: Scene, now: number) {
     const gl = s.gl!;
     const dpr = Math.min(devicePixelRatio || 1, MAX_DPR);
-    const w = Math.max(2, Math.round(s.canvas.clientWidth * dpr));
-    const h = Math.max(2, Math.round(s.canvas.clientHeight * dpr));
+    if (!s.cw || !s.ch) return;
+    const w = Math.max(2, Math.round(s.cw * dpr));
+    const h = Math.max(2, Math.round(s.ch * dpr));
     if (s.canvas.width !== w || s.canvas.height !== h) { s.canvas.width = w; s.canvas.height = h; }
     gl.viewport(0, 0, w, h);
     const k = value(s.peek, now), a = value(s.a, now), b = value(s.b, now);
@@ -190,12 +200,20 @@ export function startScenes(root: HTMLElement) {
           go(s.a, on ? 1 : 0, on ? 0.5 : 0, on ? 1.6 : 0.8);
           go(s.b, on ? 1 : 0, on ? 1.5 : 0, on ? 1.5 : 0.8);
         } else {
-          const delay = phone.matches ? 0 : (parseFloat(getComputedStyle(card).getPropertyValue('--d')) || 0) / 1000;
+          const delay = phone.matches ? 0 : s.delay;
           go(s.a, on ? 1 : 0, on ? delay : 0, on ? (s.kind === 0 ? 2.0 : 1.8) : 0.9);
         }
         s.dirty = true;
       }
       kick();
+    },
+    /** The page is leaving: stop drawing and release every WebGL context. */
+    destroy() {
+      cancelAnimationFrame(raf); raf = 0;
+      seen.disconnect(); sized.disconnect();
+      document.removeEventListener('visibilitychange', kick);
+      for (const s of scenes) { s.gl?.getExtension('WEBGL_lose_context')?.loseContext(); s.gl = null; }
+      scenes.length = 0;
     },
   };
 }

@@ -3,7 +3,7 @@ function shaderStage(logic, frag) {
 var calm = matchMedia('(prefers-reduced-motion: reduce)');
 var view, paint, buf, gl, uni, raf = 0, away = 0, shown = true, broken = false, fresh = true, before = '', tints = {};
 var time = 12, clock = 0, last = 0, down = false, inside = false, press = 0;
-var level = 0, ticks = 0, due = 0, next = 0, wait = 2, sharp = 1.5, rose = 0;
+var level = 0, ticks = 0, due = 0, next = 0, wait = 2, sharp = 1.5, rose = 0, brisk = false;
 var aim = [0.5, 0.5], mouse = [0.5, 0.5], trail = [], oops = 'This shader has an error. Ask Claude to fix it. ';
 function fail(text) { broken = true; halt(); sleep(); logic.error = text; logic.setState({}); }
 function part(kind, code) {
@@ -64,6 +64,7 @@ function put(name, v) {
 function draw(now) {
   var dt = Math.min(0.2, (now - last) / 1000), vals = logic.uniforms(), still = calm.matches, text = JSON.stringify(vals), rate = vals.speed == null ? 1 : vals.speed;
   last = now; clock += dt * rate;
+  brisk = !!vals.fast;      // a scene that is playing a motion asks for every frame; at rest it idles at half rate
   if (!still) time += dt * rate;
   if (!inside && !still) {
     aim = [0.5 + 0.3 * Math.sin(time * 0.37), 0.5 + 0.24 * Math.sin(time * 0.53 + 1.1)];
@@ -111,7 +112,7 @@ function tick(now) {
   if (!raf) return;
   ticks++;
   if (now > due) tune(now);
-  if (view.__omCapGl || now - last > (inside ? 12 : Math.max(30, level * level * 4))) frame(now);
+  if (view.__omCapGl || now - last > (inside || brisk ? 12 : Math.max(30, level * level * 4))) frame(now);
 }
 function run() { clearTimeout(away); if (view && !raf && wake()) { count(last = performance.now()); raf = requestAnimationFrame(tick); } }
 function halt() { cancelAnimationFrame(raf); raf = 0; }

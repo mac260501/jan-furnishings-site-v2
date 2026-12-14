@@ -152,8 +152,11 @@ export function startFlipBook(fb: HTMLElement) {
     else { build(false); k = Math.ceil(k / 2); }
     place(announce);
   }
-  phone.addEventListener('change', () => setMode(true));
+  const onPhone = () => setMode(true);
+  phone.addEventListener('change', onPhone);
   setMode(false);
   // The server rendered the count for both layouts; it only needs writing once a page turns.
   place(false);
+  // the page is leaving
+  return () => phone.removeEventListener('change', onPhone);
 }

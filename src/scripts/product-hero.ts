@@ -20,6 +20,12 @@
  * - Blackout heroes: dusk (how dark the room behind the copy is, 0 day to 1 blackout) sets --scrim and
  *   --tone every frame; on the curtains page wipe() makes the type change along the curtain's edge.
  * - `fast` asks the runner for every frame while the cloth, a spring or a peek is moving.
+ * - Performance (part 5): the sheers' and blinds' opening motion is drawn at reduced resolution (`draft`, 65%)
+ *   and steps up to full once the cloth has landed and settled. The curtains stay at full resolution, so their
+ *   fold edges do not stair-step while they move. Once nothing moves, the blackout curtains and blinds stop drawing (`rest`; the
+ *   dust and grain hold still) until the pointer, the button or a resize wakes them; the sheers keep their
+ *   wind at the runner's idle rate. The curtains page measures its lines of type at the start and on resize,
+ *   never while drawing.
  * - The canvas is created after the page has loaded. If WebGL 2 or the shader fails, the settled poster
  *   replaces the opening one and the type goes to its blackout values (.is-still).
  * - Reduced motion: the end state only, the words and the button at once; the sheers button is hidden by
@@ -65,7 +71,10 @@ export function startHero(ph: HTMLElement) {
   let waiting = !still && !!document.querySelector('[data-transition-layer][data-covering]');
   const peek: Tween = { from: 0, to: 0, t0: 0, dur: 0 };
   let t0 = 0, peeking = false, timer = 0, set = false, failed = false, gone = false;
-  let stage: { destroy(): void } | null = null;
+  let stage: { destroy(): void; wake(): void } | null = null;
+  const wake = () => stage?.wake();
+  // the opening motion (the cloth closing, from the first frame until it has landed and settled): drawn as a draft
+  let opening = !still;
   const timers: number[] = [];
   const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(fn, ms)); };
   // three blinds, each on its own spring: they come down one after another and the bar settles as it lands
@@ -116,7 +125,12 @@ export function startHero(ph: HTMLElement) {
       }
     }
   }
-  const onResize = () => { W = ph.offsetWidth; H = ph.offsetHeight; inks = null; dusk = -1; };
+  const curtains = !sheer && !blinds;
+  const onResize = () => {
+    W = ph.offsetWidth; H = ph.offsetHeight; dusk = -1; wiped = [-1, 0];
+    if (curtains) measure(); // here, not while drawing
+    wake();
+  };
   addEventListener('resize', onResize);
 
   function landed() {
@@ -150,7 +164,11 @@ export function startHero(ph: HTMLElement) {
       moving += (Math.min(1, sp * 4) - moving) * (1 - Math.exp(-dt * (sp > 0.02 ? 6 : 0.9)));
       look += (lookTo - look) * (1 - Math.exp(-dt * 2.2));
       paint(Math.pow(W < H ? bd[0] : (bd[0] + bd[1]) / 2, 3.2)); // the copy sits in front of the first two windows; a phone has one
-      return { ...base, uD0: bd[0], uD1: bd[1], uD2: bd[2], uMove: moving, uLook: look, uLive: still ? 0 : 1, fast: !still && (sp > 0.004 || s < SECS + 0.4) };
+      // a peek in progress counts as moving from its first frame (its ease starts at zero speed)
+      const fast = !still && (sp > 0.004 || s < SECS + 0.4 || Math.abs(pk - peek.to) > 0.001);
+      if (opening && t0 && !fast) opening = false;
+      return { ...base, uD0: bd[0], uD1: bd[1], uD2: bd[2], uMove: moving, uLook: look, uLive: still ? 0 : 1, fast, draft: opening,
+        rest: !opening && !fast && moving < 0.02 && Math.abs(lookTo - look) < 0.002 };
     }
     const close = sheer ? x : x * (1 - 0.66 * val(peek));
     for (let n = 0; n < steps; n++) { hemV += (34 * (close - hem) - 7.5 * hemV) * h; hem += hemV * h; }
@@ -164,6 +182,13 @@ export function startHero(ph: HTMLElement) {
       uLive: still ? 0 : 1,
       fast: !still && (x < 1 || Math.abs(hemV) > 0.004 || Math.abs(val(peek) - peek.to) > 0.001),
     };
+    // the opening ends once the cloth has landed and the hem has settled (its speed alone passes zero at each swing)
+    if (opening && t0 && !u.fast && Math.abs(close - hem) < 0.003) opening = false;
+    // drawn as a draft (65%) until then; not the curtains, which stay at full resolution so their fold edges stay
+    // smooth while they move (Mohammad's call: the draft stair-stepped them)
+    u.draft = opening && !curtains;
+    // the sheers keep their wind; the curtains hold still once settled
+    u.rest = curtains && !opening && !u.fast && Math.abs(lookTo - look) < 0.002;
     if (!sheer) {
       paint(W < H ? Math.pow(close, 1.55) : Math.pow(Math.min(1, close / 0.86), 1.1));
       const lag = u.uLag as number;
@@ -198,6 +223,7 @@ export function startHero(ph: HTMLElement) {
       [frag, { shaderStage }] = await Promise.all([load().then((m) => m.default), import('./shader-stage')]);
     } catch { return fail(); }
     if (gone) return;
+    if (curtains) measure(); // the lines of type, before the first frame rather than inside it
     // The button: when the cloth lands, or 1.2 s after it should have landed if the first frame is slow.
     // Timed from here, when the drawing can start (after load), so a slow page load does not show it early.
     if (!still && !waiting) later(landed, (WAIT + SECS + 1.2) * 1000);
@@ -214,8 +240,9 @@ export function startHero(ph: HTMLElement) {
     ph.addEventListener('pointermove', (e) => {
       const r = ph.getBoundingClientRect();
       lookTo = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+      wake();
     });
-    ph.addEventListener('pointerleave', () => { lookTo = 0; });
+    ph.addEventListener('pointerleave', () => { lookTo = 0; wake(); });
   }
 
   // The words: on their own timer, never waiting for the drawing. Under a transition's cloth, from when it opens.
@@ -236,6 +263,7 @@ export function startHero(ph: HTMLElement) {
     peeking = false;
     clearTimeout(timer);
     go(peek, 0, sheer ? 3.4 : blinds ? 2.6 : 1.9);
+    wake();
     label.textContent = btn.dataset.open ?? '';
     btn.setAttribute('aria-pressed', 'false');
     later(() => { if (!peeking) ph.classList.remove('is-peek'); }, still ? 0 : 1100);
@@ -244,6 +272,7 @@ export function startHero(ph: HTMLElement) {
     if (peeking) return shut();
     peeking = true;
     go(peek, 1, sheer ? 2.2 : blinds ? 2.4 : 1.7);
+    wake();
     if (!sheer) ph.classList.add('is-peek');
     label.textContent = btn.dataset.close ?? '';
     btn.setAttribute('aria-pressed', 'true');

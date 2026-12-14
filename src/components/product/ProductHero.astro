@@ -116,7 +116,8 @@ const icons = {
      --e / --r / --w: on the curtains page, where the left and right curtain edges cross a line of type and how
      softly it changes; the type is paper over cloth, ink over glass. (From the reference, as it is.) */
   .ph--curtains, .ph--blinds { --scrim: 1; --tone: 1; }
-  .ph.ph--curtains::after, .ph.ph--blinds::after { opacity: var(--scrim); transition: none; }
+  /* its own compositor layer, so following --scrim each frame changes only its opacity, not the page's paint */
+  .ph.ph--curtains::after, .ph.ph--blinds::after { opacity: var(--scrim); transition: none; will-change: opacity; }
   .ph--blinds .ph__in {
     --k: calc(var(--tone) * 100%);
     --ink: color-mix(in srgb, #1c1b19, #f7f4ee var(--k));

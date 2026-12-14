@@ -1,8 +1,8 @@
 # Project state and handover
 
 Read this after `CLAUDE.md` and before starting work. It records where the build stands, what was decided and why,
-the conventions the code relies on, and how work is checked. Last updated at the end of part 4 of
-`docs/TRANSITIONS-PAGES-BRIEF.md` (partner page, not committed yet when written).
+the conventions the code relies on, and how work is checked. Last updated at the end of part 5 of
+`docs/TRANSITIONS-PAGES-BRIEF.md` (performance pass).
 
 ## Where things are
 
@@ -15,7 +15,8 @@ the conventions the code relies on, and how work is checked. Last updated at the
   - `dd174cd` part 2, page transitions
   - `f13f2c5` this file and `tools/qa/`
   - `2f1b9f2` part 3, contact page
-  - part 4, partner page (uncommitted until Mohammad says "Commit")
+  - `8c971f3` part 4, partner page
+  - part 5, performance pass
   Mohammad chose to keep building before pushing. Ask before pushing or opening a PR.
 
 ## Setup
@@ -54,8 +55,8 @@ npx astro check        # types only
 | `docs/TRANSITIONS-PAGES-BRIEF.md` part 1, product heroes retimed | Done, `7ff1635` (not pushed) |
 | … part 2, page transitions | Done, `dd174cd` (not pushed) |
 | … part 3, contact page `/contact` | Done, `2f1b9f2` (not pushed) |
-| … part 4, partner page `/partners` | Done, awaiting commit |
-| … part 5, performance pass | **Next.** Not started |
+| … part 4, partner page `/partners` | Done, `8c971f3` (not pushed) |
+| … part 5, performance pass | Done (not pushed) |
 
 Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`, `/partners`. `/ar` is linked but 404.
 
@@ -104,6 +105,16 @@ Partner page (part 4)
 - Tablets (768–1023): the hero stacks as on phones, the calculator full width under the text, gap `--space-12` like the booking section's tablet stack (Mohammad's call; the reference has no tablet layout). Two columns left the largest result (AED 90,000) 32px past the card at 768.
 - Phone control sizes follow the reference, not the brief's 44px hand check (Mohammad's call): the week/month switch is 38px, the shortcuts 40px, and the WhatsApp text links (questions intro, contact page) 28px.
 
+Performance pass (part 5). Numbers are in the part 5 report; measured on the production build with `tools/qa/frames.js`
+- Draft resolution while a hero's opening cloth moves (`draft` control key in `shader-stage.ts`): sheers and blinds at 65%, stepping up once the cloth has landed and the hem has settled. The curtains stay at full resolution (Mohammad's call): the draft stair-stepped their fold edges while they moved. Cost, measured: the curtains hero closes at about 34 frames a second on desktop (1440, 2× density, Apple M3), with up to 7 frames over 50 ms (longest 83 ms); transitions to the curtains page run at about 47 a second. This does not meet the brief's 60 on desktop. Sheers and blinds hold 60. The resting frame is always drawn at full resolution, even if the frame rate pushed the resolution down while moving.
+- At rest (`rest` control key): blackout curtains and blinds stop drawing (dust and grain freeze) and wake on pointer movement, the hero button and resize; sheers keep the wind at the runner's idle rate (~30 a second). Mohammad agreed.
+- A change of canvas size waits two frames (`calm`), after a draft and after an adaptive step: resizing while the GPU was behind blocked the page for about 60 ms.
+- No layout reads in drawing loops: the runner and the pricing scenes take canvas sizes from their ResizeObserver (rounded like clientWidth); the home hero's pane animation caches the trio size; the curtains page measures its type at start and on resize. Scroll handlers (reveal, header, footer, island, how it works, installs ring) still read layout at the start of their frame, before writing: left as agreed.
+- The blackout heroes' backing (`.ph::after`) has `will-change: opacity`: changing only `--scrim` went from 240 raster tasks a second to none.
+- Shaders compile in the background where the browser supports KHR_parallel_shader_compile (Chrome on hardware GPUs; not SwiftShader), in the runner and the transition layer. The layer never compiles during a click: a transition that starts before it is ready uses the CSS strips, and it compiles on idle afterwards.
+- WebGL contexts: 5 live on the home page, and 5 after ten client-side navigations (no growth).
+- Not met, known: the curtains hero on desktop (above). Each navigation has one long frame (60 to 110 ms on the 4× slower phone profile) when the router swaps the page in, under the closed cloth. With software WebGL the heroes stay far below 60 (curtains about 7 draws a second while moving, up from 2).
+
 ## Architecture and conventions
 
 - Stack: Astro 7.4.13 (static), React 19 islands only where state is needed (`BookingForm`, `FloatingIsland`, `InstallsRing`, all `client:idle`), Tailwind 4 without preflight (so `[hidden]` needs `display: none` where a class sets `display`), TypeScript.
@@ -117,6 +128,7 @@ Partner page (part 4)
 - Page transitions: `src/components/TransitionLayer.astro` (the persisted `[data-transition-layer]` element), `src/scripts/transition-layer.ts` (the cloth, a port of `reference/transitions/js/transition-layer.js`, constants unchanged), `src/scripts/page-transitions.ts` (router wiring). While a cloth covers the page the layer has `data-covering`; it fires `jf:reveal` when it starts to open; the product hero fires `jf:hero-ready` after its first frame (or on failure).
 - Stacking: page < floating island (20) < lightbox (30) < transition layer (32) < header (34) < menu dim (35) < open header (36) < skip link (40).
 - Partner page components are in `src/components/more/` (`PartnerHero` with the calculator, `PartnerWhy`, `PartnerJoin`); the page wraps the sign-up in `.mr-end` with the cord.
+- Measuring: `tools/qa/frames.js` (inject with `--pre`) records frames, WebGL draws and buffer sizes, long animation frames, LCP, contexts and layout reads inside rAF callbacks; `framesrep.js` (one hero: load, motion, rest) and `navrep.js` (ten navigations) report it; `cdp.mjs --trace` with `markmotion.js` and `tracerep.mjs` counts paints and raster work. Phone profile: `390 844 --dpr 3 --cpu 4` (add `--swiftshader` for the software floor); desktop `1440 900 --dpr 2`.
 - Booking styles live in `src/styles/booking.css` (moved verbatim out of `Booking.astro`, proved unchanged by sweeps), imported by `Booking.astro` and `ContactTop.astro`: Astro ships a component's styles only on pages that use it. Contact and partner pages share `src/styles/more.css` (`.mr-*`) and `src/components/more/` (`ContactTop`, `MoreSteps`, the rail part 4 reuses). `BaseLayout` `kind` accepts `'mr'`.
 - Booking: `src/lib/booking.ts` `submitBooking()` is the one place a request leaves the page. **Not wired** (Mohammad decides where requests go). The partner form in part 4 should follow the same pattern and ask before wiring.
 
@@ -138,6 +150,6 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 - Desktop header compacts on scroll with layout properties: a small layout shift (CLS 0.0087) while scrolling. Pre-existing, from the home page; not changed.
 - Placeholders (all flagged in `src/content/`): accessory photos (another company's), the blinds gallery photos (stock), video tiles (stills), the 12 brochure pages and the brochure PDF link, page titles and descriptions, the stock "What it is like" photos, the WhatsApp number (`#whatsapp`), the area logos' permission, the `/ar` route, booking and partner sign-up delivery, and from parts 3 and 4 the phone number, email, hours, partner rate and the partner terms listed in the transitions brief (all flagged in `site.ts`).
 
-## Next: part 5, performance pass
+## Next
 
-`docs/TRANSITIONS-PAGES-BRIEF.md` section 5: on the production build (`serve.mjs`), not the dev server, with a performance trace on a mid-range phone profile and on desktop; report numbers before and after. "Known and open" above lists what is already measured (hero frame rates, hero LCP not re-measured since part 1, the 400 ms hero wait on arrival). Plan first and wait.
+The transitions brief is complete. Ask Mohammad about pushing the branch and opening a PR (7+ commits ahead of GitHub), and about the open placeholders (phone number, email, hours, partner terms, where both forms post).

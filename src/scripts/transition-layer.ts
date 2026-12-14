@@ -103,28 +103,36 @@ export function transitionLayer(layer: HTMLElement) {
     const c = document.createElement('canvas');
     const g = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' });
     if (!g) return null;
-    const sh = (type: number, src: string) => {
-      const s = g.createShader(type)!;
-      g.shaderSource(s, src); g.compileShader(s);
-      if (!g.getShaderParameter(s, g.COMPILE_STATUS)) { console.warn('transition shader', g.getShaderInfoLog(s)); return null; }
-      return s;
-    };
+    /* Where the browser compiles in the background (KHR_parallel_shader_compile), nothing here waits for the
+       compile: the program is checked once it has finished, and until then the CSS strips draw (part 5). */
+    const ext = g.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
+    const sh = (type: number, src: string) => { const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); return s; };
     const vs = sh(g.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'), fs = sh(g.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return null;
     const prog = g.createProgram()!;
     g.attachShader(prog, vs); g.attachShader(prog, fs); g.linkProgram(prog);
-    if (!g.getProgramParameter(prog, g.LINK_STATUS)) { console.warn('transition shader', g.getProgramInfoLog(prog)); return null; }
-    g.useProgram(prog);
-    const buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
-    const loc = g.getAttribLocation(prog, 'a'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
     const U: Record<string, WebGLUniformLocation | null> = {};
-    let dead = false;
-    ['uRes', 'uPx', 'uKind', 'uN', 'uTop', 'uBot', 'uFull', 'uY', 'uGlow', 'uShade', 'uCloth', 'uMetal'].forEach((n) => { U[n] = g.getUniformLocation(prog, n); });
+    let dead = false, linked = false, broken = false;
+    const finish = () => {
+      if (!g.getProgramParameter(prog, g.LINK_STATUS)) {
+        console.warn('transition shader', g.getShaderInfoLog(vs) || g.getShaderInfoLog(fs) || g.getProgramInfoLog(prog));
+        broken = true; return;
+      }
+      g.useProgram(prog);
+      const buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+      const loc = g.getAttribLocation(prog, 'a'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+      ['uRes', 'uPx', 'uKind', 'uN', 'uTop', 'uBot', 'uFull', 'uY', 'uGlow', 'uShade', 'uCloth', 'uMetal'].forEach((n) => { U[n] = g.getUniformLocation(prog, n); });
+      linked = true;
+    };
+    if (!ext) { finish(); if (broken) return null; }
     c.className = 'pt-gl';
     c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; });
     return {
       canvas: c, g, U, px: 1,
-      ok: () => !dead && !g.isContextLost(),
+      /** Ready to draw: linked (checked without waiting once a background compile has finished) and not lost. */
+      ok: () => {
+        if (!linked && !broken && ext && g.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR)) finish();
+        return linked && !dead && !g.isContextLost();
+      },
       size() {
         let px = Math.min(window.devicePixelRatio || 1, 2);
         if (W * H * px * px > 3.4e6) px = Math.sqrt(3.4e6 / (W * H));
@@ -134,8 +142,10 @@ export function transitionLayer(layer: HTMLElement) {
       clear() { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); },
     };
   }
-  /* Compile ahead of the first click (on idle, or when the pointer first comes near a link), so nothing waits for it. */
+  /* Compile ahead of the first click (on idle, or when the pointer first comes near a link), so nothing waits for it.
+     Never during a click: a transition that starts before this has run uses the CSS strips, and compiles after. */
   function warm() { if (gl === null) gl = stage() || false; }
+  const warmLater = () => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 3000 }) : setTimeout(warm, 1500));
 
   const GL = {
     build() {
@@ -233,12 +243,15 @@ export function transitionLayer(layer: HTMLElement) {
     shader: () => !!(gl && gl.ok()),
     time: (k: Kind) => { const t = TIME[k]; return { total: t[0] + t[1] + t[2], swap: t[0] + t[1] / 2 }; },
     open(k: Kind) {
-      layer.textContent = ''; kind = k; W = layer.clientWidth; H = layer.clientHeight; warm();
+      layer.textContent = ''; kind = k; W = layer.clientWidth; H = layer.clientHeight;
       via = gl && gl.ok() && !layer.hasAttribute('data-plain') ? GL : DOM;
       layer.setAttribute('data-kind', k); layer.classList.add('is-on'); parts = via.build();
     },
     draw(T: number) { const t = TIME[kind as Kind]; via!.draw(clamp(T, 0, t[0] + t[1] + t[2]), t); },
-    close() { layer.classList.remove('is-on'); if (via === GL && gl) gl.clear(); layer.textContent = ''; parts = null; kind = ''; },
+    close() {
+      layer.classList.remove('is-on'); if (via === GL && gl) gl.clear(); layer.textContent = ''; parts = null; kind = '';
+      if (gl === null) warmLater();
+    },
   };
 }
 

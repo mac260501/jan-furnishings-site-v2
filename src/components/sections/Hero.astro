@@ -85,9 +85,11 @@ import { photo } from '../../content/media';
     const targetFor = (i: number): number[] => panes.map((_, k) => (k === i ? wide() : 1));
     let grow = targetFor(0), from = grow.slice(), to = grow.slice(), t0 = 0, raf = 0;
 
+    /* The trio's size, read on resize only (never inside the animation frame) */
+    let tw = trio.clientWidth, th = trio.clientHeight;
     /* Sizes and offsets for a set of grow factors, as flex: 1 1 0 would lay them out */
     const layout = (g: number[]) => {
-      const total = phone.matches ? trio.clientHeight : trio.clientWidth;
+      const total = phone.matches ? th : tw;
       /* Phones: the panes share only the space below the floating header; the top pane still runs up
          behind it. Keeps every label clear of the header (it slid under it in the reference on screens
          shorter than about 900px). Must match HEAD in the CSS below. */
@@ -138,7 +140,11 @@ import { photo } from '../../content/media';
       p.addEventListener('focus', () => { hold = true; pane(i); });
     });
     trio.addEventListener('mouseleave', () => { hold = false; });
-    const resize = () => { grow = targetFor(active); from = grow.slice(); to = grow.slice(); apply(); };
+    const resize = (es?: ResizeObserverEntry[] | MediaQueryListEvent) => {
+      const box = Array.isArray(es) ? es[es.length - 1].contentRect : null;
+      tw = box ? box.width : trio.clientWidth; th = box ? box.height : trio.clientHeight;
+      grow = targetFor(active); from = grow.slice(); to = grow.slice(); apply();
+    };
     const ro = new ResizeObserver(resize);
     ro.observe(trio);
     phone.addEventListener('change', resize);

@@ -1,4 +1,4 @@
-// node cdp.mjs <url> <w> <h> <evalFile|-> [--shot out.png] [--wait ms] [--reduce] [--full] [--mobile]
+// node cdp.mjs <url> <w> <h> <evalFile|-> [--shot out.png] [--wait ms] [--reduce] [--full] [--mobile] [--trace out.json]
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os'; import { join } from 'node:path';
@@ -37,6 +37,8 @@ if (reduce) await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-
 const pre = opt('--pre'); if (pre) await s('Page.addScriptToEvaluateOnNewDocument', { source: readFileSync(pre, 'utf8') });
 if (a.includes('--slow')) { await s('Network.enable'); await s('Network.emulateNetworkConditions', { offline: false, latency: 562.5, downloadThroughput: 188743, uploadThroughput: 86400 }); }
 if (a.includes('--nojs')) await s('Emulation.setScriptExecutionDisabled', { value: true });
+const trace = opt('--trace');
+if (trace) await s('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink.user_timing'] } });
 await s('Page.navigate', { url });
 for (let i = 0; i < 300 && !evs.some((e) => e.method === 'Page.loadEventFired'); i++) await sleep(50);
 await sleep(wait);
@@ -44,6 +46,11 @@ let out = null;
 if (evalFile && evalFile !== '-') {
   const r = await s('Runtime.evaluate', { expression: readFileSync(evalFile, 'utf8'), awaitPromise: true, returnByValue: true });
   out = r.result.exceptionDetails ? { error: r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text } : r.result.result.value;
+}
+if (trace) {
+  await s('Tracing.end');
+  for (let i = 0; i < 200 && !evs.some((e) => e.method === 'Tracing.tracingComplete'); i++) await sleep(50);
+  writeFileSync(trace, JSON.stringify(evs.filter((e) => e.method === 'Tracing.dataCollected').flatMap((e) => e.params.value)));
 }
 if (shot) { const r = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: full }); writeFileSync(shot, Buffer.from(r.result.data, 'base64')); }
 const logs = evs.filter((e) => e.method === 'Runtime.exceptionThrown' || (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error')).map((e) => e.params.exceptionDetails?.exception?.description ?? e.params.args?.map((x) => x.value ?? x.description).join(' '));

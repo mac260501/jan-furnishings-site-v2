@@ -22,8 +22,8 @@ interface Props {
   description?: string;
   /** Page base theme: the background behind every section that sets none of its own. */
   theme?: 'paper' | 'charcoal';
-  /** Class naming the page template on the root (home, or pd for a product page). */
-  kind?: 'home' | 'pd';
+  /** Class naming the page template on the root (home, pd for a product page, mr for the contact and partner pages). */
+  kind?: 'home' | 'pd' | 'mr';
   /** The header's own theme; left out where it takes the page theme (the home page). */
   headerTheme?: 'paper' | 'charcoal';
 }

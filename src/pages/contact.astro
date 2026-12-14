@@ -1,0 +1,23 @@
+---
+/**
+ * The contact page, /contact (docs/TRANSITIONS-PAGES-BRIEF.md section 3, reference/pages/contact-*.html).
+ * Top to bottom: the charcoal top section with the booking form, "What happens after you send it", footer.
+ * Not on this page: the floating island, and the booking section at the bottom (the form is at the top).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactTop from '../components/more/ContactTop.astro';
+import MoreSteps from '../components/more/MoreSteps.astro';
+import Footer from '../components/sections/Footer.astro';
+import { contactPage as c } from '../content/site';
+---
+
+<BaseLayout title={c.title} description={c.description} kind="mr" headerTheme="charcoal">
+  <main id="main" tabindex="-1">
+    <ContactTop />
+    <div class="mr-end">
+      <MoreSteps heading={c.steps.heading} items={c.steps.items} />
+      <span class="ft-end__cord" aria-hidden="true"></span>
+    </div>
+  </main>
+  <Footer slot="footer" />
+</BaseLayout>

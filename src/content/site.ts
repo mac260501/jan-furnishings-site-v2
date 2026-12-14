@@ -33,20 +33,36 @@ export const anchors = {
   top: '#top',
 } as const;
 
+// PLACEHOLDER (Mohammad to confirm it is the number to publish): the number in the transitions brief's
+// reference (+971 50 880 6292). Every WhatsApp link and the contact page's Call row are built from it.
+export const phone = {
+  /** As written on the page */
+  shown: '+971 50 880 6292',
+  /** Digits only, country code first, for wa.me and tel: */
+  digits: '971508806292',
+} as const;
+
+// PLACEHOLDER (the address on the new domain): the email in the transitions brief's reference.
+export const email = 'info@thejanfurniture.com';
+
 export const links = {
   home: '/',
   // PLACEHOLDER (not built yet): the partner page and Arabic get their own handoff.
   sheers: '/sheers',
   blackoutCurtains: '/blackout-curtains',
   blackoutBlinds: '/blackout-blinds',
+  contact: '/contact',
   partners: '/partners',
   arabic: '/ar',
-  // PLACEHOLDER (Mohammad to supply): the WhatsApp number. Becomes https://wa.me/<number>.
-  whatsapp: '#whatsapp',
+  whatsapp: `https://wa.me/${phone.digits}`,
+  call: `tel:+${phone.digits}`,
+  email: `mailto:${email}`,
 } as const;
 
 /** Sections that only the home page has. On any other page, links to them go to the home page. */
 const homeOnly: readonly string[] = [anchors.how, anchors.pricing, anchors.installs];
+/** Pages with no questions of their own: their Questions links go to the home page's. */
+const noQuestions: readonly string[] = [links.contact];
 
 /** A page's path as it is served: no extension, no trailing slash, the home page as "/". */
 export function servedPath(pathname: string): string {
@@ -56,7 +72,9 @@ export function servedPath(pathname: string): string {
 
 /** A link as it should be written on the page at `pathname` (Astro.url.pathname). */
 export function pageHref(href: string, pathname: string): string {
-  return servedPath(pathname) !== '/' && homeOnly.includes(href) ? links.home + href : href;
+  const page = servedPath(pathname);
+  if (page === '/') return href;
+  return homeOnly.includes(href) || (href === anchors.questions && noQuestions.includes(page)) ? links.home + href : href;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -95,6 +113,7 @@ export const header = {
       { label: 'Pricing', href: anchors.pricing },
       { label: 'Recent installs', href: anchors.installs },
       { label: 'Questions', href: anchors.questions },
+      { label: 'Contact', href: links.contact },
     ],
     whatsapp: { label: 'Message us on WhatsApp', href: links.whatsapp },
     languages: [
@@ -468,6 +487,7 @@ export const footer = {
     {
       heading: 'Contact',
       items: [
+        { label: 'Contact us', href: links.contact },
         { label: 'Book a visit', href: anchors.book },
         { label: 'Message us on WhatsApp', href: links.whatsapp },
         { label: 'Dubai, United Arab Emirates' },
@@ -499,4 +519,44 @@ export const island = {
   /** Shown for a moment while the page scrolls to the form; "for" is followed by the day, e.g. "Tue 1 Dec". */
   leaving: 'Opening the booking form',
   leavingFor: 'Opening the form for',
+} as const;
+
+// ---------------------------------------------------------------------------------------------
+// Contact page (/contact). docs/TRANSITIONS-PAGES-BRIEF.md section 3, reference/pages/contact-*.html
+// PLACEHOLDER (Mohammad to sign off): all copy on this page is a draft.
+// ---------------------------------------------------------------------------------------------
+
+export const contactPage = {
+  // PLACEHOLDER (Jan to sign off): the reference has no page title or description.
+  title: 'Contact | Jan Furnishings',
+  description: 'Book a free home visit anywhere in Dubai, or message, call or email Jan Furnishings first.',
+  label: 'Contact',
+  heading: 'Book a visit, or just ask.',
+  lead: 'Pick a day and we come to you. If you would rather talk first, message or call.',
+  /** Phones only: above the form */
+  quick: { label: 'Message us on WhatsApp', href: links.whatsapp },
+  ways: [
+    { key: 'WhatsApp', value: phone.shown, href: links.whatsapp, external: true },
+    { key: 'Call', value: phone.shown, href: links.call },
+    { key: 'Email', value: email, href: links.email },
+  ],
+  // PLACEHOLDER (Jan's real hours and days off): the reference answers every day, 9 am to 8 pm, Dubai time.
+  hours: {
+    /** 24-hour clock, Dubai time: answering from `open` until `shut` */
+    open: 9,
+    shut: 20,
+    /** Shown without script, where the live clock cannot run */
+    still: 'We answer from 9 am to 8 pm, Dubai time.',
+    line: 'Every day, 9 am to 8 pm. Home visits anywhere in Dubai.',
+  },
+  /** The live clock line: "It is 2:10 pm in Dubai. We are answering now." Built in ContactTop's script. */
+  clock: { before: 'It is ', after: ' in Dubai. ', now: 'We are answering now.', from: 'We answer from ', tomorrow: ' tomorrow' },
+  steps: {
+    heading: 'What happens after you send it.',
+    items: [
+      { title: 'We confirm on WhatsApp', text: 'You get a message to confirm the day and time you picked, or to agree one.' },
+      { title: 'We come to you', text: 'We measure every window and bring fabric samples, so you see them in your own light.' },
+      { title: 'You get your quote', text: 'Before we leave. Fitting normally follows the same week and takes one day.' },
+    ],
+  },
 } as const;

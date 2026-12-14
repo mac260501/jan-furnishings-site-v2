@@ -1,8 +1,8 @@
 # Project state and handover
 
 Read this after `CLAUDE.md` and before starting work. It records where the build stands, what was decided and why,
-the conventions the code relies on, and how work is checked. Last updated at the end of part 2 of
-`docs/TRANSITIONS-PAGES-BRIEF.md` (commit `dd174cd`).
+the conventions the code relies on, and how work is checked. Last updated at the end of part 3 of
+`docs/TRANSITIONS-PAGES-BRIEF.md` (contact page, not committed yet when written).
 
 ## Where things are
 
@@ -13,8 +13,9 @@ the conventions the code relies on, and how work is checked. Last updated at the
   - `0cb2938` the transitions brief and its reference mockups
   - `7ff1635` part 1, product heroes retimed
   - `dd174cd` part 2, page transitions
-  - plus the commit that adds this file and `tools/qa/`
-  Mohammad may want these pushed and opened as a new PR before part 3. Ask.
+  - `f13f2c5` this file and `tools/qa/`
+  - part 3, contact page (uncommitted until Mohammad says "Commit")
+  Mohammad chose to keep building before pushing. Ask before pushing or opening a PR.
 
 ## Setup
 
@@ -51,11 +52,11 @@ npx astro check        # types only
 | `docs/PRODUCT-PAGES-BRIEF.md` (three product pages, 10 steps incl. a responsive pass) | Done. PR #4 merged |
 | `docs/TRANSITIONS-PAGES-BRIEF.md` part 1, product heroes retimed | Done, `7ff1635` (not pushed) |
 | … part 2, page transitions | Done, `dd174cd` (not pushed) |
-| … part 3, contact page `/contact` | **Next.** Not started |
-| … part 4, partner page `/partners` | Open |
+| … part 3, contact page `/contact` | Done, awaiting review |
+| … part 4, partner page `/partners` | **Next.** Not started |
 | … part 5, performance pass | Open |
 
-Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`. `/contact`, `/partners`, `/ar` are linked but 404 (the brief's checks for them fail until parts 3 and 4).
+Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`. `/partners` and `/ar` are linked but 404 (the brief's partner checks fail until part 4).
 
 ## Decisions already made (do not re-ask)
 
@@ -80,6 +81,16 @@ Transitions brief
 - Part 2: the header is rendered by `BaseLayout` and persisted (`transition:persist`), outside `.ft-above`, and copies the new page's theme and link targets at each swap. The layer's root class is `.pt-layer` (the reference's `.pt` is the home pricing tile). Touch start prefetches (Astro's hover strategy has no touch). The destination's hero shader is fetched when navigation starts.
 - **Unconfirmed:** the brief's "After 4 s, let it through regardless" is implemented as: after 4 s holding closed, the cloth opens on the current page and the navigation finishes whenever the page arrives (no second cloth). Mohammad has not confirmed this reading; the alternative is a full page load.
 
+Contact page (part 3)
+- WhatsApp number: the brief's reference number (+971 50 880 6292) is now `phone` in `site.ts`, flagged PLACEHOLDER, and **every** WhatsApp link on the site is built from it (`links.whatsapp` = `https://wa.me/…`), plus the Call row (`links.call`). Email is `email` in `site.ts`, flagged.
+- No-script clock line is "We answer from 9 am to 8 pm, Dubai time." (the reference's hard-coded "It is 9:00 am" would be wrong); the script replaces it with the live sentence.
+- "Questions" links on `/contact` go to `/#questions` (`noQuestions` in `pageHref()`); the page has no questions of its own.
+- Footer Contact column starts with "Contact us"; the phone menu's small links end with "Contact" (brief overrides the mockups, which have neither). On phones the footer has no Contact column, so there it is only in the menu.
+- The top section has `id="book"`, so "Book a visit" in the header and footer lands on the form on this page.
+- Header logos: a header with its own theme now shows that theme's logo whatever the page theme (`global.css`, after the `.only-paper`/`.only-charcoal` rule). Needed because `/contact` is a paper page with a charcoal header, a combination no other page had.
+- Rail steps' hidden start is gated on `.js-on` (the reference hides them unconditionally).
+- Known: the phone-only "Message us on WhatsApp" link above the form is 28px tall, as in the reference (the brief's 44px hand check). Not changed.
+
 ## Architecture and conventions
 
 - Stack: Astro 7.4.13 (static), React 19 islands only where state is needed (`BookingForm`, `FloatingIsland`, `InstallsRing`, all `client:idle`), Tailwind 4 without preflight (so `[hidden]` needs `display: none` where a class sets `display`), TypeScript.
@@ -92,6 +103,7 @@ Transitions brief
 - WebGL: `src/scripts/shader-stage.ts` is the shared runner (DPR cap 1.5, ~2.1 MP cap, adaptive resolution steps, off-screen pause, `fast: true` in the uniforms for every frame while moving, one frame under reduced motion, `destroy()` releases the context). Pricing and pairing scenes use `price-scenes.ts` (`destroy()` too). Shaders in `src/shaders/`; `//COMMON` is replaced with `common.glsl`. Do not copy the reference's `shader-kit.js`.
 - Page transitions: `src/components/TransitionLayer.astro` (the persisted `[data-transition-layer]` element), `src/scripts/transition-layer.ts` (the cloth, a port of `reference/transitions/js/transition-layer.js`, constants unchanged), `src/scripts/page-transitions.ts` (router wiring). While a cloth covers the page the layer has `data-covering`; it fires `jf:reveal` when it starts to open; the product hero fires `jf:hero-ready` after its first frame (or on failure).
 - Stacking: page < floating island (20) < lightbox (30) < transition layer (32) < header (34) < menu dim (35) < open header (36) < skip link (40).
+- Booking styles live in `src/styles/booking.css` (moved verbatim out of `Booking.astro`, proved unchanged by sweeps), imported by `Booking.astro` and `ContactTop.astro`: Astro ships a component's styles only on pages that use it. Contact and partner pages share `src/styles/more.css` (`.mr-*`) and `src/components/more/` (`ContactTop`, `MoreSteps`, the rail part 4 reuses). `BaseLayout` `kind` accepts `'mr'`.
 - Booking: `src/lib/booking.ts` `submitBooking()` is the one place a request leaves the page. **Not wired** (Mohammad decides where requests go). The partner form in part 4 should follow the same pattern and ask before wiring.
 
 ## Checking work
@@ -112,6 +124,6 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 - Desktop header compacts on scroll with layout properties: a small layout shift (CLS 0.0087) while scrolling. Pre-existing, from the home page; not changed.
 - Placeholders (all flagged in `src/content/`): accessory photos (another company's), the blinds gallery photos (stock), video tiles (stills), the 12 brochure pages and the brochure PDF link, page titles and descriptions, the stock "What it is like" photos, the WhatsApp number (`#whatsapp`), the area logos' permission, `/ar` and `/partners` routes, booking delivery. Part 3 and 4 add the placeholders listed in the transitions brief.
 
-## Next: part 3, contact page
+## Next: part 4, partner page
 
-Read `docs/TRANSITIONS-PAGES-BRIEF.md` section 3 and `reference/pages/contact-*.html`, `reference/pages/assets/jf-more.css` (`.mr-*`, `.cx-*`), `reference/pages/js/more.js`. Plan first and wait. Points the brief makes that touch existing code: reuse the `BookingForm` island unchanged (do not fork it); header in its charcoal theme on this page; no floating island and no bottom booking section; add "Contact us" as the first item of the footer's Contact column and "Contact" after "Questions" in the phone menu's small links; the new page's scripts go through `onPage()`; the Dubai clock refreshes every 20 s (clear the interval in its cleanup).
+Read `docs/TRANSITIONS-PAGES-BRIEF.md` section 4 and `reference/pages/partners-*.html`, `.mr-*` and `.pn-*` in `reference/pages/assets/jf-more.css`, and the calculator and sign-up parts of `reference/pages/js/more.js`. Plan first and wait. Reuse `MoreSteps` for the steps (with `raised` as the mockup has it) and `more.css`; the last section above the footer goes in `.mr-end` with `.ft-end__cord`, as `src/pages/contact.astro` does. `partnerRate: 15` in `site.ts` drives every figure. The partner form posts through one function, like `submitBooking()`, and is not wired until Mohammad decides.

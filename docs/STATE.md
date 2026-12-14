@@ -1,8 +1,8 @@
 # Project state and handover
 
 Read this after `CLAUDE.md` and before starting work. It records where the build stands, what was decided and why,
-the conventions the code relies on, and how work is checked. Last updated at the end of part 3 of
-`docs/TRANSITIONS-PAGES-BRIEF.md` (contact page, not committed yet when written).
+the conventions the code relies on, and how work is checked. Last updated at the end of part 4 of
+`docs/TRANSITIONS-PAGES-BRIEF.md` (partner page, not committed yet when written).
 
 ## Where things are
 
@@ -14,7 +14,8 @@ the conventions the code relies on, and how work is checked. Last updated at the
   - `7ff1635` part 1, product heroes retimed
   - `dd174cd` part 2, page transitions
   - `f13f2c5` this file and `tools/qa/`
-  - part 3, contact page (uncommitted until Mohammad says "Commit")
+  - `2f1b9f2` part 3, contact page
+  - part 4, partner page (uncommitted until Mohammad says "Commit")
   Mohammad chose to keep building before pushing. Ask before pushing or opening a PR.
 
 ## Setup
@@ -52,11 +53,11 @@ npx astro check        # types only
 | `docs/PRODUCT-PAGES-BRIEF.md` (three product pages, 10 steps incl. a responsive pass) | Done. PR #4 merged |
 | `docs/TRANSITIONS-PAGES-BRIEF.md` part 1, product heroes retimed | Done, `7ff1635` (not pushed) |
 | … part 2, page transitions | Done, `dd174cd` (not pushed) |
-| … part 3, contact page `/contact` | Done, awaiting review |
-| … part 4, partner page `/partners` | **Next.** Not started |
-| … part 5, performance pass | Open |
+| … part 3, contact page `/contact` | Done, `2f1b9f2` (not pushed) |
+| … part 4, partner page `/partners` | Done, awaiting commit |
+| … part 5, performance pass | **Next.** Not started |
 
-Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`. `/partners` and `/ar` are linked but 404 (the brief's partner checks fail until part 4).
+Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`, `/partners`. `/ar` is linked but 404.
 
 ## Decisions already made (do not re-ask)
 
@@ -91,6 +92,18 @@ Contact page (part 3)
 - Rail steps' hidden start is gated on `.js-on` (the reference hides them unconditionally).
 - Known: the phone-only "Message us on WhatsApp" link above the form is 28px tall, as in the reference (the brief's 44px hand check). Not changed.
 
+Partner page (part 4)
+- `partnerRate` in `site.ts` is the only place the rate lives: heading, steps, sign-up list, questions (and their worked example), the calculator and its server-rendered default. Checked: at 10 the page has no "15%".
+- Calculator and sign-up are Astro markup plus `onPage()` scripts, not React islands (Mohammad agreed). `src/lib/partner-calc.ts` does the arithmetic and wording for both the server render and the script. The script starts from the markup's default values (`defaultValue`/`defaultChecked`), as the reference does with `data-start`.
+- Sign-up posts through `submitPartner()` in `src/lib/partners.ts`: **not wired**, waits 700 ms (the reference's pause) and resolves. Ask before wiring.
+- "Book a visit" links (header, footer button, footer column) on pages without a booking form (`noBooking` in `pageHref()`, today `/partners`) go to `/contact`. Header and footer buttons now go through `pageHref()` too.
+- `Questions` takes an optional `heading` (partner page: "What partners ask."); the label, lead and WhatsApp link stay shared.
+- `booking.css` phone rule `.bk-sure { order: 2; margin: 0 }` is now `.bk-sec .bk-sure`, as the reference scopes it to the booking section; the partner sign-up's list keeps its 8px top margin. Home and product pages unchanged (sweeps).
+- The thank-you tick uses `bk-draw` from `booking.css` (the reference's `jf-trace`, which the build did not have).
+- Like the reference, after sending, focus is left on the page (the hidden button had it); the thank-you is announced by `aria-live`.
+- Tablets (768–1023): the hero stacks as on phones, the calculator full width under the text, gap `--space-12` like the booking section's tablet stack (Mohammad's call; the reference has no tablet layout). Two columns left the largest result (AED 90,000) 32px past the card at 768.
+- Phone control sizes follow the reference, not the brief's 44px hand check (Mohammad's call): the week/month switch is 38px, the shortcuts 40px, and the WhatsApp text links (questions intro, contact page) 28px.
+
 ## Architecture and conventions
 
 - Stack: Astro 7.4.13 (static), React 19 islands only where state is needed (`BookingForm`, `FloatingIsland`, `InstallsRing`, all `client:idle`), Tailwind 4 without preflight (so `[hidden]` needs `display: none` where a class sets `display`), TypeScript.
@@ -103,6 +116,7 @@ Contact page (part 3)
 - WebGL: `src/scripts/shader-stage.ts` is the shared runner (DPR cap 1.5, ~2.1 MP cap, adaptive resolution steps, off-screen pause, `fast: true` in the uniforms for every frame while moving, one frame under reduced motion, `destroy()` releases the context). Pricing and pairing scenes use `price-scenes.ts` (`destroy()` too). Shaders in `src/shaders/`; `//COMMON` is replaced with `common.glsl`. Do not copy the reference's `shader-kit.js`.
 - Page transitions: `src/components/TransitionLayer.astro` (the persisted `[data-transition-layer]` element), `src/scripts/transition-layer.ts` (the cloth, a port of `reference/transitions/js/transition-layer.js`, constants unchanged), `src/scripts/page-transitions.ts` (router wiring). While a cloth covers the page the layer has `data-covering`; it fires `jf:reveal` when it starts to open; the product hero fires `jf:hero-ready` after its first frame (or on failure).
 - Stacking: page < floating island (20) < lightbox (30) < transition layer (32) < header (34) < menu dim (35) < open header (36) < skip link (40).
+- Partner page components are in `src/components/more/` (`PartnerHero` with the calculator, `PartnerWhy`, `PartnerJoin`); the page wraps the sign-up in `.mr-end` with the cord.
 - Booking styles live in `src/styles/booking.css` (moved verbatim out of `Booking.astro`, proved unchanged by sweeps), imported by `Booking.astro` and `ContactTop.astro`: Astro ships a component's styles only on pages that use it. Contact and partner pages share `src/styles/more.css` (`.mr-*`) and `src/components/more/` (`ContactTop`, `MoreSteps`, the rail part 4 reuses). `BaseLayout` `kind` accepts `'mr'`.
 - Booking: `src/lib/booking.ts` `submitBooking()` is the one place a request leaves the page. **Not wired** (Mohammad decides where requests go). The partner form in part 4 should follow the same pattern and ask before wiring.
 
@@ -122,8 +136,8 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 - Heavy heroes (`room.frag`, `sheer.frag`), measured at the end of the product brief on a 390×844 phone profile, CPU 4× slower: about 30 draws a second on an Apple M3 GPU, settling at 80% resolution; with software WebGL, the 40% floor at about 11 a second. At 1440 the curtains hero is GPU-bound at 16–22 draws a second on this machine (the reference too). Part 5 is where this gets worked on; the brief says not to change the shaders.
 - Hero LCP: before part 1 it was about 5.9 s (the words waited for the cloth). Part 1 shows the words 0.3 s after the page shows; LCP has not been re-measured since. Do it in part 5.
 - Desktop header compacts on scroll with layout properties: a small layout shift (CLS 0.0087) while scrolling. Pre-existing, from the home page; not changed.
-- Placeholders (all flagged in `src/content/`): accessory photos (another company's), the blinds gallery photos (stock), video tiles (stills), the 12 brochure pages and the brochure PDF link, page titles and descriptions, the stock "What it is like" photos, the WhatsApp number (`#whatsapp`), the area logos' permission, `/ar` and `/partners` routes, booking delivery. Part 3 and 4 add the placeholders listed in the transitions brief.
+- Placeholders (all flagged in `src/content/`): accessory photos (another company's), the blinds gallery photos (stock), video tiles (stills), the 12 brochure pages and the brochure PDF link, page titles and descriptions, the stock "What it is like" photos, the WhatsApp number (`#whatsapp`), the area logos' permission, the `/ar` route, booking and partner sign-up delivery, and from parts 3 and 4 the phone number, email, hours, partner rate and the partner terms listed in the transitions brief (all flagged in `site.ts`).
 
-## Next: part 4, partner page
+## Next: part 5, performance pass
 
-Read `docs/TRANSITIONS-PAGES-BRIEF.md` section 4 and `reference/pages/partners-*.html`, `.mr-*` and `.pn-*` in `reference/pages/assets/jf-more.css`, and the calculator and sign-up parts of `reference/pages/js/more.js`. Plan first and wait. Reuse `MoreSteps` for the steps (with `raised` as the mockup has it) and `more.css`; the last section above the footer goes in `.mr-end` with `.ft-end__cord`, as `src/pages/contact.astro` does. `partnerRate: 15` in `site.ts` drives every figure. The partner form posts through one function, like `submitBooking()`, and is not wired until Mohammad decides.
+`docs/TRANSITIONS-PAGES-BRIEF.md` section 5: on the production build (`serve.mjs`), not the dev server, with a performance trace on a mid-range phone profile and on desktop; report numbers before and after. "Known and open" above lists what is already measured (hero frame rates, hero LCP not re-measured since part 1, the 400 ms hero wait on arrival). Plan first and wait.

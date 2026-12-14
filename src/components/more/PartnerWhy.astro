@@ -1,0 +1,38 @@
+---
+/**
+ * Partner page: "Your name is on the introduction. We treat it that way." Heading and lead on the left, four
+ * points in a two-by-two grid on the right (one column on phones).
+ * Ported from reference/pages/assets/jf-more.css (.pn-why, .pn-points).
+ */
+import { partnerPage } from '../../content/site';
+import '../../styles/more.css';
+
+const w = partnerPage.why;
+---
+
+<section class="mr-sec">
+  <div class="jf-wrap">
+    <div class="pn-why">
+      <div class="mr-head">
+        <h2 class="jf-h1" style="max-width: 17ch">{w.heading}</h2>
+        <p class="jf-lead">{w.lead}</p>
+      </div>
+      <ul class="pn-points">
+        {w.points.map((p) => <li><h3>{p.title}</h3><p>{p.text}</p></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .pn-why { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-16); align-items: start; }
+  .pn-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-12); margin: 0; padding: 0; list-style: none; }
+  .pn-points li { display: grid; gap: 8px; align-content: start; padding-top: 18px; border-top: 1px solid var(--line-strong); }
+  .pn-points h3 { margin: 0; font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -0.01em; }
+  .pn-points p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-muted); }
+
+  @media (max-width: 767.98px) {
+    .pn-why { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+    .pn-points { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  }
+</style>

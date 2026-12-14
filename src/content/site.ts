@@ -7,6 +7,8 @@
  * never a fixed price before measuring, never a guaranteed date.
  */
 
+import { money } from '../lib/partner-calc';
+
 // ---------------------------------------------------------------------------------------------
 // Site and links
 // ---------------------------------------------------------------------------------------------
@@ -63,6 +65,8 @@ export const links = {
 const homeOnly: readonly string[] = [anchors.how, anchors.pricing, anchors.installs];
 /** Pages with no questions of their own: their Questions links go to the home page's. */
 const noQuestions: readonly string[] = [links.contact];
+/** Pages with no booking form: their "Book a visit" links go to the contact page, which opens on the form. */
+const noBooking: readonly string[] = [links.partners];
 
 /** A page's path as it is served: no extension, no trailing slash, the home page as "/". */
 export function servedPath(pathname: string): string {
@@ -74,6 +78,7 @@ export function servedPath(pathname: string): string {
 export function pageHref(href: string, pathname: string): string {
   const page = servedPath(pathname);
   if (page === '/') return href;
+  if (href === anchors.book && noBooking.includes(page)) return links.contact;
   return homeOnly.includes(href) || (href === anchors.questions && noQuestions.includes(page)) ? links.home + href : href;
 }
 
@@ -558,5 +563,118 @@ export const contactPage = {
       { title: 'We come to you', text: 'We measure every window and bring fabric samples, so you see them in your own light.' },
       { title: 'You get your quote', text: 'Before we leave. Fitting normally follows the same week and takes one day.' },
     ],
+  },
+} as const;
+
+// ---------------------------------------------------------------------------------------------
+// Partner page (/partners). docs/TRANSITIONS-PAGES-BRIEF.md section 4, reference/pages/partners-*.html
+// PLACEHOLDER (Mohammad to sign off): all copy on this page is a draft.
+// ---------------------------------------------------------------------------------------------
+
+// PLACEHOLDER (Mohammad: expected to become 10). The partner's share of each invoice, in percent. Every rate
+// on /partners (heading, steps, questions, sign-up, calculator) is built from this one value.
+export const partnerRate = 15;
+const rate = `${partnerRate}%`;
+// PLACEHOLDER (Jan, against real job sizes): calculator ranges, starting values and the three shortcuts.
+const invoiceStart = 6000;
+
+export const partnerPage = {
+  // PLACEHOLDER (Jan to sign off): the reference has no page title or description.
+  title: 'Partners | Jan Furnishings',
+  description: `Introduce a client who is moving into a home in Dubai and earn ${rate} of what they spend on curtains and blinds.`,
+  hero: {
+    label: 'Partners',
+    heading: `Introduce a client. Earn ${rate} of what they spend.`,
+    lead: 'For relocation consultants, agents, designers and anyone whose clients are moving into a home in Dubai. We measure, make and fit their curtains and blinds. You are paid on every invoice.',
+    join: { label: 'Become a partner', href: '#join' },
+    how: { label: 'How it works', href: '#how' },
+  },
+  calc: {
+    label: 'What you could earn',
+    perLabel: 'Count clients by the week or the month',
+    perOptions: [
+      { value: 'week', label: 'A week' },
+      { value: 'month', label: 'A month' },
+    ],
+    perStart: 'month',
+    clients: { label: 'Clients you introduce', start: 4, max: { week: 10, month: 20 } },
+    invoice: { label: 'Average invoice', min: 2000, max: 30000, step: 500, start: invoiceStart },
+    setsLabel: 'Typical invoices',
+    sets: [
+      { label: 'Apartment', value: 4000 },
+      { label: 'Villa', value: 9000 },
+      { label: 'Whole villa', value: 20000 },
+    ],
+    earn: 'You earn',
+    yearLabel: 'a year at this pace',
+    eachLabel: 'from each client',
+    words: {
+      currency: 'AED',
+      one: 'client a',
+      many: 'clients a',
+      every: 'every',
+      units: { week: 'week', month: 'month' },
+      invoiceSay: ' with an average invoice of ',
+      brings: ' brings you ',
+    },
+  },
+  steps: {
+    heading: 'An introduction is all we need.',
+    items: [
+      // PLACEHOLDER (Jan): how a referral is tracked.
+      { title: 'Introduce your client', text: 'Send us their name and number on WhatsApp, or have them mention you when they book.' },
+      { title: 'We look after them', text: 'We visit, measure, quote and fit, normally within the same week. One person deals with them throughout.' },
+      // PLACEHOLDER (Jan): when a partner is paid.
+      { title: `You are paid ${rate}`, text: 'Of the invoice, once your client has paid. We send you the figure for every job.' },
+    ],
+  },
+  why: {
+    heading: 'Your name is on the introduction. We treat it that way.',
+    lead: "A referral puts your reputation in someone else's hands. This is what your client gets.",
+    points: [
+      { title: 'One point of contact', text: 'Your client deals with the same person from the first visit to the final fitting.' },
+      { title: 'A price range up front', text: 'Published per square metre, with the exact quote after we measure. Nothing for you to explain later.' },
+      { title: 'Fitted within the week', text: 'Installation normally happens the same week as the order and takes a single day.' },
+      // PLACEHOLDER (Jan): "Your client pays the same price as anyone else" is assumed.
+      { title: 'The same price as anyone else', text: 'Your commission comes from our side. Your client pays what every customer pays.' },
+    ],
+  },
+  questions: {
+    heading: 'What partners ask.',
+    // PLACEHOLDER (Jan): payment timing, tracking, same price and "no limit" are assumed.
+    items: [
+      { q: 'How much do I earn?', a: `${rate} of the invoice for every client you introduce who orders. On a typical AED ${money(invoiceStart)} job that is AED ${money((invoiceStart * partnerRate) / 100)}.` },
+      { q: 'When am I paid?', a: 'Once your client has paid their invoice. We send you the figure for each job.' },
+      { q: 'How do you know a client came from me?', a: 'Send us their name and number before we visit, or have them mention you when they book. We record it against your name.' },
+      { q: 'Does my client pay more?', a: 'No. Your client pays the same price as anyone else.' },
+      { q: 'Is there a limit to how many clients I can send?', a: 'No. Every client you introduce who orders counts.' },
+      { q: 'Do I need to sell anything?', a: 'No. An introduction is all we need. We do the visit, the quote and the fitting.' },
+    ],
+  },
+  join: {
+    id: 'join',
+    label: 'Become a partner',
+    heading: 'Tell us who you are. We set you up on WhatsApp.',
+    lead: 'Two details are enough to start. Everything else is optional.',
+    // PLACEHOLDER (Jan): "Free to join" and "No targets and no limit" are assumed.
+    sure: ['Free to join', 'No targets and no limit', `${rate} of every invoice`],
+    formLabel: 'Become a partner',
+    optional: 'optional',
+    name: { label: 'Your name', placeholder: 'Sara Ahmed', error: 'Enter your name', min: 2 },
+    tel: { label: 'WhatsApp number', placeholder: '050 123 4567', error: 'Enter your phone number', minDigits: 7 },
+    company: { label: 'Company', placeholder: 'Where you work' },
+    email: { label: 'Email', placeholder: 'you@company.com' },
+    role: { legend: 'What you do', options: ['Relocation', 'Real estate', 'Interior design', 'Fit-out', 'Property management', 'Holiday homes', 'Other'] },
+    notes: { label: 'Anything we should know', placeholder: 'How many clients you see a month, the areas you cover, anything else' },
+    send: 'Become a partner',
+    fine: 'We reply on WhatsApp to set you up.',
+    // PLACEHOLDER (not in the reference, needs sign-off): shown only if sending fails once delivery is wired.
+    sendError: 'We could not send your details. Please try again, or message us on WhatsApp.',
+    done: {
+      before: 'Thank you, ',
+      after: '.',
+      text: 'We will message you on WhatsApp to set you up. You can introduce a client any time from now.',
+      back: 'Change something',
+    },
   },
 } as const;

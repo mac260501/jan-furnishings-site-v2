@@ -140,7 +140,7 @@
   .bk-sec { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .bk-sec__text { display: contents; }
   .bk-card { order: 1; margin: 12px -8px 16px; }
-  .bk-sure { order: 2; margin: 0; }
+  .bk-sec .bk-sure { order: 2; margin: 0; } /* the booking section's list only, not the partner sign-up's */
   .bk-sec__text > .jf-link { order: 3; }
   .bk { padding: 20px 16px; }
   .bk__two { grid-template-columns: minmax(0, 1fr); }

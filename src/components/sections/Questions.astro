@@ -5,15 +5,18 @@
  * 520 ms to open, 360 ms to close. The first question opens once, 450 ms after the list first comes into
  * view (unless one has already been opened). Ported from reference/assets/jf-close.css (.fq) and sections.js.
  * FAQPage structured data uses the same questions and answers.
- * Product pages pass their own questions; the intro above them is the same everywhere.
+ * Product pages pass their own questions; the partner page also passes its own heading. The label, lead and
+ * WhatsApp link are the same everywhere.
  */
 import Arrow from '../shared/Arrow.astro';
 import { questions } from '../../content/site';
 
 interface Props {
   items?: readonly { q: string; a: string }[];
+  /** The heading above the questions; the home page's when left out */
+  heading?: string;
 }
-const { items = questions.items } = Astro.props;
+const { items = questions.items, heading = questions.heading } = Astro.props;
 
 const faq = {
   '@context': 'https://schema.org',
@@ -31,7 +34,7 @@ const faq = {
     <div class="fq">
       <div class="fq__intro">
         <span class="jf-label">{questions.label}</span>
-        <h2 class="jf-h1" style="max-width: 12ch">{questions.heading}</h2>
+        <h2 class="jf-h1" style="max-width: 12ch">{heading}</h2>
         <p class="jf-lead">{questions.lead}</p>
         <a class="jf-link" href={questions.link.href} style="align-self: flex-start">{questions.link.label} <Arrow class="jf-link__arrow" /></a>
       </div>

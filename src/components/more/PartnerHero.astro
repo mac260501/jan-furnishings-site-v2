@@ -1,0 +1,245 @@
+---
+/**
+ * Partner page, hero: label, h1, lead and two buttons on the left; the earnings calculator on its charcoal card
+ * on the right (stacked on phones).
+ *
+ * The calculator: clients a week or a month, and the average invoice, give earn = clients × invoice × rate.
+ * Every value is server-rendered at its default (src/lib/partner-calc.ts does the arithmetic for both the
+ * markup and the script), so the page reads correctly with no script. The script then rolls the big number,
+ * one column per digit, and keeps the live region, aria-valuetext and shortcut buttons in step.
+ * Ported from reference/pages/assets/jf-more.css (.pn-hero, .pn-calc) and reference/pages/js/more.js.
+ */
+import Arrow from '../shared/Arrow.astro';
+import { partnerPage, partnerRate } from '../../content/site';
+import { calc, at, type Per } from '../../lib/partner-calc';
+import '../../styles/more.css';
+
+const h = partnerPage.hero;
+const c = partnerPage.calc;
+const per = c.perStart as Per;
+const r = calc(c.words, partnerRate, c.clients.start, c.invoice.start, per);
+---
+
+<section class="mr-top">
+  <div class="jf-wrap">
+    <div class="pn-hero">
+      <div class="pn-hero__text">
+        <span class="jf-label">{h.label}</span>
+        <h1 class="jf-display" style="max-width: 19ch">{h.heading}</h1>
+        <p class="jf-lead" style="max-width: 46ch">{h.lead}</p>
+        <div class="jf-row">
+          <a class="jf-btn jf-btn--primary" href={h.join.href}>{h.join.label} <Arrow class="jf-btn__arrow" /></a>
+          <a class="jf-btn jf-btn--secondary" href={h.how.href}>{h.how.label}</a>
+        </div>
+      </div>
+      <div class="pn-calc" data-theme="charcoal" role="group" aria-label={c.label} data-calc
+        data-rate={partnerRate} data-words={JSON.stringify(c.words)} data-max={JSON.stringify(c.clients.max)}>
+        <p class="pn-calc__h">{c.label}<span class="pn-seg" role="radiogroup" aria-label={c.perLabel}>
+          {c.perOptions.map((o) => (
+            <label><input type="radio" name="pn-per" value={o.value} checked={o.value === per} /><span>{o.label}</span></label>
+          ))}
+        </span></p>
+        <div class="pn-ctl">
+          <div class="pn-ctl__row">
+            <label class="pn-ctl__k" for="pn-clients">{c.clients.label}</label>
+            <span class="pn-ctl__v" data-out="clients">{r.clients}</span>
+          </div>
+          <input class="pn-range" id="pn-clients" data-in="clients" type="range" min="1" max={c.clients.max[per]} step="1"
+            value={c.clients.start} aria-valuetext={r.clients} style={`--at: ${at(c.clients.start, 1, c.clients.max[per])}`} />
+        </div>
+        <div class="pn-ctl">
+          <div class="pn-ctl__row">
+            <label class="pn-ctl__k" for="pn-invoice">{c.invoice.label}</label>
+            <span class="pn-ctl__v" data-out="invoice">{r.invoice}</span>
+          </div>
+          <input class="pn-range" id="pn-invoice" data-in="invoice" type="range" min={c.invoice.min} max={c.invoice.max} step={c.invoice.step}
+            value={c.invoice.start} aria-valuetext={r.invoice} style={`--at: ${at(c.invoice.start, c.invoice.min, c.invoice.max)}`} />
+          <div class="pn-sets" role="group" aria-label={c.setsLabel}>
+            {c.sets.map((s) => (
+              <button type="button" class="pn-set" data-v={s.value} aria-pressed={(s.value as number) === c.invoice.start ? 'true' : 'false'}>{s.label} {s.value.toLocaleString('en-US')}</button>
+            ))}
+          </div>
+        </div>
+        <div class="pn-out">
+          <p class="pn-out__k">{c.earn}</p>
+          <p class="pn-sum">
+            <span class="pn-sum__cur" aria-hidden="true">{c.words.currency}</span>
+            <span class="pn-sum__n" aria-hidden="true">{r.sum}</span>
+            <span class="pn-sum__per" aria-hidden="true">{r.per}</span>
+            <span class="mr-sr pn-sum__read" aria-live="polite">{r.read}</span>
+          </p>
+          <ul class="pn-also">
+            <li><b data-out="year">{r.year}</b><span>{c.yearLabel}</span></li>
+            <li><b data-out="each">{r.each}</b><span>{c.eachLabel}</span></li>
+          </ul>
+          <p class="pn-say">{r.say}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage } from '../../scripts/page';
+  import { calc, convert, at, type CalcWords, type Per } from '../../lib/partner-calc';
+
+  onPage(() => {
+    const box = document.querySelector<HTMLElement>('.pn-calc[data-calc]');
+    if (!box) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rate = Number(box.dataset.rate);
+    const words = JSON.parse(box.dataset.words!) as CalcWords;
+    const max = JSON.parse(box.dataset.max!) as Record<Per, number>;
+    const q = <T extends Element>(s: string) => box.querySelector<T>(s)!;
+    const cl = q<HTMLInputElement>('[data-in="clients"]');
+    const inv = q<HTMLInputElement>('[data-in="invoice"]');
+    const per = Array.from(box.querySelectorAll<HTMLInputElement>('[name="pn-per"]'));
+    const sets = Array.from(box.querySelectorAll<HTMLButtonElement>('.pn-set'));
+    const out = {
+      clients: q<HTMLElement>('[data-out="clients"]'), invoice: q<HTMLElement>('[data-out="invoice"]'),
+      sum: q<HTMLElement>('.pn-sum__n'), per: q<HTMLElement>('.pn-sum__per'), year: q<HTMLElement>('[data-out="year"]'),
+      each: q<HTMLElement>('[data-out="each"]'), say: q<HTMLElement>('.pn-say'), read: q<HTMLElement>('.pn-sum__read'),
+    };
+
+    /* Start from the values in the markup, whatever the browser restored */
+    per.forEach((r) => { r.checked = r.defaultChecked; });
+    const unit = (): Per => (per.find((r) => r.checked)?.value === 'week' ? 'week' : 'month');
+    cl.max = String(max[unit()]);
+    cl.value = cl.defaultValue;
+    inv.value = inv.defaultValue;
+
+    const fill = (r: HTMLInputElement) => r.style.setProperty('--at', at(+r.value, +r.min, +r.max));
+
+    /* The big number: one rolling column per digit, counted from the right so the units stay put when a digit is
+       added. The first draw rolls up from zero (the server-rendered figure stands until then). */
+    let shown = '';
+    const roll = (text: string) => {
+      const from = text.length - shown.length;
+      if (text.length !== shown.length || text.replace(/\d/g, '0') !== shown.replace(/\d/g, '0')) {
+        const cols = Array.from(text, (ch, i) => {
+          const col = document.createElement('span');
+          if (ch === ',') { col.className = 'pn-sep'; col.textContent = ','; return col; }
+          col.className = 'pn-d' + (shown && i < from ? ' pn-d--new' : '');
+          const strip = document.createElement('i');
+          for (let k = 0; k < 10; k++) { const b = document.createElement('b'); b.textContent = String(k); strip.appendChild(b); }
+          /* start where the old digit in this place was, then roll */
+          const old = shown && i - from >= 0 ? shown[i - from] : '';
+          col.style.setProperty('--d', /\d/.test(old) ? old : still ? ch : '0');
+          col.appendChild(strip);
+          return col;
+        });
+        out.sum.replaceChildren(...cols);
+        void out.sum.offsetWidth;
+      }
+      Array.from(text).forEach((ch, i) => { if (ch !== ',') (out.sum.children[i] as HTMLElement).style.setProperty('--d', ch); });
+      shown = text;
+    };
+
+    const draw = () => {
+      const v = +inv.value;
+      const r = calc(words, rate, +cl.value, v, unit());
+      fill(cl); fill(inv);
+      out.clients.textContent = r.clients;
+      out.invoice.textContent = r.invoice;
+      roll(r.sum);
+      out.per.textContent = r.per;
+      out.year.textContent = r.year;
+      out.each.textContent = r.each;
+      out.read.textContent = r.read;
+      out.say.textContent = r.say;
+      cl.setAttribute('aria-valuetext', r.clients);
+      inv.setAttribute('aria-valuetext', r.invoice);
+      sets.forEach((s) => s.setAttribute('aria-pressed', Number(s.dataset.v) === v ? 'true' : 'false'));
+    };
+
+    cl.addEventListener('input', draw);
+    inv.addEventListener('input', draw);
+    per.forEach((r) => r.addEventListener('change', () => {
+      /* read the count before changing max, or the browser clamps it first */
+      const was = +cl.value, to = unit();
+      cl.max = String(max[to]);
+      cl.value = String(convert(was, to, max));
+      draw();
+    }));
+    sets.forEach((s) => s.addEventListener('click', () => { inv.value = s.dataset.v!; draw(); }));
+    draw();
+  });
+</script>
+
+<style is:global>
+  .pn-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); align-items: center; }
+  .pn-hero__text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .pn-hero__text .jf-display { font-size: clamp(38px, 3.7vw, 52px); }
+
+  /* The calculator. Two sliders, one big number. */
+  .pn-calc { padding: 36px; border-radius: var(--radius-sm); background: var(--bg); color: var(--ink); }
+  .pn-calc__h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 28px; font-size: 17px; line-height: 1.3; font-weight: 500; }
+  .pn-seg { display: inline-grid; grid-auto-flow: column; padding: 3px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+  .pn-seg label { position: relative; cursor: pointer; }
+  .pn-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .pn-seg span { display: grid; place-items: center; min-width: 76px; height: 34px; padding: 0 12px; border-radius: 2px; font-size: 14px; font-weight: 500; color: var(--ink-muted); white-space: nowrap; transition: background-color var(--jf-quick) var(--jf-ease), color var(--jf-quick) var(--jf-ease); }
+  .pn-seg input:checked + span { background: var(--ink); color: var(--bg); }
+  .pn-seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .pn-ctl { display: grid; gap: 4px; margin: 0 0 22px; }
+  .pn-ctl__row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .pn-ctl__k { font-size: 15px; line-height: 1.4; color: var(--ink-muted); }
+  .pn-ctl__v { font-size: 20px; line-height: 1.3; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .pn-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+  .pn-range::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--gold) var(--at, 50%), var(--line-strong) var(--at, 50%)); }
+  .pn-range::-moz-range-track { height: 2px; border-radius: 1px; background: var(--line-strong); }
+  .pn-range::-moz-range-progress { height: 2px; border-radius: 1px; background: var(--gold); }
+  .pn-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -10px; border: 1.5px solid var(--ink); border-radius: var(--radius-full); background: var(--bg); box-shadow: 0 0 0 0 rgba(204, 156, 60, 0.28); transition: transform var(--jf-quick) var(--jf-ease), box-shadow var(--jf-quick) var(--jf-ease), background-color var(--jf-quick) var(--jf-ease); }
+  .pn-range::-moz-range-thumb { width: 20px; height: 20px; border: 1.5px solid var(--ink); border-radius: var(--radius-full); background: var(--bg); transition: transform var(--jf-quick) var(--jf-ease); }
+  .pn-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
+  .pn-range:active::-webkit-slider-thumb { transform: scale(1.2); background: var(--ink); box-shadow: 0 0 0 8px rgba(204, 156, 60, 0.22); }
+  .pn-range:active::-moz-range-thumb { transform: scale(1.2); background: var(--ink); }
+  .pn-range:focus-visible { outline: none; }
+  .pn-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .pn-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .pn-sets { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; }
+  .pn-set { height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted); font: 400 14px/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color var(--jf-quick) var(--jf-ease), color var(--jf-quick) var(--jf-ease), transform var(--jf-instant) var(--jf-ease); }
+  .pn-set:hover { border-color: var(--ink); color: var(--ink); }
+  .pn-set:active { transform: scale(0.97); }
+  .pn-set[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+  .pn-out { margin: 30px 0 0; padding: 26px 0 0; border-top: 1px solid var(--gold); }
+  .pn-out__k { margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: var(--ink-muted); }
+  .pn-sum { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; margin: 0; font-variant-numeric: tabular-nums; }
+  .pn-sum__cur { font-size: 26px; line-height: 1; font-weight: 500; color: var(--ink-muted); }
+  .pn-sum__n { display: inline-flex; font-size: 104px; line-height: 1; font-weight: 500; letter-spacing: -0.045em; }
+  .pn-sum__per { flex-basis: 100%; margin-top: 6px; font-size: 20px; line-height: 1.3; font-weight: 500; }
+  /* digits roll like a counter; each column is a strip of 0 to 9 */
+  .pn-d { display: inline-block; height: 1em; overflow: hidden; }
+  .pn-d > i { display: block; font-style: normal; transform: translateY(calc(var(--d) * -1em)); transition: transform 620ms var(--jf-ease); }
+  .pn-d > i > b { display: block; height: 1em; font-weight: inherit; }
+  .pn-d--new { animation: pn-in 420ms var(--jf-ease); }
+  .pn-sep { display: inline-block; width: 0.26em; text-align: center; }
+  @keyframes pn-in { from { opacity: 0; transform: translateY(0.18em); } }
+  .pn-also { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 22px 0 0; padding: 0; list-style: none; }
+  .pn-also li { display: grid; gap: 2px; }
+  .pn-also b { font-size: 22px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .pn-also span { font-size: 14px; line-height: 1.4; color: var(--ink-muted); }
+  .pn-say { margin: 22px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-muted); }
+
+  /* Tablets (not in the reference; Mohammad's call): stacked as on phones, the calculator full width under the
+     text, so its largest result fits. Same gap as the booking section's tablet stack. */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .pn-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+  }
+
+  @media (max-width: 767.98px) {
+    .pn-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+    .pn-hero__text .jf-display { font-size: 38px; }
+    .pn-calc { margin: 0 -16px; padding: 24px 20px; }
+    .pn-calc__h { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 20px; }
+    .pn-seg { grid-auto-columns: 1fr; }
+    .pn-seg span { min-width: 68px; height: 38px; }
+    .pn-set { height: 40px; }
+    .pn-sum__n { font-size: 68px; }
+    .pn-sum__cur { font-size: 20px; }
+    .pn-sum__per { font-size: 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pn-d > i, .pn-d--new, .pn-range::-webkit-slider-thumb { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+  }
+</style>

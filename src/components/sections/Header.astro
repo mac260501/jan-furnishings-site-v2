@@ -38,7 +38,7 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
       ))}
     </nav>
     <div class="hx-head__end">
-      <a class="jf-btn jf-btn--primary jf-btn--sm" href={header.cta.href}>{header.cta.label}</a>
+      <a class="jf-btn jf-btn--primary jf-btn--sm" href={to(header.cta.href)}>{header.cta.label}</a>
       <button type="button" class="mn-btn" aria-label={header.menuLabel} aria-expanded="false" aria-controls="phone-menu"
         data-menu-btn data-open-label={header.menuLabel} data-close-label={header.closeMenuLabel}>
         <i></i><i></i><i></i><span class="mn-btn__cord"></span><span class="mn-btn__bead"></span>

@@ -24,7 +24,8 @@ interface Props {
   theme?: 'paper' | 'charcoal';
   /** Class naming the page template on the root (home, pd for a product page, mr for the contact and partner pages). */
   kind?: 'home' | 'pd' | 'mr';
-  /** The header's own theme; left out where it takes the page theme (the home page). */
+  /** The header's theme at the top of the page; left out where it is the page theme. As the page scrolls it follows
+   *  the band under it (Header.astro). */
   headerTheme?: 'paper' | 'charcoal';
 }
 
@@ -54,7 +55,7 @@ const canonical = new URL(servedPath(Astro.url.pathname), Astro.site);
       <script is:inline>document.currentScript.parentElement.classList.add('js-on');</script>
       <a class="jf-btn jf-btn--primary jf-skip" href="#main">{site.skip}</a>
       <div class="hx-keep" transition:persist="site-header">
-        <Header theme={headerTheme} />
+        <Header theme={headerTheme ?? theme} />
       </div>
       <div class="ft-above">
         <slot />

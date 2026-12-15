@@ -7,11 +7,17 @@
  * Below 1024px the header bar itself opens downward into the menu; the button is a small blind with a
  * pull cord. On desktop the row wrapper is display: contents and the menu parts are hidden, so the
  * desktop header is exactly as before.
+ *
+ * The header follows the background (Mohammad's request, 14 December 2026): its theme is the theme of the
+ * full-width band under it (the deepest one, and its data-header-theme if it has one, as the blackout heroes do),
+ * found by an IntersectionObserver on a 1px line through the header, so nothing is measured while scrolling.
+ * Cards inside a band (the booking form, the calculator) do not count. Colours change over 220 ms and the two
+ * logos cross-fade; with reduced motion the change is instant. While the phone menu is open the theme holds.
  */
-import { header, links, site, pageHref } from '../../content/site';
+import { header, links, site, pageHref, servedPath } from '../../content/site';
 
 interface Props {
-  /** The header's own theme. Left out on the home page, where it takes the page theme. */
+  /** The header's theme at the top of the page (from then on it follows the band under it). */
   theme?: 'paper' | 'charcoal';
 }
 const { theme } = Astro.props;
@@ -19,16 +25,19 @@ const { theme } = Astro.props;
 const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
 const m = header.menu;
 const to = (href: string) => pageHref(href, Astro.url.pathname);
+const here = servedPath(Astro.url.pathname);
 ---
 
 <header class="hx-head" data-header data-theme={theme}>
   <div class="hx-head__row">
     <a class="hx-head__brand" href={links.home} aria-label={`${site.name}, home`}>
-      <img class="only-paper" src="/brand/jf-symbol.svg" alt="" width="36" height="24" />
-      <img class="only-charcoal" src="/brand/jf-symbol-inverse.svg" alt="" width="36" height="24" />
+      <span class="hx-head__mark">
+        <img class="only-paper" src="/brand/jf-symbol.svg" alt="" width="36" height="24" />
+        <img class="only-charcoal" src="/brand/jf-symbol-inverse.svg" alt="" width="36" height="24" />
+      </span>
       <span class="hx-head__word">
         <img class="only-paper" src="/brand/jf-wordmark.svg" alt={site.name} width="102" height="14" />
-        <img class="only-charcoal" src="/brand/jf-wordmark-inverse.svg" alt={site.name} width="102" height="14" />
+        <img class="only-charcoal" src="/brand/jf-wordmark-inverse.svg" alt="" width="102" height="14" />
       </span>
     </a>
     <nav class="hx-head__nav" aria-label="Main">
@@ -38,6 +47,7 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
       ))}
     </nav>
     <div class="hx-head__end">
+      <a class="jf-btn jf-btn--secondary jf-btn--sm hx-head__contact" href={to(header.contact.href)} aria-current={here === header.contact.href ? 'page' : undefined}>{header.contact.label}</a>
       <a class="jf-btn jf-btn--primary jf-btn--sm" href={to(header.cta.href)}>{header.cta.label}</a>
       <button type="button" class="mn-btn" aria-label={header.menuLabel} aria-expanded="false" aria-controls="phone-menu"
         data-menu-btn data-open-label={header.menuLabel} data-close-label={header.closeMenuLabel}>
@@ -71,7 +81,52 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
 <div class="mn__dim" data-menu-dim aria-hidden="true"></div>
 
 <script>
+  import { onPage } from '../../scripts/page';
+
   const head = document.querySelector<HTMLElement>('[data-header]');
+  /* The theme the header should take now; applied unless the phone menu is open (then when it closes) */
+  let wanted = head?.dataset.theme ?? '';
+  const applyTheme = () => {
+    if (!head || !wanted || head.classList.contains('is-open') || head.dataset.theme === wanted) return;
+    head.dataset.theme = wanted;
+  };
+
+  /* Follows the background: the theme of the full-width band under the header. Each page has its own bands. */
+  if (head) onPage(() => {
+    const LINE = 40; // a 1px line through the header at every size and state (desktop 16 to 80, compact 12 to 64, phones 12 to 68)
+    const root = document.querySelector<HTMLElement>('.jf');
+    if (!root) return;
+    const under = new Set<HTMLElement>();
+    let io: IntersectionObserver | null = null;
+    const bandTheme = (el: HTMLElement) => el.dataset.headerTheme || el.dataset.theme || '';
+    const pick = () => {
+      const list = [...under];
+      // the deepest band on the line: a section inside the page wrapper wins over the page itself
+      const band = list.find((el) => !list.some((o) => o !== el && el.contains(o)));
+      wanted = band ? bandTheme(band) : bandTheme(root);
+      applyTheme();
+    };
+    const watch = () => {
+      io?.disconnect(); under.clear();
+      const wide = document.documentElement.clientWidth * 0.5;
+      // bands: the page and its themed sections; not the header, not cards inside a section's content, not the
+      // labels inside a hero (the home hero's pane tags carry their product's theme)
+      const bands = [root, ...root.querySelectorAll<HTMLElement>('[data-theme]')].filter((el) =>
+        !el.closest('[data-header]') && !el.closest('.jf-wrap') && !el.parentElement?.closest('[data-hero]')
+        && el.offsetWidth >= wide && getComputedStyle(el).position !== 'fixed');
+      io = new IntersectionObserver((es) => {
+        for (const e of es) { if (e.isIntersecting) under.add(e.target as HTMLElement); else under.delete(e.target as HTMLElement); }
+        pick();
+      }, { rootMargin: `-${LINE}px 0px -${Math.max(0, innerHeight - LINE - 1)}px 0px` });
+      bands.forEach((el) => io!.observe(el));
+    };
+    watch();
+    // a new viewport height moves the line's margins: watch again once resizing pauses (a timer, not a frame callback)
+    let again = 0;
+    const onResize = () => { clearTimeout(again); again = window.setTimeout(watch, 150); };
+    addEventListener('resize', onResize);
+    return () => { io?.disconnect(); removeEventListener('resize', onResize); clearTimeout(again); };
+  });
 
   /* Tightens once the page has moved 40px */
   if (head) {
@@ -103,6 +158,7 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
       document.documentElement.classList.toggle('is-locked', open);
       rest().forEach((el) => { el.inert = open; });
       if (!open && restoreFocus) btn.focus({ preventScroll: true });
+      if (!open) applyTheme(); // the background may have changed under the open menu
     };
     btn.addEventListener('click', () => set(!open));
     dim.addEventListener('click', () => set(false));
@@ -125,19 +181,28 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
 
 <style is:global>
   /* Header: a frosted bar that tightens into a compact one once the page scrolls */
-  .hx-head { position: fixed; z-index: 34; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); height: 64px; padding: 0 12px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-radius: 8px; color: var(--ink); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); transition: width 800ms var(--jf-ease), height 800ms var(--jf-ease), top 800ms var(--jf-ease), padding 800ms var(--jf-ease); }
-  .hx-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bg); opacity: 0.92; border: 1px solid var(--line); transition: opacity 800ms var(--jf-ease), background-color 900ms var(--jf-ease); }
+  .hx-head { position: fixed; z-index: 34; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); height: 64px; padding: 0 12px 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-radius: 8px; color: var(--ink); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); transition: width 800ms var(--jf-ease), height 800ms var(--jf-ease), top 800ms var(--jf-ease), padding 800ms var(--jf-ease), color var(--jf-quick) var(--jf-ease); }
+  /* background and border follow the theme over 220 ms (was 900 ms), in step with the type and logos */
+  .hx-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--bg); opacity: 0.92; border: 1px solid var(--line); transition: opacity 800ms var(--jf-ease), background-color var(--jf-quick) var(--jf-ease), border-color var(--jf-quick) var(--jf-ease); }
   .hx-head__row { display: contents; }
   .hx-head__brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
   .hx-head__brand img { display: block; width: auto; }
-  .hx-head__brand > img { height: 24px; }
+  .hx-head__mark img { height: 24px; }
   .hx-head__word img { height: 14px; }
+  /* Both logos of each pair stay laid out, one over the other, and cross-fade with the theme */
+  .hx-head__mark, .hx-head__word { display: grid; }
+  .hx-head__mark > img, .hx-head__word > img { grid-area: 1 / 1; }
+  .hx-head .hx-head__brand .only-paper, .hx-head .hx-head__brand .only-charcoal { display: block; transition: opacity var(--jf-quick) var(--jf-ease); }
+  .hx-head[data-theme="charcoal"] .hx-head__brand .only-paper, .hx-head[data-theme="paper"] .hx-head__brand .only-charcoal { opacity: 0; }
   .hx-head__word { overflow: hidden; max-width: 140px; opacity: 1; transition: max-width 800ms var(--jf-ease), opacity 500ms var(--jf-ease); }
   .hx-head__nav { display: flex; align-items: center; gap: var(--space-8); transition: gap 800ms var(--jf-ease); }
-  .hx-head__nav .jf-header__link { white-space: nowrap; font-weight: 500; color: var(--ink); }
+  .hx-head__nav .jf-header__link { white-space: nowrap; font-weight: 500; color: var(--ink); transition: color var(--jf-quick) var(--jf-ease); }
   .hx-head__extra { overflow: hidden; max-width: 120px; opacity: 1; transition: max-width 800ms var(--jf-ease), opacity 500ms var(--jf-ease); }
   .hx-head__end { display: flex; align-items: center; gap: 8px; }
-  .hx-head.is-compact { width: 640px; height: 52px; top: 12px; padding: 0 8px 0 16px; }
+  /* Contact, beside "Book a visit" (Mohammad's addition); phones have it in the menu, the bar has no room */
+  .hx-head__contact[aria-current] { border-color: var(--ink); }
+  /* 680px (was 640) to fit the Contact button */
+  .hx-head.is-compact { width: 680px; height: 52px; top: 12px; padding: 0 8px 0 16px; }
   .hx-head.is-compact::before { opacity: 0.96; }
   .hx-head.is-compact .hx-head__word, .hx-head.is-compact .hx-head__extra { max-width: 0; opacity: 0; }
   .hx-head.is-compact .hx-head__nav { gap: var(--space-6); }
@@ -154,6 +219,7 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
     .hx-head__row { display: flex; height: 56px; padding: 0 4px 0 14px; align-items: center; justify-content: space-between; gap: 12px; }
     .hx-head__nav { display: none; }
     .hx-head__end { gap: 4px; }
+    .hx-head__contact { margin-right: 4px; }
     .hx-head.is-open { z-index: 36; }
     .hx-head.is-open::before { opacity: 1; transition: opacity 320ms var(--jf-ease); }
 
@@ -162,7 +228,7 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
     .mn__dim.is-open { opacity: 1; pointer-events: auto; transition-duration: 480ms; }
 
     /* The button: three slats and a pull cord */
-    .mn-btn { display: block; position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: var(--radius-sm); }
+    .mn-btn { display: block; position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: var(--radius-sm); transition: color var(--jf-quick) var(--jf-ease); }
     .mn-btn i { position: absolute; left: 10px; width: 18px; height: 2px; background: currentColor; transition: transform 320ms var(--jf-ease-in-out); }
     .mn-btn i:nth-child(1) { top: 15px; }
     .mn-btn i:nth-child(2) { top: 21px; transition-delay: 30ms; }
@@ -201,6 +267,10 @@ const to = (href: string) => pageHref(href, Astro.url.pathname);
     .mn-nav__lang { display: inline-flex; gap: 20px; color: var(--ink-muted); }
     .mn-nav__lang [aria-current] { color: var(--ink); font-weight: 500; }
     .mn-nav__lang a { color: inherit; text-decoration: none; }
+  }
+
+  @media (max-width: 767.98px) {
+    .hx-head__contact { display: none; }
   }
 
   /* Very small phones: the symbol alone, so the button and menu stay inside the bar */

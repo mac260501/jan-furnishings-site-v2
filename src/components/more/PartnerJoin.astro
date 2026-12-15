@@ -3,8 +3,10 @@
  * Partner page: the sign-up. Charcoal section, text on the left (sticky), the form on its paper card on the right.
  * Name and WhatsApp number are required, with the booking form's rules (name at least 2 characters, number at
  * least 7 digits, inline errors, focus goes to the first error). Company, email, "What you do" (one choice) and
- * a note are optional. After sending, the card thanks the partner by first name, with a "Change something" link.
- * Everything leaves through submitPartner() in src/lib/partners.ts, which is not wired yet.
+ * a note are optional. Sending opens WhatsApp to us with the details written out (submitPartner() in
+ * src/lib/partners.ts, the one place anything leaves the page), straight from the submit so the browser does not
+ * block it. The card then thanks the partner by first name, with a link to open WhatsApp by hand and "Change
+ * something".
  * Ported from reference/pages/assets/jf-more.css (.pn-join, .pn-form, .pn-done) and reference/pages/js/more.js.
  */
 import Arrow from '../shared/Arrow.astro';
@@ -26,7 +28,8 @@ const tick = 'M3 8.5l3.2 3L13 4.5';
         <p class="jf-lead">{j.lead}</p>
         <ul class="bk-sure">{j.sure.map((s) => <li>{s}</li>)}</ul>
       </div>
-      <form class="pn-form" data-theme="paper" method="post" novalidate aria-label={j.formLabel} data-min-name={j.name.min} data-min-digits={j.tel.minDigits}>
+      <form class="pn-form" data-theme="paper" method="post" novalidate aria-label={j.formLabel} data-min-name={j.name.min} data-min-digits={j.tel.minDigits}
+        data-words={JSON.stringify(j.whatsapp)} data-open={j.done.open} data-again={j.done.again}>
         <div class="pn-form__two">
           <div class="jf-field">
             <label class="jf-field__label" for="pn-name">{j.name.label}</label>
@@ -61,13 +64,13 @@ const tick = 'M3 8.5l3.2 3L13 4.5';
           <label class="jf-field__label" for="pn-notes">{j.notes.label} <span class="cl-tag">{j.optional}</span></label>
           <textarea class="jf-field__input bk-area" id="pn-notes" name="notes" placeholder={j.notes.placeholder}></textarea>
         </div>
-        <button type="submit" class="jf-btn jf-btn--primary jf-btn--block bk__send pn-form__send">{j.send} <Arrow class="jf-btn__arrow" /><span class="jf-btn__spinner" aria-hidden="true"></span></button>
+        <button type="submit" class="jf-btn jf-btn--primary jf-btn--block bk__send pn-form__send">{j.send} <Arrow class="jf-btn__arrow" /></button>
         <p class="bk__fine">{j.fine}</p>
-        <p class="bk__fail jf-field__error pn-form__fail" role="alert" hidden><ErrorIcon />{j.sendError}</p>
         <div class="pn-done" aria-live="polite">
           <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21"></circle><path pathLength="1" d="M13 22.5l6.2 6L31 16"></path></svg>
           <h3>{j.done.before}<span class="pn-done__name"></span>{j.done.after}</h3>
           <p>{j.done.text}</p>
+          <a class="jf-link pn-done__wa" href={j.whatsapp.to} target="_blank" rel="noopener"><span>{j.done.again}</span> <Arrow class="jf-link__arrow" /></a>
           <button type="button" class="jf-link pn-done__back">{j.done.back}</button>
         </div>
       </form>
@@ -77,15 +80,16 @@ const tick = 'M3 8.5l3.2 3L13 4.5';
 
 <script>
   import { onPage } from '../../scripts/page';
-  import { submitPartner } from '../../lib/partners';
+  import { submitPartner, type PartnerWords } from '../../lib/partners';
 
   onPage(() => {
     const form = document.querySelector<HTMLFormElement>('form.pn-form');
     if (!form) return;
     const q = <T extends Element>(s: string) => form.querySelector<T>(s)!;
     const name = q<HTMLInputElement>('#pn-name'), tel = q<HTMLInputElement>('#pn-tel');
-    const send = q<HTMLButtonElement>('.pn-form__send'), fail = q<HTMLElement>('.pn-form__fail');
+    const wa = q<HTMLAnchorElement>('.pn-done__wa'), waLabel = wa.querySelector('span')!;
     const minName = Number(form.dataset.minName), minDigits = Number(form.dataset.minDigits);
+    const words = JSON.parse(form.dataset.words!) as PartnerWords;
     const wrong = (el: HTMLInputElement) => (el === name ? name.value.trim().length < minName : tel.value.replace(/\D/g, '').length < minDigits);
     const mark = (el: HTMLInputElement, on: boolean) => {
       el.closest('.jf-field')!.classList.toggle('jf-field--error', on);
@@ -98,29 +102,22 @@ const tick = 'M3 8.5l3.2 3L13 4.5';
       if (el.closest('.jf-field')!.classList.contains('jf-field--error')) mark(el, wrong(el));
     }));
 
-    let busy = false, alive = true;
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (busy) return; /* one sign-up at a time */
       const a = mark(name, wrong(name)), b = mark(tel, wrong(tel));
       if (a || b) { (a ? name : tel).focus(); return; }
-      busy = true; fail.hidden = true;
-      send.classList.add('is-busy'); send.setAttribute('aria-busy', 'true'); send.setAttribute('aria-disabled', 'true');
       const val = (s: string) => (form.querySelector<HTMLInputElement | HTMLTextAreaElement>(s)?.value ?? '').trim();
-      const result = await submitPartner({
+      // WhatsApp opens here, in the submit itself: anything awaited first and the browser would block the new tab
+      const { opened, url } = submitPartner({
         name: name.value.trim(), whatsapp: tel.value.trim(), company: val('#pn-co'), email: val('#pn-mail'),
         role: form.querySelector<HTMLInputElement>('[name="pn-role"]:checked')?.value ?? '', notes: val('#pn-notes'),
-        sentAt: new Date().toISOString(),
-      });
-      if (!alive) return;
-      busy = false;
-      send.classList.remove('is-busy'); send.removeAttribute('aria-busy'); send.removeAttribute('aria-disabled');
-      if (!result.ok) { fail.hidden = false; return; }
+      }, words);
+      wa.href = url;
+      waLabel.textContent = (opened ? form.dataset.again : form.dataset.open) ?? '';
       q<HTMLElement>('.pn-done__name').textContent = name.value.trim().split(/\s+/)[0];
       form.classList.add('is-done');
     });
     q<HTMLButtonElement>('.pn-done__back').addEventListener('click', () => { form.classList.remove('is-done'); name.focus(); });
-    return () => { alive = false; };
   });
 </script>
 
@@ -131,7 +128,6 @@ const tick = 'M3 8.5l3.2 3L13 4.5';
   .pn-form__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .pn-form__set { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
   .pn-form__set legend { padding: 0; margin: 0 0 10px; font-size: 14px; line-height: 1.3; font-weight: 500; }
-  .pn-form .bk__fail[hidden] { display: none; }
   .pn-form.is-done > *:not(.pn-done) { display: none; }
   .pn-done { display: none; gap: 14px; justify-items: start; padding: 28px 0; }
   .pn-form.is-done .pn-done { display: grid; animation: jf-rise var(--jf-calm) var(--jf-ease); }

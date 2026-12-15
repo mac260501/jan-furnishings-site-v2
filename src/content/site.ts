@@ -35,8 +35,8 @@ export const anchors = {
   top: '#top',
 } as const;
 
-// PLACEHOLDER (Mohammad to confirm it is the number to publish): the number in the transitions brief's
-// reference (+971 50 880 6292). Every WhatsApp link and the contact page's Call row are built from it.
+// Confirmed by Mohammad (14 December 2026). Every WhatsApp link, the Call rows and the forms' WhatsApp messages
+// are built from it.
 export const phone = {
   /** As written on the page */
   shown: '+971 50 880 6292',
@@ -104,6 +104,8 @@ export const header = {
     { label: 'How it works', href: anchors.how, extra: true },
   ],
   cta: { label: 'Book a visit', href: anchors.book },
+  /** Beside "Book a visit" from 768px up (Mohammad's addition; phones have it in the menu) */
+  contact: { label: 'Contact', href: links.contact },
   menuLabel: 'Menu',
   closeMenuLabel: 'Close menu',
   /** The phone menu (docs/MENU-BRIEF.md): the three products, the page sections, then WhatsApp and language. */
@@ -412,7 +414,6 @@ export const booking = {
   heading: 'Pick a day. We come to you.',
   lead: 'Choose a time and leave your number. Everything else happens at your home.',
   sure: ['Free, with no obligation to order', 'Fabric samples, seen in your own light', 'Your quote before we leave'],
-  question: { label: 'Have a question first? Message us', href: links.whatsapp },
   formLabel: 'Book a home visit',
   step1: 'Pick a day and time',
   step1Tag: 'Anywhere in Dubai',
@@ -451,10 +452,26 @@ export const booking = {
   },
   send: 'Book a visit',
   fine: 'Free, with no obligation to order.',
-  // PLACEHOLDER (not in the reference, needs sign-off): shown only if sending fails once delivery is wired.
-  sendError: 'We could not send your request. Please try again, or message us on WhatsApp.',
+  // PLACEHOLDER (Mohammad to sign off): sending opens WhatsApp to us with this message written out. Lines with
+  // nothing in them are left out. "Day" reads like "Tue 15 Dec, morning (9 to 12)".
+  whatsapp: {
+    to: links.whatsapp,
+    intro: 'Hi, I would like to book a home visit.',
+    day: 'Day',
+    anyDay: 'Any day',
+    noDay: 'No day in mind, please suggest one.',
+    name: 'Name',
+    tel: 'WhatsApp',
+    interest: 'Interested in',
+    area: 'Area',
+    notes: 'Notes',
+  },
   done: {
     thanks: 'Thank you.',
+    // PLACEHOLDER (Mohammad to sign off): nothing reaches us until they press send in WhatsApp.
+    ready: 'Your message is ready in WhatsApp. Send it there and we will confirm your visit.',
+    open: 'Open WhatsApp',
+    again: 'Open WhatsApp again',
     back: 'Change something',
     rows: { when: 'Requested', interest: 'Interested in', area: 'Area', notes: 'Notes' },
   },
@@ -668,12 +685,25 @@ export const partnerPage = {
     notes: { label: 'Anything we should know', placeholder: 'How many clients you see a month, the areas you cover, anything else' },
     send: 'Become a partner',
     fine: 'We reply on WhatsApp to set you up.',
-    // PLACEHOLDER (not in the reference, needs sign-off): shown only if sending fails once delivery is wired.
-    sendError: 'We could not send your details. Please try again, or message us on WhatsApp.',
+    // PLACEHOLDER (Mohammad to sign off): sending opens WhatsApp to us with this message written out; empty lines
+    // are left out.
+    whatsapp: {
+      to: links.whatsapp,
+      intro: 'Hi, I would like to become a Jan Furnishings partner.',
+      name: 'Name',
+      tel: 'WhatsApp',
+      company: 'Company',
+      email: 'Email',
+      role: 'What I do',
+      notes: 'Notes',
+    },
     done: {
       before: 'Thank you, ',
       after: '.',
-      text: 'We will message you on WhatsApp to set you up. You can introduce a client any time from now.',
+      // PLACEHOLDER (Mohammad to sign off): nothing reaches us until they press send in WhatsApp.
+      text: 'Your message is ready in WhatsApp. Send it there and we will set you up.',
+      open: 'Open WhatsApp',
+      again: 'Open WhatsApp again',
       back: 'Change something',
     },
   },

@@ -2,10 +2,12 @@
 /**
  * 9. Booking. Charcoal section, form on a paper card (React island, src/components/islands/BookingForm.tsx).
  * On phones the form sits directly under the heading and the reassurance list follows it.
+ * Under the list: the WhatsApp, Call and Email rows, the Dubai clock and the hours, as on the contact page but a
+ * little smaller (ContactWays; Mohammad's addition of 14 December 2026, in place of "Have a question first?").
  * The section's bottom edge has a 2px gold hem and a cord; the footer is revealed from behind it (step 8).
  * Ported from reference/assets/jf-close.css (.bk) and the booking part of reference/js/sections.js.
  */
-import Arrow from '../shared/Arrow.astro';
+import ContactWays from '../more/ContactWays.astro';
 import BookingForm from '../islands/BookingForm';
 import { booking } from '../../content/site';
 import '../../styles/booking.css';
@@ -20,7 +22,7 @@ import '../../styles/booking.css';
           <h2 class="jf-h1" style="max-width: 12ch">{booking.heading}</h2>
           <p class="jf-lead">{booking.lead}</p>
           <ul class="bk-sure">{booking.sure.map((s) => <li>{s}</li>)}</ul>
-          <a class="jf-link" href={booking.question.href} style="align-self: flex-start; margin-top: 8px">{booking.question.label} <Arrow class="jf-link__arrow" /></a>
+          <ContactWays small />
         </div>
         <div class="bk-card" data-rv>
           <BookingForm client:idle copy={booking} />

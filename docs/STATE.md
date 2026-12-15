@@ -1,23 +1,16 @@
 # Project state and handover
 
 Read this after `CLAUDE.md` and before starting work. It records where the build stands, what was decided and why,
-the conventions the code relies on, and how work is checked. Last updated at the end of part 5 of
-`docs/TRANSITIONS-PAGES-BRIEF.md` (performance pass).
+the conventions the code relies on, and how work is checked. Last updated after PR #5 (the transitions brief)
+was merged, at the start of the contact-forms and header work.
 
 ## Where things are
 
 - Repo: this folder, `jan-furnishings-site-v2`, inside `~/Desktop/Jan Group/Jan Furnishings/Website/`. GitHub: `mac260501/jan-furnishings-site-v2`. Netlify builds `main` (`netlify.toml`: `npm run build`, publish `dist`, Node 22).
 - Owner: Mohammad (the user). Jan is the business owner who signs off copy, hours and prices.
 - Source files outside the repo, in `~/Desktop/Jan Group/Jan Furnishings/`: `Assets/` (original photos, `dubai-neighborhoods/` logos, `materials/` fabric close-ups), `jan-furnishings-handoff/` (the original handoff).
-- Branch: `feature/product-pages`. PR #4 (product pages) is **merged**. After the merge the branch carries, unpushed and not in any PR yet:
-  - `0cb2938` the transitions brief and its reference mockups
-  - `7ff1635` part 1, product heroes retimed
-  - `dd174cd` part 2, page transitions
-  - `f13f2c5` this file and `tools/qa/`
-  - `2f1b9f2` part 3, contact page
-  - `8c971f3` part 4, partner page
-  - part 5, performance pass
-  Mohammad chose to keep building before pushing. Ask before pushing or opening a PR.
+- `main` has everything through PR #5 (`8503b45`, merged 14 December 2026): the home page, the phone menu, the three product pages, and the whole transitions brief (retimed heroes, page transitions, `/contact`, `/partners`, performance pass).
+- Branch: `feature/contact-and-header`, from `main` at `8503b45`. Holds, committed: forms that open WhatsApp, a Contact button in the header, contact details in the booking sections, a header that follows the background. Ask before pushing or opening a PR; Mohammad merges.
 
 ## Setup
 
@@ -52,11 +45,8 @@ npx astro check        # types only
 | `docs/BUILD-BRIEF.md` (home page) | Done. PRs #1, #2, #3 merged |
 | `docs/MENU-BRIEF.md` (phone menu, version B) | Done, in PR #3 |
 | `docs/PRODUCT-PAGES-BRIEF.md` (three product pages, 10 steps incl. a responsive pass) | Done. PR #4 merged |
-| `docs/TRANSITIONS-PAGES-BRIEF.md` part 1, product heroes retimed | Done, `7ff1635` (not pushed) |
-| … part 2, page transitions | Done, `dd174cd` (not pushed) |
-| … part 3, contact page `/contact` | Done, `2f1b9f2` (not pushed) |
-| … part 4, partner page `/partners` | Done, `8c971f3` (not pushed) |
-| … part 5, performance pass | Done (not pushed) |
+| `docs/TRANSITIONS-PAGES-BRIEF.md` (5 parts: heroes retimed, transitions, contact, partners, performance) | Done. PR #5 merged |
+| Contact forms to WhatsApp, header Contact button, contact details in booking sections, header follows background (Mohammad's request, no brief) | Done, `feature/contact-and-header` (not pushed) |
 
 Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`, `/partners`. `/ar` is linked but 404.
 
@@ -115,6 +105,12 @@ Performance pass (part 5). Numbers are in the part 5 report; measured on the pro
 - WebGL contexts: 5 live on the home page, and 5 after ten client-side navigations (no growth).
 - Not met, known: the curtains hero on desktop (above). Each navigation has one long frame (60 to 110 ms on the 4× slower phone profile) when the router swaps the page in, under the closed cloth. With software WebGL the heroes stay far below 60 (curtains about 7 draws a second while moving, up from 2).
 
+Contact forms and header (Mohammad's request of 14 December 2026; beyond the reference mockups, built from existing parts)
+- Both forms open WhatsApp to +971 50 880 6292 (confirmed, no longer a placeholder) with the request written out, from `submitBooking()` / `submitPartner()` (`src/lib/booking.ts`, `src/lib/partners.ts`, helpers in `src/lib/whatsapp.ts`). The new tab opens straight from the submit (anything awaited first and the browser blocks it), so the old sending pause is gone. The thank-you says the message is ready in WhatsApp and links to it ("Open WhatsApp again", or "Open WhatsApp" when the browser blocked the tab). Message wording and thank-you copy are flagged for sign-off in `site.ts`. Nothing is stored anywhere.
+- Header: a "Contact" outline button left of "Book a visit" from 768px up (`aria-current` on `/contact`); phones have it in the menu only (the bar has 31px spare). The compact desktop bar is 680px (was 640) to fit it.
+- Booking sections (home, product pages): the WhatsApp, Call and Email rows, the Dubai clock and the hours, smaller (`ContactWays small`: 56px rows, 17px values), in place of "Have a question first? Message us". `ContactWays` is shared with `/contact` (unchanged there). The clock script handles every clock on the page.
+- The header follows the background: its theme is that of the deepest full-width themed band on a 1px line at 40px from the top (IntersectionObserver, rebuilt on resize after a 150 ms pause). Bands exclude the header, anything inside a `.jf-wrap` (cards), anything inside a hero (`[data-hero]`, e.g. the home pane tags) and fixed elements. A band's `data-header-theme` wins over its `data-theme`: the blackout product heroes use it to keep the charcoal header they had. The header is always given a theme server-side (`headerTheme ?? theme`). Colours change over 220 ms (the bar's background was 900 ms); the logo pairs are stacked and cross-fade (the charcoal wordmark has empty alt; the link's aria-label names it). The theme holds while the phone menu is open and catches up when it closes.
+
 ## Architecture and conventions
 
 - Stack: Astro 7.4.13 (static), React 19 islands only where state is needed (`BookingForm`, `FloatingIsland`, `InstallsRing`, all `client:idle`), Tailwind 4 without preflight (so `[hidden]` needs `display: none` where a class sets `display`), TypeScript.
@@ -152,4 +148,4 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 
 ## Next
 
-The transitions brief is complete. Ask Mohammad about pushing the branch and opening a PR (7+ commits ahead of GitHub), and about the open placeholders (phone number, email, hours, partner terms, where both forms post).
+The contact-forms and header work is committed on `feature/contact-and-header`, not pushed: ask before pushing or opening a PR. Open: sign-off of the WhatsApp message wording and thank-you copy; the email address, hours, partner terms and copy (placeholders in `site.ts`).

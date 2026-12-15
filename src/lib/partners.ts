@@ -1,10 +1,8 @@
 /**
- * The one place a partner sign-up leaves the page.
- *
- * NOT WIRED YET. Where sign-ups are delivered (email, WhatsApp, a sheet, a CRM, a Netlify function) is
- * Mohammad's decision. Until then this resolves as if the sign-up was received and sends nothing anywhere.
- * Replace the body of submitPartner() only; the form depends on nothing else.
+ * The one place a partner sign-up leaves the page: it opens WhatsApp to us with the details written out
+ * (src/lib/whatsapp.ts). Nothing is stored or sent anywhere else.
  */
+import { openWhatsapp, whatsappMessage, whatsappUrl } from './whatsapp';
 
 export interface PartnerSignup {
   /** Required: at least 2 characters. */
@@ -19,15 +17,22 @@ export interface PartnerSignup {
   role: string;
   /** Optional: free notes. */
   notes: string;
-  /** When the sign-up was made (ISO 8601). */
-  sentAt: string;
 }
 
-export type PartnerResult = { ok: true } | { ok: false; message: string };
+/** The words of the message (partnerPage.join.whatsapp in src/content/site.ts). */
+export interface PartnerWords { to: string; intro: string; name: string; tel: string; company: string; email: string; role: string; notes: string }
 
-export async function submitPartner(signup: PartnerSignup): Promise<PartnerResult> {
-  void signup;
-  // PLACEHOLDER: no delivery yet. The pause matches the reference mockup's sending state (700 ms).
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  return { ok: true };
+/** Whether WhatsApp opened (false when the browser blocked the new tab), and the link to open it by hand. */
+export interface PartnerResult { opened: boolean; url: string }
+
+export function partnerMessage(s: PartnerSignup, w: PartnerWords): string {
+  return whatsappMessage(w.intro, [
+    [w.name, s.name], [w.tel, s.whatsapp], [w.company, s.company], [w.email, s.email], [w.role, s.role], [w.notes, s.notes],
+  ]);
+}
+
+/** Call straight from the submit, with nothing awaited before it (see openWhatsapp). */
+export function submitPartner(signup: PartnerSignup, words: PartnerWords): PartnerResult {
+  const url = whatsappUrl(words.to, partnerMessage(signup, words));
+  return { opened: openWhatsapp(url), url };
 }

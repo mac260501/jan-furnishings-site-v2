@@ -137,11 +137,8 @@ export interface ProductContent {
       size: 'big' | 'tall' | 'normal';
       photo: PhotoKey;
       position: string;
-      /**
-       * Stock photo (shows the "Placeholder" tag), or a video tile that is only a still for now
-       * (no visible tag, it shows the play badge).
-       */
-      placeholder?: true;
+      /** Video tiles: the file in src/assets/videos to play in the lightbox. `photo` is then a still from it. */
+      video?: string;
       /** Show the small "Placeholder" tag on the tile. */
       tagged?: true;
     }[];

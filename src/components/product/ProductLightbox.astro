@@ -1,6 +1,9 @@
 ---
 /**
- * The installs lightbox: the chosen photo larger, with its caption and previous and next.
+ * The installs lightbox: the chosen photo or video larger, with its caption and previous and next.
+ * Each one is shown whole, in its own shape (the reference cropped everything to 4:5, which cut the sides
+ * off wide rooms). Videos are silent, load only when opened, and have the browser's own controls; they
+ * repeat, or play once with reduced motion.
  * Beyond the reference: focus moves into it and is kept there, Escape and a click outside the picture
  * close it, focus returns to the tile that opened it, and the page behind it does not scroll.
  * Ported from jf-product.css (.lb) and the installs part of reference/product-pages/js/product.js.
@@ -8,13 +11,12 @@
 import { productUi } from '../../content/products/shared';
 
 const ui = productUi.lightbox;
-const play = 'M1.5 0.5v9l8-4.5z';
 const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
 ---
 
 <div class="lb" role="dialog" aria-modal="true" aria-label={ui.label} inert data-lightbox>
   <button type="button" class="lb__btn lb__close" aria-label={ui.close}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"></path></svg></button>
-  <div class="lb__media"><img src="data:," alt="" /><div class="lb__video"><i><svg viewBox="0 0 10 10" aria-hidden="true"><path d={play}></path></svg></i>{ui.video}</div></div>
+  <div class="lb__media"><img src="data:," alt="" /><video muted playsinline controls preload="none" disablepictureinpicture controlslist="nodownload noremoteplayback" hidden></video></div>
   <div class="lb__row">
     <button type="button" class="lb__btn lb__btn--prev" aria-label={ui.prev}><svg viewBox="0 0 16 16" aria-hidden="true"><path d={arrow}></path></svg></button>
     <div class="lb__cap" aria-live="polite"></div>
@@ -30,6 +32,9 @@ const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
     if (!lb || !gl) return;
     const tiles = Array.from(gl.querySelectorAll<HTMLButtonElement>('.gl__tile'));
     const img = lb.querySelector('img')!;
+    const media = lb.querySelector<HTMLElement>('.lb__media')!;
+    const vid = lb.querySelector('video')!;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     const cap = lb.querySelector<HTMLElement>('.lb__cap')!;
     const close = lb.querySelector<HTMLButtonElement>('.lb__close')!;
     const buttons = Array.from(lb.querySelectorAll<HTMLButtonElement>('button'));
@@ -38,11 +43,26 @@ const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
 
     const shown = () => tiles.filter((t) => !t.classList.contains('is-dim'));
 
+    function stop() {
+      vid.pause();
+      if (vid.hasAttribute('src')) { vid.removeAttribute('src'); vid.load(); }
+    }
+
     function fill(t: HTMLButtonElement) {
       at = shown().indexOf(t);
-      img.src = t.dataset.full || '';
+      stop();
+      const src = t.dataset.video;
+      media.style.setProperty('--ar', t.dataset.ratio || '0.8');
+      img.hidden = !!src;
+      vid.hidden = !src;
+      if (src) {
+        vid.poster = t.dataset.full || '';
+        vid.loop = !still.matches;
+        vid.setAttribute('aria-label', `${t.dataset.title}: ${t.dataset.sub}`);
+        vid.src = src;
+        vid.play().catch(() => { /* blocked: the controls are there to start it */ });
+      } else img.src = t.dataset.full || '';
       cap.replaceChildren(document.createTextNode(t.dataset.title || ''), Object.assign(document.createElement('small'), { textContent: t.dataset.sub || '' }));
-      lb!.dataset.kind = t.dataset.kind;
     }
 
     function open(t: HTMLButtonElement) {
@@ -56,6 +76,7 @@ const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
 
     function shut() {
       if (!lb!.hasAttribute('data-open')) return;
+      stop();
       lb!.removeAttribute('data-open');
       lb!.inert = true;
       document.documentElement.classList.remove('is-locked');
@@ -71,34 +92,35 @@ const arrow = 'M2.5 8h11M9 3.5 13.5 8 9 12.5';
     close.addEventListener('click', shut);
     lb.querySelector('.lb__btn--prev')!.addEventListener('click', () => step(-1));
     lb.querySelector('.lb__btn--next')!.addEventListener('click', () => step(1));
-    lb.addEventListener('click', (e) => { if (e.target === lb) shut(); });
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target === media) shut(); });
     lb.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { e.preventDefault(); shut(); }
       else if (e.key === 'ArrowRight') step(1);
       else if (e.key === 'ArrowLeft') step(-1);
       else if (e.key === 'Tab') {
-        /* Keep focus on the three buttons */
-        const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-        const next = e.shiftKey ? (i <= 0 ? buttons.length - 1 : i - 1) : (i === buttons.length - 1 ? 0 : i + 1);
+        /* Keep focus on the close button, the video when there is one, and the two arrows */
+        const stops: HTMLElement[] = vid.hidden ? buttons : [buttons[0], vid, ...buttons.slice(1)];
+        const i = stops.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (i <= 0 ? stops.length - 1 : i - 1) : (i === stops.length - 1 ? 0 : i + 1);
         e.preventDefault();
-        buttons[next].focus();
+        stops[next].focus();
       }
     });
     // the page is leaving: never leave the page behind it locked
-    return () => document.documentElement.classList.remove('is-locked');
+    return () => { stop(); document.documentElement.classList.remove('is-locked'); };
   });
 </script>
 
 <style is:global>
-  .lb { position: fixed; z-index: 30; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 16px; padding: 72px 24px 28px; background: rgba(20, 19, 17, 0.94); color: #F7F4EE; opacity: 0; pointer-events: none; transition: opacity var(--jf-calm) var(--jf-ease); }
+  /* Above the header (34 to 36), which otherwise covers the close button on a phone */
+  .lb { position: fixed; z-index: 37; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 16px; padding: 72px 24px 28px; background: rgba(20, 19, 17, 0.94); color: #F7F4EE; opacity: 0; pointer-events: none; transition: opacity var(--jf-calm) var(--jf-ease); }
   .lb[data-open] { opacity: 1; pointer-events: auto; }
-  .lb__media { position: relative; height: 100%; max-width: 100%; aspect-ratio: 4 / 5; transform: scale(0.96); transition: transform var(--jf-calm) var(--jf-ease); }
+  .lb__media { container-type: size; display: grid; place-items: center; width: 100%; height: 100%; transform: scale(0.96); transition: transform var(--jf-calm) var(--jf-ease); }
   .lb[data-open] .lb__media { transform: none; }
-  .lb__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .lb__video { position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 12px; background: rgba(20, 19, 17, 0.45); text-align: center; font-size: 15px; }
-  .lb[data-kind="video"] .lb__video { display: grid; }
-  .lb__video i { display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--radius-full); background: var(--action, #C64B2B); }
-  .lb__video svg { width: 20px; height: 20px; margin-left: 4px; fill: #fff; }
+  /* As large as fits, in the photo's own shape (--ar is width over height) */
+  .lb__media :is(img, video) { display: block; width: min(100cqw, 100cqh * var(--ar, 0.8)); aspect-ratio: var(--ar, 0.8); object-fit: cover; }
+  .lb__media [hidden] { display: none; }
+  .lb__media video:focus-visible { outline: 2px solid #F7F4EE; outline-offset: 2px; }
   .lb__row { display: flex; align-items: center; gap: 20px; }
   .lb__cap { min-width: 240px; text-align: center; font-size: 16px; font-weight: 500; }
   .lb__cap small { display: block; font-size: 13px; font-weight: 400; opacity: 0.75; }

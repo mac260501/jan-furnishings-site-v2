@@ -1,12 +1,13 @@
 ---
 /**
  * 6. Recent installs. Filter chips (All, Photos, Videos), a grid of tiles that open in a lightbox
- * (ProductLightbox.astro). On a phone the tiles are a horizontal snap scroller. Video tiles are stills
- * with a play badge for now. The tiles open from the middle once the grid is in view.
+ * (ProductLightbox.astro). On a phone the tiles are a horizontal snap scroller. Video tiles show a still
+ * with a play badge; the video loads and plays in the lightbox. The filter is left out when a gallery has
+ * no videos. The tiles open from the middle once the grid is in view.
  * Ported from jf-product.css (.gl-chips, .gl) and the installs part of reference/product-pages/js/product.js.
  */
 import { Picture, getImage } from 'astro:assets';
-import { photo } from '../../content/media';
+import { photo, video } from '../../content/media';
 import { productUi } from '../../content/products/shared';
 import type { ProductContent } from '../../content/products';
 
@@ -14,6 +15,7 @@ interface Props { p: ProductContent }
 const { p } = Astro.props;
 const g = p.gallery;
 const ui = productUi.gallery;
+const hasVideos = g.tiles.some((t) => t.kind === 'video');
 /* A larger copy of each photo for the lightbox. */
 const full = await Promise.all(g.tiles.map((t) => getImage({ src: photo(t.photo), width: 1200, format: 'webp' })));
 ---
@@ -25,14 +27,15 @@ const full = await Promise.all(g.tiles.map((t) => getImage({ src: photo(t.photo)
         <span class="jf-label">{g.label}</span>
         <h2 class="jf-h1" style={`max-width: ${g.headingWidth}`}>{g.heading}</h2>
       </div>
-      <div class="gl-chips" role="group" aria-label={ui.chipsLabel}>
+      {hasVideos && <div class="gl-chips" role="group" aria-label={ui.chipsLabel}>
         {ui.chips.map((c, i) => <button type="button" class="gl-chip" data-filter={c.filter} aria-pressed={i === 0 ? 'true' : 'false'}>{c.label}</button>)}
-      </div>
+      </div>}
     </div>
     <div class="gl" data-rv data-gallery>
       {g.tiles.map((t, i) => (
         <button type="button" class:list={['gl__tile', { 'gl__tile--big': t.size === 'big', 'gl__tile--tall': t.size === 'tall' }]}
-          data-kind={t.kind} data-title={t.title} data-sub={t.sub} data-full={full[i].src} style={`--i: ${i}`}
+          data-kind={t.kind} data-title={t.title} data-sub={t.sub} data-full={full[i].src} data-video={t.video && video(t.video)}
+          data-ratio={(photo(t.photo).width / photo(t.photo).height).toFixed(4)} style={`--i: ${i}`}
           aria-label={`${t.title}: ${t.sub}. ${t.kind === 'video' ? ui.playVideo : ui.viewPhoto}`}>
           <Picture src={photo(t.photo)} alt="" draggable="false" loading="lazy" style={`object-position: ${t.position}`}
             widths={[400, 700, 1000, 1400]} sizes={t.size === 'big' ? '(max-width: 767px) 76vw, 50vw' : '(max-width: 767px) 76vw, 25vw'} formats={['avif', 'webp']} />
@@ -80,9 +83,11 @@ const full = await Promise.all(g.tiles.map((t) => getImage({ src: photo(t.photo)
   .gl__tag { position: absolute; z-index: 1; left: 10px; top: 10px; padding: 3px 8px; background: #F7F4EE; color: #55514A; font-size: 12px; line-height: 1.4; }
   .gl__tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--jf-ease); }
   .gl__tile:hover img { transform: scale(1.035); }
-  .gl__tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.62), rgba(20, 19, 17, 0) 42%); }
+  /* The reference faded 0.62 to 0 over 42% of the tile. Our own photos are pale at the bottom and the captions need
+     4.5:1, so the fade is deeper but only as tall as the caption. */
+  .gl__tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20, 19, 17, 0.7), rgba(20, 19, 17, 0.62) 60px, rgba(20, 19, 17, 0) 150px); }
   .gl__cap { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; display: grid; gap: 2px; font-size: 15px; font-weight: 500; }
-  .gl__cap small { font-size: 13px; font-weight: 400; opacity: 0.8; }
+  .gl__cap small { font-size: 13px; font-weight: 400; opacity: 0.9; }
   .gl__play { position: absolute; z-index: 1; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border-radius: var(--radius-full); background: rgba(20, 19, 17, 0.72); font-size: 13px; font-variant-numeric: tabular-nums; }
   .gl__play svg { width: 10px; height: 10px; fill: currentColor; }
   .gl__tile--big .gl__play { left: 50%; top: 50%; width: 72px; height: 72px; padding: 0; justify-content: center; transform: translate(-50%, -50%); transition: transform var(--jf-quick) var(--jf-ease), background-color var(--jf-quick) var(--jf-ease); }

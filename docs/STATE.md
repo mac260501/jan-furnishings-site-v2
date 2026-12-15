@@ -1,17 +1,16 @@
 # Project state and handover
 
 Read this after `CLAUDE.md` and before starting work. It records where the build stands, what was decided and why,
-the conventions the code relies on, and how work is checked. Last updated with the brochure
-work on `feature/brochures`.
+the conventions the code relies on, and how work is checked. Last updated after PRs #7 and #8
+were merged, at the start of the install photos.
 
 ## Where things are
 
 - Repo: this folder, `jan-furnishings-site-v2`, inside `~/Desktop/Jan Group/Jan Furnishings/Website/`. GitHub: `mac260501/jan-furnishings-site-v2`. Netlify builds `main` (`netlify.toml`: `npm run build`, publish `dist`, Node 22).
 - Owner: Mohammad (the user). Jan is the business owner who signs off copy, hours and prices.
 - Source files outside the repo, in `~/Desktop/Jan Group/Jan Furnishings/`: `Assets/` (original photos, `dubai-neighborhoods/` logos, `materials/` fabric close-ups), `jan-furnishings-handoff/` (the original handoff).
-- `main` has everything through PR #6 (`399f7e1`, merged 14 December 2026): the home page, the phone menu, the three product pages, the transitions brief (PR #5), and the contact-forms and header work (PR #6).
-- Branch `docs/brand-guide`, from `main` at `399f7e1`: the two-page brand summary, PR #7 open into `main` (Mohammad merges).
-- Branch `feature/brochures`, on top of `docs/brand-guide` (so merge PR #7 first): the catalogue flip books and downloads, and the brand kit builder. Pushed, PR open into `main` (Mohammad merges).
+- `main` has everything through PR #8 (`be50930`, merged 14 December 2026), including the brand summary (PR #7), and the catalogue flip books and brand kit builder (PR #8): the home page, the phone menu, the three product pages, the transitions brief (PR #5), and the contact-forms and header work (PR #6).
+- Branch `feature/install-photos`, from `main` at `be50930`: our own install photos and videos on the home and product pages. Built, checked and committed, PR open. Mohammad merges.
 
 ## Setup
 
@@ -48,8 +47,9 @@ npx astro check        # types only
 | `docs/PRODUCT-PAGES-BRIEF.md` (three product pages, 10 steps incl. a responsive pass) | Done. PR #4 merged |
 | `docs/TRANSITIONS-PAGES-BRIEF.md` (5 parts: heroes retimed, transitions, contact, partners, performance) | Done. PR #5 merged |
 | Contact forms to WhatsApp, header Contact button, contact details in booking sections, header contrasts with the background (Mohammad's request, no brief) | Done. PR #6 merged |
-| Brand and site summary, two pages, for other designers and AIs | Done, PR #7 open from `docs/brand-guide` |
-| Brand kit folder; catalogue flip books and full catalogue downloads (Mohammad's request, no brief) | Done, PR open from `feature/brochures` |
+| Brand and site summary, two pages, for other designers and AIs | Done. PR #7 merged |
+| Brand kit folder; catalogue flip books and full catalogue downloads (Mohammad's request, no brief) | Done. PR #8 merged |
+| Install photos and videos on the home and product pages (Mohammad's request, no brief) | Done, PR open from `feature/install-photos` |
 
 Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`, `/partners`. `/ar` is linked but 404.
 
@@ -167,7 +167,15 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 
 ## Next
 
-Mohammad to merge PR #7 (brand summary), then the brochures PR from `feature/brochures`.
+Mohammad to merge the install photos PR from `feature/install-photos`. How the photos and videos are set up:
+
+- Source: `Work Pictures/*/Edited` (outside the repo). ChatGPT cropped, straightened and brightened Jan's real photos; the picks were compared with the originals and nothing is redrawn. Files are `install-*.jpg` in `photos/installs/` with a copy in `src/assets/photos/installs/`. The six older install photos stay in `photos/installs/` only, no page uses them.
+- Videos: three silent clips, compressed, in `src/assets/videos/`, found with `video(key)` in `src/content/media.ts`. A video tile sets `video`, and its `photo` is a still from the clip (`install-video-*.jpg`). Nothing downloads until the tile is opened. With reduced motion a clip plays once and does not repeat.
+- Lightbox, changed from the reference: each photo is shown whole in its own shape (it was cropped to 4:5), and it sits above the header, which covered the close button on phones.
+- Tile fade, changed from the reference: deeper but only as tall as the caption, so captions on pale photos pass 4.5:1 (lowest measured 5.3:1).
+- Blinds gallery: no stock photos any more, and no filter because it has no videos.
+- Home: the installs heading and lead no longer say "homes", since the waterfront blind may be in an office.
+- Jan to confirm: that the curtains captioned as blackout are blackout, and whether the waterfront blind is in an office or a home.
 
 Told to Mohammad, for Jan's originals (not blocking): blinds 12 and 13 both name a fabric "Dalton Charcoal"; blinds 23 "Lohan Agean" is probably "Aegean"; curtains 23 ("Affordable Luxury"), 24 ("elevate") and blinds 64 ("premium") use words the brand avoids; curtains spell both "Grey" and "Gray", "Colors".
 

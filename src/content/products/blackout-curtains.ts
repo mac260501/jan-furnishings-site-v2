@@ -9,7 +9,7 @@ export const blackoutCurtains: ProductContent = {
   slug: 'blackout-curtains',
   name: 'Blackout curtains',
   theme: 'charcoal',
-  headerTheme: 'charcoal',
+  headerTheme: 'paper',
   // PLACEHOLDER (Jan to sign off): the reference has no page title. The description is the hero lead.
   meta: {
     title: 'Jan Furnishings | Blackout curtains in Dubai',

@@ -9,7 +9,7 @@ export const blackoutBlinds: ProductContent = {
   slug: 'blackout-blinds',
   name: 'Blackout blinds',
   theme: 'charcoal',
-  headerTheme: 'charcoal',
+  headerTheme: 'paper',
   // PLACEHOLDER (Jan to sign off): the reference has no page title. The description is the hero lead.
   meta: {
     title: 'Jan Furnishings | Blackout blinds in Dubai',
@@ -151,7 +151,6 @@ export const blackoutBlinds: ProductContent = {
       strip: true,
     },
   },
-  // PLACEHOLDER (own install photos needed): the three gallery photos are stock.
   gallery: {
     islandDark: true,
     label: 'Recent installs',
@@ -165,8 +164,6 @@ export const blackoutBlinds: ProductContent = {
         size: 'big',
         photo: 'roller-corner',
         position: '50% 40%',
-        placeholder: true,
-        tagged: true,
       },
       {
         kind: 'photo',
@@ -175,8 +172,6 @@ export const blackoutBlinds: ProductContent = {
         size: 'tall',
         photo: 'roller-bedroom',
         position: '40% 50%',
-        placeholder: true,
-        tagged: true,
       },
       {
         kind: 'photo',
@@ -185,8 +180,6 @@ export const blackoutBlinds: ProductContent = {
         size: 'tall',
         photo: 'blind-cat',
         position: '50% 35%',
-        placeholder: true,
-        tagged: true,
       },
     ],
   },

@@ -8,16 +8,16 @@
  * pull cord. On desktop the row wrapper is display: contents and the menu parts are hidden, so the
  * desktop header is exactly as before.
  *
- * The header follows the background (Mohammad's request, 14 December 2026): its theme is the theme of the
- * full-width band under it (the deepest one, and its data-header-theme if it has one, as the blackout heroes do),
- * found by an IntersectionObserver on a 1px line through the header, so nothing is measured while scrolling.
+ * The header contrasts with the background (Mohammad's request, 14 December 2026): its theme is the opposite of
+ * the full-width band under it (the deepest one), light over dark and dark over light, found by an
+ * IntersectionObserver on a 1px line through the header, so nothing is measured while scrolling.
  * Cards inside a band (the booking form, the calculator) do not count. Colours change over 220 ms and the two
  * logos cross-fade; with reduced motion the change is instant. While the phone menu is open the theme holds.
  */
 import { header, links, site, pageHref, servedPath } from '../../content/site';
 
 interface Props {
-  /** The header's theme at the top of the page (from then on it follows the band under it). */
+  /** The header's theme at the top of the page: the opposite of the band there (from then on the script keeps it so). */
   theme?: 'paper' | 'charcoal';
 }
 const { theme } = Astro.props;
@@ -91,19 +91,20 @@ const here = servedPath(Astro.url.pathname);
     head.dataset.theme = wanted;
   };
 
-  /* Follows the background: the theme of the full-width band under the header. Each page has its own bands. */
+  /* Contrasts with the background: the opposite theme of the full-width band under the header. Each page has its own bands. */
   if (head) onPage(() => {
     const LINE = 40; // a 1px line through the header at every size and state (desktop 16 to 80, compact 12 to 64, phones 12 to 68)
     const root = document.querySelector<HTMLElement>('.jf');
     if (!root) return;
     const under = new Set<HTMLElement>();
     let io: IntersectionObserver | null = null;
-    const bandTheme = (el: HTMLElement) => el.dataset.headerTheme || el.dataset.theme || '';
+    const bandTheme = (el: HTMLElement) => el.dataset.theme || '';
+    const contrast = (t: string) => (t === 'charcoal' ? 'paper' : t === 'paper' ? 'charcoal' : '');
     const pick = () => {
       const list = [...under];
       // the deepest band on the line: a section inside the page wrapper wins over the page itself
       const band = list.find((el) => !list.some((o) => o !== el && el.contains(o)));
-      wanted = band ? bandTheme(band) : bandTheme(root);
+      wanted = contrast(band ? bandTheme(band) : bandTheme(root)) || wanted;
       applyTheme();
     };
     const watch = () => {

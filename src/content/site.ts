@@ -545,7 +545,7 @@ export const island = {
 
 // ---------------------------------------------------------------------------------------------
 // Contact page (/contact). docs/TRANSITIONS-PAGES-BRIEF.md section 3, reference/pages/contact-*.html
-// PLACEHOLDER (Mohammad to sign off): all copy on this page is a draft.
+// Copy signed off by Mohammad (14 December 2026).
 // ---------------------------------------------------------------------------------------------
 
 export const contactPage = {
@@ -585,7 +585,7 @@ export const contactPage = {
 
 // ---------------------------------------------------------------------------------------------
 // Partner page (/partners). docs/TRANSITIONS-PAGES-BRIEF.md section 4, reference/pages/partners-*.html
-// PLACEHOLDER (Mohammad to sign off): all copy on this page is a draft.
+// Copy signed off by Mohammad (14 December 2026).
 // ---------------------------------------------------------------------------------------------
 
 // PLACEHOLDER (Mohammad: expected to become 10). The partner's share of each invoice, in percent. Every rate

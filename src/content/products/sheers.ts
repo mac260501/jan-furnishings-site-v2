@@ -9,7 +9,7 @@ export const sheers: ProductContent = {
   slug: 'sheers',
   name: 'Sheers',
   theme: 'paper',
-  headerTheme: 'paper',
+  headerTheme: 'charcoal',
   // PLACEHOLDER (Jan to sign off): the reference has no page title. The description is the hero lead.
   meta: {
     title: 'Jan Furnishings | Sheers in Dubai',

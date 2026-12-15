@@ -1,7 +1,8 @@
 /**
  * Resolves the photo and logo keys used in site.ts to imported assets, so every image goes through
  * Astro's image pipeline (responsive sizes, modern formats, explicit width and height).
- * Only files in src/assets/photos (copied from photos/) and src/assets/areas may be used.
+ * Only files in src/assets/photos (copied from photos/), src/assets/areas and src/assets/brochure (catalogue pages,
+ * made by tools/brochures/export.py) may be used.
  */
 import type { ImageMetadata } from 'astro';
 
@@ -17,7 +18,9 @@ function byName(files: Record<string, { default: ImageMetadata }>) {
   return out;
 }
 
+const brochureFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/brochure/*.jpg', { eager: true });
 const photos = byName(photoFiles);
+const brochureImages = byName(brochureFiles);
 const areaLogos = byName(areaFiles);
 
 export function photo(key: string): ImageMetadata {
@@ -29,5 +32,11 @@ export function photo(key: string): ImageMetadata {
 export function areaLogo(key: string): ImageMetadata {
   const img = areaLogos[key];
   if (!img) throw new Error(`Unknown area logo "${key}". Use a file from src/assets/areas.`);
+  return img;
+}
+
+export function brochureImage(key: string): ImageMetadata {
+  const img = brochureImages[key];
+  if (!img) throw new Error(`Unknown catalogue page "${key}". Add its number in tools/brochures/export.py and run it.`);
   return img;
 }

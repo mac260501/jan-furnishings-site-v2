@@ -1,8 +1,8 @@
 # Project state and handover
 
 Read this after `CLAUDE.md` and before starting work. It records where the build stands, what was decided and why,
-the conventions the code relies on, and how work is checked. Last updated after PR #6 (contact forms and header) was
-merged, at the start of the brand guide.
+the conventions the code relies on, and how work is checked. Last updated with the brochure
+work on `feature/brochures`.
 
 ## Where things are
 
@@ -10,7 +10,8 @@ merged, at the start of the brand guide.
 - Owner: Mohammad (the user). Jan is the business owner who signs off copy, hours and prices.
 - Source files outside the repo, in `~/Desktop/Jan Group/Jan Furnishings/`: `Assets/` (original photos, `dubai-neighborhoods/` logos, `materials/` fabric close-ups), `jan-furnishings-handoff/` (the original handoff).
 - `main` has everything through PR #6 (`399f7e1`, merged 14 December 2026): the home page, the phone menu, the three product pages, the transitions brief (PR #5), and the contact-forms and header work (PR #6).
-- Branch: `docs/brand-guide`, from `main` at `399f7e1`: a two-page brand and site summary for other designers and AIs, pushed, PR open into `main` (Mohammad merges).
+- Branch `docs/brand-guide`, from `main` at `399f7e1`: the two-page brand summary, PR #7 open into `main` (Mohammad merges).
+- Branch `feature/brochures`, on top of `docs/brand-guide` (so merge PR #7 first): the catalogue flip books and downloads, and the brand kit builder. Pushed, PR open into `main` (Mohammad merges).
 
 ## Setup
 
@@ -47,7 +48,8 @@ npx astro check        # types only
 | `docs/PRODUCT-PAGES-BRIEF.md` (three product pages, 10 steps incl. a responsive pass) | Done. PR #4 merged |
 | `docs/TRANSITIONS-PAGES-BRIEF.md` (5 parts: heroes retimed, transitions, contact, partners, performance) | Done. PR #5 merged |
 | Contact forms to WhatsApp, header Contact button, contact details in booking sections, header contrasts with the background (Mohammad's request, no brief) | Done. PR #6 merged |
-| Brand and site summary, two pages, for other designers and AIs | Done, PR open from `docs/brand-guide` |
+| Brand and site summary, two pages, for other designers and AIs | Done, PR #7 open from `docs/brand-guide` |
+| Brand kit folder; catalogue flip books and full catalogue downloads (Mohammad's request, no brief) | Done, PR open from `feature/brochures` |
 
 Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`, `/partners`. `/ar` is linked but 404.
 
@@ -114,6 +116,13 @@ Contact forms and header (Mohammad's request of 14 December 2026; beyond the ref
 
 - The accessory photos on the three product pages and the blackout blinds gallery photos no longer carry their placeholder flags or the visible "Placeholder" tag (Mohammad, 14 December 2026). The flags still work for any tile that needs them. The copy on `/contact` and `/partners` is signed off; the facts Jan must confirm there (hours, page titles, partner rate and terms) stay flagged.
 
+Catalogues and flip books (Mohammad's request of 14 December 2026; replaces the drawn 12-page book from the reference)
+- Jan's two catalogues (`Brochures/Jan-Furnishings-*-Catalogue.pdf`, outside the repo; he confirmed the rights to use them) feed the site through `python3 tools/brochures/export.py` (Ghostscript and sips, about two minutes): web PDFs in `public/catalogues/` (curtains 8 MB, blinds 18 MB; text kept, pictures at screen size, colours within about 2/255 of the originals), sample pages in `src/assets/brochure/`, and `catalogue-sizes.json`. Run it again when either PDF changes. The web PDFs live in git, so avoid needless re-exports.
+- Each product page has its own flip book (`src/content/products/brochure.ts`): sheers 10 pages (light filtering and both sheer ranges), blackout curtains 12 (neutral, grey, brown, colours), blackout blinds 12 (neutral, grey, blue, zebra). Whole spreads only, always an even number of pages. Alt text names every fabric on a page. Left out: curtains 23 and 24 and blinds 64, whose words the brand does not use (luxury, elevate, premium).
+- The link shows the file size, opens a new tab, and is never prefetched (`data-astro-prefetch="false"`; the touch prefetch in `page-transitions.ts` skips links with a `target`).
+- On phones the open book lies flat (the closed cover keeps its tilt): phones draw a tilted page at half sharpness and fabric names were unreadable.
+- Brand kit: `python3 tools/brand/kit.py` writes `Jan Furnishings/Brand kit/` and a zip beside it (summary, logos as SVG and PNG, IBM Plex Sans TTF, our own photos only).
+
 ## Architecture and conventions
 
 - Stack: Astro 7.4.13 (static), React 19 islands only where state is needed (`BookingForm`, `FloatingIsland`, `InstallsRing`, all `client:idle`), Tailwind 4 without preflight (so `[hidden]` needs `display: none` where a class sets `display`), TypeScript.
@@ -147,7 +156,7 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 - Heavy heroes (`room.frag`, `sheer.frag`), measured at the end of the product brief on a 390×844 phone profile, CPU 4× slower: about 30 draws a second on an Apple M3 GPU, settling at 80% resolution; with software WebGL, the 40% floor at about 11 a second. At 1440 the curtains hero is GPU-bound at 16–22 draws a second on this machine (the reference too). Part 5 is where this gets worked on; the brief says not to change the shaders.
 - Hero LCP: before part 1 it was about 5.9 s (the words waited for the cloth). Part 1 shows the words 0.3 s after the page shows; LCP has not been re-measured since. Do it in part 5.
 - Desktop header compacts on scroll with layout properties: a small layout shift (CLS 0.0087) while scrolling. Pre-existing, from the home page; not changed.
-- Placeholders (all flagged in `src/content/`): video tiles (stills), the 12 brochure pages and the brochure PDF link, page titles and descriptions, the stock "What it is like" photos, the WhatsApp number (`#whatsapp`), the area logos' permission, the `/ar` route, booking and partner sign-up delivery, and from parts 3 and 4 the phone number, email, hours, partner rate and the partner terms listed in the transitions brief (all flagged in `site.ts`).
+- Placeholders (all flagged in `src/content/`): video tiles (stills), page titles and descriptions, the stock "What it is like" photos, the WhatsApp number (`#whatsapp`), the area logos' permission, the `/ar` route, booking and partner sign-up delivery, and from parts 3 and 4 the phone number, email, hours, partner rate and the partner terms listed in the transitions brief (all flagged in `site.ts`).
 
 ## Brand summary
 
@@ -158,6 +167,8 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 
 ## Next
 
-Mohammad to review and merge the brand summary PR from `docs/brand-guide`.
+Mohammad to merge PR #7 (brand summary), then the brochures PR from `feature/brochures`.
+
+Told to Mohammad, for Jan's originals (not blocking): blinds 12 and 13 both name a fabric "Dalton Charcoal"; blinds 23 "Lohan Agean" is probably "Aegean"; curtains 23 ("Affordable Luxury"), 24 ("elevate") and blinds 64 ("premium") use words the brand avoids; curtains spell both "Grey" and "Gray", "Colors".
 
 Still open from before: the email address, hours, page titles, partner rate and terms (placeholders in `site.ts`, for Jan).

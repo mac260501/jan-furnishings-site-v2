@@ -244,8 +244,8 @@ export const how = {
       title: 'We fit',
       text: 'We install everything in a single day, normally the same week.',
       photo: {
-        src: 'install-living',
-        alt: 'Sheer and blackout curtains fitted in a living room',
+        src: 'install-fitter',
+        alt: 'A fitter on a ladder hanging sheers and grey curtains in a living room',
         caption: 'Recent install, Dubai',
       },
     },
@@ -328,20 +328,19 @@ export const pricing = {
 
 export const installs = {
   label: 'Recent installs',
-  heading: 'Our own work, in Dubai homes.',
-  lead: 'Every photo here is a home we fitted. Drag to look around.',
+  heading: 'Our own work, in Dubai.',
+  lead: 'Every photo here is our own work. Drag to look around.',
   carouselLabel: 'Recent installs: 6 photos, described below',
   prevLabel: 'Previous install',
   nextLabel: 'Next install',
-  // PLACEHOLDER (Jan to confirm): captions were guessed from the photos.
   // px and py are the focal point used to crop each photo into its card.
   photos: [
-    { src: 'install-living', px: 0.36, py: 0.5, title: 'Living room', text: 'Sheers and blackout curtains' },
-    { src: 'install-doors', px: 0.5, py: 0.5, title: 'Sliding doors', text: 'Sheers and blackout curtains' },
-    { src: 'install-dining', px: 0.72, py: 0.5, title: 'Dining room', text: 'Sheers and blackout curtains' },
-    { src: 'install-corner', px: 0.5, py: 0.5, title: 'Corner window', text: 'Sheers and blackout curtains' },
-    { src: 'install-blackout-closed', px: 0.5, py: 0.5, title: 'Bedroom', text: 'Blackout curtains, closed' },
-    { src: 'install-sheer', px: 0.5, py: 0.5, title: 'Full-height window', text: 'Sheers and blackout curtains' },
+    { src: 'install-lounge-closed', px: 0.5, py: 0.5, title: 'Double-height lounge', text: 'Blackout curtains, closed' },
+    { src: 'install-wave-sheers', px: 0.35, py: 0.5, title: 'Living room', text: 'Sheers across the full wall' },
+    { src: 'install-ivory-glow', px: 0.5, py: 0.5, title: 'Ivory curtains', text: 'Blackout curtains, closed' },
+    { src: 'install-waterfront-blind', px: 0.5, py: 0.5, title: 'Waterfront view', text: 'Roller blind, half lowered' },
+    { src: 'install-green-bedroom', px: 0.4, py: 0.5, title: 'Bedroom', text: 'Sheers behind grey curtains' },
+    { src: 'install-neutral-lounge', px: 0.48, py: 0.5, title: 'Lounge', text: 'Sheers behind taupe curtains' },
   ],
 } as const;
 

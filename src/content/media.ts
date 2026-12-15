@@ -18,6 +18,7 @@ function byName(files: Record<string, { default: ImageMetadata }>) {
   return out;
 }
 
+const videoFiles = import.meta.glob<string>('../assets/videos/*.mp4', { eager: true, query: '?url', import: 'default' });
 const brochureFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/brochure/*.jpg', { eager: true });
 const photos = byName(photoFiles);
 const brochureImages = byName(brochureFiles);
@@ -27,6 +28,13 @@ export function photo(key: string): ImageMetadata {
   const img = photos[key];
   if (!img) throw new Error(`Unknown photo "${key}". Use a file from src/assets/photos.`);
   return img;
+}
+
+/** The address of an install video in src/assets/videos (silent, compressed copies of Jan's own clips). */
+export function video(key: string): string {
+  const url = videoFiles[`../assets/videos/${key}.mp4`];
+  if (!url) throw new Error(`Unknown video "${key}". Use a file from src/assets/videos.`);
+  return url;
 }
 
 export function areaLogo(key: string): ImageMetadata {

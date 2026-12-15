@@ -18,11 +18,9 @@ export const productUi = {
     viewPhoto: 'View photo',
   },
   lightbox: {
-    label: 'Install photo',
+    label: 'Recent installs',
     close: 'Close',
     prev: 'Previous',
     next: 'Next',
-    // PLACEHOLDER (video files needed): shown in the lightbox in place of a video.
-    video: 'Video goes here',
   },
 } as const;

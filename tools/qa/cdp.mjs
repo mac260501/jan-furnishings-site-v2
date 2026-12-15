@@ -1,4 +1,4 @@
-// node cdp.mjs <url> <w> <h> <evalFile|-> [--shot out.png] [--wait ms] [--reduce] [--full] [--mobile] [--trace out.json]
+// node cdp.mjs <url> <w> <h> <evalFile|-> [--shot out.png] [--wait ms] [--reduce] [--full] [--mobile] [--trace out.json] [--print]
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os'; import { join } from 'node:path';
@@ -34,6 +34,7 @@ await s('Emulation.setDeviceMetricsOverride', { width: +W, height: +H, deviceSca
 if (opt('--cpu')) await s('Emulation.setCPUThrottlingRate', { rate: +opt('--cpu') });
 if (+W < 768) await s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 if (reduce) await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+if (a.includes('--print')) await s('Emulation.setEmulatedMedia', { media: 'print' });
 const pre = opt('--pre'); if (pre) await s('Page.addScriptToEvaluateOnNewDocument', { source: readFileSync(pre, 'utf8') });
 if (a.includes('--slow')) { await s('Network.enable'); await s('Network.emulateNetworkConditions', { offline: false, latency: 562.5, downloadThroughput: 188743, uploadThroughput: 86400 }); }
 if (a.includes('--nojs')) await s('Emulation.setScriptExecutionDisabled', { value: true });

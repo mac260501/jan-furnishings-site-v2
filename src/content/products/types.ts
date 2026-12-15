@@ -29,8 +29,10 @@ export interface ProductContent {
   /** Route, without slashes: /<slug>. Also names the posters and style stills. */
   slug: string;
   name: string;
-  /** Page base and header themes. */
+  /** Page base theme. */
   theme: Theme;
+  /** The header's theme at the top of the page: the opposite of the hero's, for contrast (it then keeps contrasting
+   *  with whatever band is under it as the page scrolls). */
   headerTheme: Theme;
 
   meta: {

@@ -7,14 +7,16 @@
  * least 7 digits). Errors are inline, with an icon and a sentence.
  * One folded row holds the optional fields: products (chips, "Other" opens a text field), area, notes.
  * The button reads "Book a visit" until a day is picked, then "Book Tue 1 Dec, morning".
- * After sending, the card shows a thank-you and a summary. A picked day is a request, confirmed on
- * WhatsApp, never a booking. Everything leaves through submitBooking() in src/lib/booking.ts.
+ * Sending opens WhatsApp to us with the request written out (submitBooking() in src/lib/booking.ts, the one
+ * place anything leaves the page), straight from the submit so the browser does not block it. The card then
+ * shows a thank-you, a summary and a link to open WhatsApp by hand. A picked day is a request, confirmed on
+ * WhatsApp, never a booking.
  *
  * Dates depend on the visitor's clock, so the day buttons and calendar fill in once the island runs;
  * the server renders empty placeholders of the same size so nothing shifts.
  */
 import { useEffect, useRef, useState } from 'react';
-import { submitBooking, type TimeOfDay } from '../../lib/booking';
+import { submitBooking, type BookingWords, type TimeOfDay } from '../../lib/booking';
 import { fromIso, getDay, onDay, onOpenCalendar, setDay } from '../../lib/visit-day';
 
 interface Copy {
@@ -28,8 +30,8 @@ interface Copy {
     button: string; optional: string; interest: string; chips: readonly string[]; otherPlaceholder: string; otherLabel: string;
     area: { label: string; placeholder: string }; notes: { label: string; placeholder: string };
   };
-  send: string; fine: string; sendError: string;
-  done: { thanks: string; back: string; rows: { when: string; interest: string; area: string; notes: string } };
+  send: string; fine: string; whatsapp: BookingWords;
+  done: { thanks: string; ready: string; open: string; again: string; back: string; rows: { when: string; interest: string; area: string; notes: string } };
 }
 
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -75,9 +77,7 @@ export default function BookingForm({ copy }: { copy: Copy }) {
   const [tel, setTel] = useState('');
   const [errName, setErrName] = useState(false);
   const [errTel, setErrTel] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [done, setDone] = useState<null | { thanks: string; msg: string; rows: [string, string][] }>(null);
+  const [done, setDone] = useState<null | { thanks: string; msg: string; rows: [string, string][]; url: string; opened: boolean }>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const thanksRef = useRef<HTMLHeadingElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
@@ -156,35 +156,26 @@ export default function BookingForm({ copy }: { copy: Copy }) {
     if (v === 'Other' && on) setTimeout(() => otherRef.current?.focus({ preventScroll: true }), 200);
   }
 
-  async function onSubmit(e: { preventDefault(): void }) {
+  function onSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
-    if (busy) return; /* one request at a time */
     const n = name.trim().length < copy.name.min;
     const t = tel.replace(/\D/g, '').length < copy.tel.minDigits;
     setErrName(n); setErrTel(t);
     if (n || t) { (n ? nameRef : telRef).current?.focus(); return; }
-    setBusy(true); setFailed(false);
     const interests = copy.more.chips.filter((c) => chips.includes(c)).map((c) => (c === 'Other' ? other.trim() || 'Other' : c));
-    const result = await submitBooking({
+    // WhatsApp opens here, in the submit itself: anything awaited first and the browser would block the new tab
+    const { opened, url } = submitBooking({
       day: picked ? iso(picked) : null,
       dayLabel: picked ? dayText(picked) : null,
       time: (slot || null) as TimeOfDay | null,
+      timeHours: copy.slots.find((x) => x.value === slot)?.hours ?? null,
       name: name.trim(), whatsapp: tel.trim(), interests, area: area.trim(), notes: notes.trim(),
-      sentAt: new Date().toISOString(),
-    });
-    setBusy(false);
-    if (!result.ok) { setFailed(true); return; }
+    }, copy.whatsapp);
     const rows: [string, string][] = ([
       [copy.done.rows.when, when], [copy.done.rows.interest, interests.join(', ')],
       [copy.done.rows.area, area.trim()], [copy.done.rows.notes, notes.trim()],
     ] as [string, string][]).filter((r) => r[1]);
-    setDone({
-      thanks: `Thank you, ${name.trim().split(/\s+/)[0]}.`,
-      msg: picked
-        ? `Your visit is requested for ${when}. We will confirm it on WhatsApp at ${tel.trim()}.`
-        : `We will message ${tel.trim()} on WhatsApp to agree a time for your visit.`,
-      rows,
-    });
+    setDone({ thanks: `Thank you, ${name.trim().split(/\s+/)[0]}.`, msg: copy.done.ready, rows, url, opened });
   }
 
   /* Calendar for the viewed month */
@@ -312,11 +303,9 @@ export default function BookingForm({ copy }: { copy: Copy }) {
           </div>
         </div>
 
-        <button type="submit" ref={sendRef} className={`jf-btn jf-btn--primary jf-btn--block bk__send${busy ? ' is-busy' : ''}`} aria-busy={busy || undefined}
-          disabled={!today} aria-disabled={busy || undefined}>
+        <button type="submit" ref={sendRef} className="jf-btn jf-btn--primary jf-btn--block bk__send" disabled={!today}>
           <span key={`s${sendPop}`} className={`bk__send-label${sendPop ? ' is-pop' : ''}`}>{sendLabel}</span> <Arrow className="jf-btn__arrow" /><span className="jf-btn__spinner" aria-hidden="true" />
         </button>
-        {failed && <p className="bk__fail jf-field__error" role="alert"><ErrorIcon />{copy.sendError}</p>}
         <p className="bk__fine">{copy.fine}</p>
       </div>
 
@@ -325,6 +314,7 @@ export default function BookingForm({ copy }: { copy: Copy }) {
         <h3 className="bk__thanks" ref={thanksRef} tabIndex={-1}>{done ? done.thanks : copy.done.thanks}</h3>
         <p className="bk__msg">{done?.msg}</p>
         <dl className="bk__sum">{done?.rows.map(([k, v]) => (<div key={k} style={{ display: 'contents' }}><dt>{k}</dt><dd>{v}</dd></div>))}</dl>
+        {done && <a className="jf-link bk__wa" href={done.url} target="_blank" rel="noopener">{done.opened ? copy.done.again : copy.done.open} <Arrow className="jf-link__arrow" /></a>}
         <button type="button" className="jf-link bk__back" onClick={() => { backFocus.current = true; setDone(null); }}>{copy.done.back}</button>
       </div>
     </form>

@@ -97,6 +97,7 @@
 .bk__sum { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; margin: 4px 0; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px; }
 .bk__sum dt { color: var(--ink-muted); }
 .bk__sum dd { margin: 0; }
+.bk__wa { justify-self: start; }
 .bk__back { justify-self: start; background: none; border: 0; padding: 0 0 2px; font: 500 15px/1.4 var(--font-sans); cursor: pointer; }
 
 /* Step 1: the day comes first */

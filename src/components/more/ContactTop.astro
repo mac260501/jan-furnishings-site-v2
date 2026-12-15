@@ -1,15 +1,15 @@
 ---
 /**
  * Contact page, top section. The booking section moved to the head of the page: charcoal, with the booking
- * form on its paper card (the same BookingForm island as the booking section, unchanged). Left: label, h1,
+ * form on its paper card (the same BookingForm island as the booking section). Left: label, h1,
  * lead, the three contact rows, the Dubai clock line and the hours. On phones: heading, a WhatsApp link,
  * the form, then the rows, clock and hours.
  *
- * The clock: the time in Dubai and whether anyone is answering, refreshed every 20 s. Opening and closing
- * hours are data attributes from src/content/site.ts. With no script the line is a static sentence.
+ * The rows, clock and hours are ContactWays, shared with the booking sections.
  * Ported from reference/pages/assets/jf-more.css (.cx-*) and reference/pages/js/more.js.
  */
 import Arrow from '../shared/Arrow.astro';
+import ContactWays from './ContactWays.astro';
 import BookingForm from '../islands/BookingForm';
 import { booking, contactPage as c } from '../../content/site';
 import '../../styles/booking.css';
@@ -24,20 +24,7 @@ import '../../styles/more.css';
         <h1 class="jf-display mr-title" style="max-width: 11ch">{c.heading}</h1>
         <p class="jf-lead">{c.lead}</p>
         <a class="jf-link cx-quick" href={c.quick.href} target="_blank" rel="noopener">{c.quick.label} <Arrow class="jf-link__arrow" /></a>
-        <ul class="cx-ways">
-          {c.ways.map((w) => (
-            <li>
-              <a class="cx-way" href={w.href} {...('external' in w ? { target: '_blank', rel: 'noopener' } : {})}>
-                <span class="cx-way__k">{w.key}</span><span class="cx-way__v">{w.value}</span><span class="cx-way__go"><Arrow /></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p class="cx-now" data-clock data-open={c.hours.open} data-shut={c.hours.shut}
-          data-before={c.clock.before} data-after={c.clock.after} data-now={c.clock.now} data-from={c.clock.from} data-tomorrow={c.clock.tomorrow}>
-          <span class="cx-now__dot" aria-hidden="true"></span><span class="cx-now__line">{c.hours.still}</span>
-        </p>
-        <p class="cx-where">{c.hours.line}</p>
+        <ContactWays />
       </div>
       <div class="bk-card" data-rv>
         <BookingForm client:idle copy={booking} />
@@ -48,68 +35,13 @@ import '../../styles/more.css';
 
 <script>
   import '../../scripts/reveal';
-  import { onPage } from '../../scripts/page';
-
-  onPage(() => {
-    const now = document.querySelector<HTMLElement>('.cx-now[data-clock]');
-    const line = now?.querySelector<HTMLElement>('.cx-now__line');
-    if (!now || !line) return;
-    const d = now.dataset;
-    const from = Number(d.open), to = Number(d.shut);
-    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', hour: 'numeric', minute: '2-digit', hour12: false });
-    const hour = (h: number) => `${h % 12 || 12}${h < 12 ? ' am' : ' pm'}`;
-
-    /* Built once: "It is <b>2:10 pm</b> in Dubai. <span>We are answering now.</span>" */
-    const time = document.createElement('b');
-    const say = document.createElement('span');
-    say.className = 'cx-now__say';
-    line.replaceChildren(d.before ?? '', time, d.after ?? '', say);
-
-    const tick = () => {
-      const parts = fmt.formatToParts(new Date());
-      const h = Number(parts.find((p) => p.type === 'hour')?.value) % 24;
-      const m = parts.find((p) => p.type === 'minute')?.value ?? '00';
-      const open = h >= from && h < to;
-      time.textContent = `${h % 12 || 12}:${m}${h < 12 ? ' am' : ' pm'}`;
-      say.textContent = open ? d.now! : `${d.from}${hour(from)}${h >= to ? d.tomorrow : ''}.`;
-      now.classList.toggle('is-open', open);
-    };
-    tick();
-    const timer = setInterval(tick, 20000);
-    return () => clearInterval(timer);
-  });
 </script>
 
 <style is:global>
-  .cx-ways { display: grid; margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-  .cx-way { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 68px; padding: 10px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-  .cx-way__k { font-size: 14px; line-height: 1.3; color: var(--ink-muted); }
-  .cx-way__v { font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .cx-way__go { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line-strong); border-radius: var(--radius-full); transition: background-color var(--jf-quick) var(--jf-ease), border-color var(--jf-quick) var(--jf-ease), color var(--jf-quick) var(--jf-ease), transform var(--jf-quick) var(--jf-ease); }
-  .cx-way__go svg { width: 16px; height: 16px; }
-  .cx-way:hover .cx-way__go { border-color: var(--ink); background: var(--ink); color: var(--bg); transform: translateX(3px); }
-  .cx-way:active .cx-way__go { transform: translateX(3px) scale(0.94); }
-  .cx-way:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
-  .cx-now { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
-  .cx-now__dot { flex: none; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--line-strong); transform: translateY(-1px); transition: background-color var(--jf-calm) var(--jf-ease); }
-  .cx-now.is-open .cx-now__dot { background: var(--gold); }
-  .cx-now b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .cx-where { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
   .cx-quick { display: none; }
 
   @media (max-width: 767.98px) {
     /* above the booking section's own rule for links in this column (order 3) */
     .mr-top .bk-sec__text > .cx-quick { display: inline-flex; order: 0; align-self: flex-start; }
-    .cx-ways { order: 2; margin: 0; }
-    .cx-now { order: 3; margin: 0; }
-    .cx-where { order: 4; }
-    .cx-way { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; min-height: 76px; }
-    .cx-way__k { grid-column: 1; }
-    .cx-way__v { grid-column: 1; font-size: 19px; }
-    .cx-way__go { grid-column: 2; grid-row: 1 / span 2; width: 44px; height: 44px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cx-way__go { transition-duration: 0.01ms !important; }
   }
 </style>

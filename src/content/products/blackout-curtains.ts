@@ -9,7 +9,7 @@ export const blackoutCurtains: ProductContent = {
   slug: 'blackout-curtains',
   name: 'Blackout curtains',
   theme: 'charcoal',
-  headerTheme: 'charcoal',
+  headerTheme: 'paper',
   // PLACEHOLDER (Jan to sign off): the reference has no page title. The description is the hero lead.
   meta: {
     title: 'Jan Furnishings | Blackout curtains in Dubai',
@@ -109,7 +109,6 @@ export const blackoutCurtains: ProductContent = {
       },
     ],
   },
-  // PLACEHOLDER (real photos needed): accessory photos are another company's product photos.
   accessories: {
     theme: 'paper',
     islandDark: false,
@@ -125,7 +124,6 @@ export const blackoutCurtains: ProductContent = {
         fit: false,
         title: 'Tie-backs',
         text: 'Hold the curtains clear of the window during the day.',
-        placeholder: true,
       },
       {
         photo: 'acc-rods',
@@ -134,7 +132,6 @@ export const blackoutCurtains: ProductContent = {
         fit: false,
         title: 'Draw rods',
         text: 'A slim rod on the leading edge, so you move the curtain without handling the fabric.',
-        placeholder: true,
       },
       {
         photo: 'acc-velcro',
@@ -143,7 +140,6 @@ export const blackoutCurtains: ProductContent = {
         fit: false,
         title: 'Velcro fixing',
         text: 'Lets a curtain come off for washing and go back on in a minute.',
-        placeholder: true,
       },
       {
         photo: 'acc-pelmet',
@@ -152,7 +148,6 @@ export const blackoutCurtains: ProductContent = {
         fit: false,
         title: 'Pelmet box',
         text: 'A fabric-covered box over the track. It hides the fittings and stops light escaping at the top.',
-        placeholder: true,
       },
       {
         photo: 'acc-cord',
@@ -161,7 +156,6 @@ export const blackoutCurtains: ProductContent = {
         fit: false,
         title: 'Pull-cord tracks',
         text: 'Open and close by cord. Good for heavy curtains and windows that are hard to reach.',
-        placeholder: true,
       },
       {
         photo: 'acc-curved',
@@ -170,7 +164,6 @@ export const blackoutCurtains: ProductContent = {
         fit: false,
         title: 'Curved tracks',
         text: 'Bent to follow a bay window or a corner, so one curtain runs the whole way round.',
-        placeholder: true,
       },
       {
         photo: 'acc-poles',
@@ -179,7 +172,6 @@ export const blackoutCurtains: ProductContent = {
         fit: true,
         title: 'Eyelet poles and end caps',
         text: 'Poles for eyelet curtains, with a choice of end caps to match the room.',
-        placeholder: true,
       },
     ],
     note: {

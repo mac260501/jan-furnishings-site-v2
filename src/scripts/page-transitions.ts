@@ -174,7 +174,8 @@ if (el) {
     if (!a) return;
     if (!reduce.matches) warm();
     // touch has no hover: fetch the page as the finger lands
-    if (e.type === 'touchstart') {
+    // (not files that open in a new tab, such as the catalogue PDFs)
+    if (e.type === 'touchstart' && !(a as HTMLAnchorElement).target) {
       const href = (a as HTMLAnchorElement).href;
       if (new URL(href, location.href).origin === location.origin) prefetch(href);
     }

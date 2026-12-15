@@ -57,7 +57,7 @@ const ogUrl = new URL(`/${p.slug}`, Astro.site);
     <ProductStyles p={p} />
     <ProductAccessories p={p} />
     <ProductGallery p={p} />
-    <ProductBrochure />
+    <ProductBrochure p={p} />
     <ProductPairing p={p} />
     <div data-theme="paper" style="background: var(--bg); color: var(--ink)">
       <Questions items={p.questions} />

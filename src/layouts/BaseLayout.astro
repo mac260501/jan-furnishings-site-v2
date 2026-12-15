@@ -15,7 +15,9 @@ import Header from '../components/sections/Header.astro';
 import TransitionLayer from '../components/TransitionLayer.astro';
 import plexRegular from '../assets/fonts/IBMPlexSans-Regular.woff2?url';
 import plexMedium from '../assets/fonts/IBMPlexSans-Medium.woff2?url';
-import { site, servedPath } from '../content/site';
+import { getImage } from 'astro:assets';
+import { photo } from '../content/media';
+import { share, site, servedPath } from '../content/site';
 
 interface Props {
   title?: string;
@@ -27,11 +29,19 @@ interface Props {
   /** The header's theme at the top of the page, the opposite of the band there; left out where that is the
    *  opposite of the page theme. As the page scrolls it keeps contrasting with the band under it (Header.astro). */
   headerTheme?: 'paper' | 'charcoal';
+  /** The picture in link previews: a photo key and what it shows. The site's own (share in site.ts) when left out. */
+  sharePhoto?: { src: string; alt: string };
+  /** Keeps the page out of search engines (the 404 page) */
+  noindex?: boolean;
 }
 
-const { title = site.title, description = site.description, theme = 'paper', kind = 'home', headerTheme } = Astro.props;
+const { title = site.title, description = site.description, theme = 'paper', kind = 'home', headerTheme, sharePhoto = share, noindex = false } = Astro.props;
 // Pages are served without a trailing slash or extension (/sheers), so the canonical is written that way too.
 const canonical = new URL(servedPath(Astro.url.pathname), Astro.site);
+// Netlify names the kind of build in CONTEXT: only the live site (and a local build, which has none) may be indexed.
+const preview = !['production', undefined].includes(process.env.CONTEXT);
+// Link previews: 1200 by 630, the shape WhatsApp, Facebook and LinkedIn show whole
+const og = await getImage({ src: photo(sharePhoto.src), width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 ---
 
 <!doctype html>
@@ -41,10 +51,23 @@ const canonical = new URL(servedPath(Astro.url.pathname), Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex || preview ? <meta name="robots" content="noindex" /> : null}
+    {noindex ? null : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {noindex ? null : <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={new URL(og.src, Astro.site)} />
+    <meta property="og:image:width" content={String(og.attributes.width)} />
+    <meta property="og:image:height" content={String(og.attributes.height)} />
+    <meta property="og:image:alt" content={sharePhoto.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f7f4ee" />
     {/* PLACEHOLDER (not designed): favicon is the brand app icon until a favicon is signed off. */}
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={plexRegular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={plexMedium} as="font" type="font/woff2" crossorigin />
     <slot name="head" />

@@ -1,0 +1,32 @@
+---
+/**
+ * The privacy page, /privacy. Linked from the footer. No reference has this page: it is built only from parts the
+ * contact and partner pages have (the charcoal top section, the two-column points and the two buttons).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PartnerWhy from '../components/more/PartnerWhy.astro';
+import Footer from '../components/sections/Footer.astro';
+import Arrow from '../components/shared/Arrow.astro';
+import { privacyPage as p } from '../content/site';
+import '../styles/more.css';
+---
+
+<BaseLayout title={p.title} description={p.description} kind="mr" headerTheme="paper">
+  <main id="main" tabindex="-1">
+    <section class="mr-top" data-theme="charcoal">
+      <div class="jf-wrap">
+        <div class="mr-head">
+          <span class="jf-label">{p.label}</span>
+          <h1 class="jf-display mr-title">{p.heading}</h1>
+          <p class="jf-lead">{p.lead}</p>
+          <div class="jf-row">
+            <a class="jf-btn jf-btn--primary" href={p.whatsapp.href}>{p.whatsapp.label} <Arrow class="jf-btn__arrow" /></a>
+            <a class="jf-btn jf-btn--secondary" href={p.email.href}>{p.email.label}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="mr-end"><PartnerWhy heading={p.points.heading} lead={p.points.lead} points={p.points.items} /></div>
+  </main>
+  <Footer slot="footer" />
+</BaseLayout>

@@ -25,6 +25,12 @@ export const site = {
     'Custom sheers, blackout curtains and blackout blinds for homes in Dubai. Measured, made and fitted, with an honest price range before anyone visits.',
 } as const;
 
+/** The picture in link previews (WhatsApp, Facebook, LinkedIn) of every page without its own: our own install photo. */
+export const share = {
+  src: 'install-window-wall', // at least 1200 px wide: a smaller photo is not enlarged, and the crop changes shape
+  alt: 'White sheers drawn across a full wall of windows',
+} as const;
+
 /** Section anchors on the home page. */
 export const anchors = {
   how: '#how-it-works',
@@ -44,18 +50,19 @@ export const phone = {
   digits: '971508806292',
 } as const;
 
-// PLACEHOLDER (the address on the new domain): the email in the transitions brief's reference.
-export const email = 'info@thejanfurniture.com';
+// Confirmed by Mohammad (14 December 2026). Every email link and every place that shows the address reads from it.
+export const email = 'janfurniture.ae@gmail.com';
 
 export const links = {
   home: '/',
-  // PLACEHOLDER (not built yet): the partner page and Arabic get their own handoff.
   sheers: '/sheers',
   blackoutCurtains: '/blackout-curtains',
   blackoutBlinds: '/blackout-blinds',
   contact: '/contact',
   partners: '/partners',
-  arabic: '/ar',
+  privacy: '/privacy',
+  /** Served by Netlify for any address that does not exist */
+  notFound: '/404',
   whatsapp: `https://wa.me/${phone.digits}`,
   call: `tel:+${phone.digits}`,
   email: `mailto:${email}`,
@@ -64,9 +71,9 @@ export const links = {
 /** Sections that only the home page has. On any other page, links to them go to the home page. */
 const homeOnly: readonly string[] = [anchors.how, anchors.pricing, anchors.installs];
 /** Pages with no questions of their own: their Questions links go to the home page's. */
-const noQuestions: readonly string[] = [links.contact];
+const noQuestions: readonly string[] = [links.contact, links.privacy, links.notFound];
 /** Pages with no booking form: their "Book a visit" links go to the contact page, which opens on the form. */
-const noBooking: readonly string[] = [links.partners];
+const noBooking: readonly string[] = [links.partners, links.privacy, links.notFound];
 
 /** A page's path as it is served: no extension, no trailing slash, the home page as "/". */
 export function servedPath(pathname: string): string {
@@ -108,7 +115,7 @@ export const header = {
   contact: { label: 'Contact', href: links.contact },
   menuLabel: 'Menu',
   closeMenuLabel: 'Close menu',
-  /** The phone menu (docs/MENU-BRIEF.md): the three products, the page sections, then WhatsApp and language. */
+  /** The phone menu (docs/MENU-BRIEF.md): the three products, the page sections, then WhatsApp. */
   menu: {
     big: [
       { label: 'Sheers', href: links.sheers },
@@ -123,10 +130,6 @@ export const header = {
       { label: 'Contact', href: links.contact },
     ],
     whatsapp: { label: 'Message us on WhatsApp', href: links.whatsapp },
-    languages: [
-      { label: 'English', href: links.home, current: true },
-      { label: 'العربية', href: links.arabic, lang: 'ar' },
-    ],
   },
 } as const;
 
@@ -139,7 +142,7 @@ export const hero = {
   headline: 'Curtains and blinds, made simple.',
   primary: { label: 'Book a visit', href: anchors.book },
   secondary: { label: 'See the price range', href: anchors.pricing },
-  // PLACEHOLDER (licence or replacement needed): hero photos are from photos/placeholder-stock/.
+  // Photos from photos/placeholder-stock/. Mohammad confirmed on 15 December 2026 that we may use them.
   panes: [
     {
       num: '01',
@@ -185,9 +188,8 @@ export const areas = {
   listLabel: 'Areas of Dubai we have fitted homes in',
   /** Seconds for one full loop of the marquee. */
   loop: 84,
-  // Logos supplied by Mohammad (src/assets/areas). PLACEHOLDER (permission): SOURCES.txt notes that
-  // commercial-use permission from the developers has not been verified. If it is refused, switch to
-  // the names-only strip in reference/alternatives/Areas.html.
+  // Logos supplied by Mohammad (src/assets/areas). Mohammad confirmed on 15 December 2026 that we may use them.
+  // The names-only strip in reference/alternatives/Areas.html is the fallback if that ever changes.
   list: [
     { name: 'Emirates Hills', logo: 'emirates-hills' },
     { name: 'Arabian Ranches', logo: 'arabian-ranches' },
@@ -516,10 +518,7 @@ export const footer = {
     },
   ],
   copyright: `© ${new Date().getFullYear()} Jan Furnishings`,
-  languages: [
-    { label: 'English', href: links.home, current: true },
-    { label: 'العربية', href: links.arabic, lang: 'ar' },
-  ],
+  privacy: { label: 'Privacy', href: links.privacy },
   up: { label: 'Back to top', href: anchors.top },
 } as const;
 
@@ -580,6 +579,52 @@ export const contactPage = {
       { title: 'You get your quote', text: 'Before we leave. Fitting normally follows the same week and takes one day.' },
     ],
   },
+} as const;
+
+// ---------------------------------------------------------------------------------------------
+// Privacy page (/privacy)
+// ---------------------------------------------------------------------------------------------
+
+export const privacyPage = {
+  // Approved by Mohammad (15 December 2026). What we use the details for, how long we keep them and that we delete
+  // them on request are promises the business has to keep.
+  // Change this page before adding analytics, a form that stores anything, or any other service.
+  title: 'Privacy | Jan Furnishings',
+  description: 'What Jan Furnishings does with the details you send us, who else handles them, and how to have them deleted.',
+  label: 'Privacy',
+  heading: 'What happens to your details.',
+  lead: 'We ask for as little as we need to visit you and fit your curtains or blinds. This page says what we receive and what we do with it.',
+  points: {
+    heading: 'The short version: you send it, we use it for your order.',
+    lead: 'Last updated 15 December 2026. If any of this changes, we change this page first.',
+    items: [
+      { title: 'The forms on this site', text: 'Both forms open WhatsApp with your message written out. Nothing reaches us until you press send there, and this website does not keep a copy.' },
+      { title: 'What we receive', text: 'What you choose to send: your name and number and, if you add them, your area, the day you would like, the products and any notes. Partners may add their company, email and work. If a partner introduces you, they may send us your name and number.' },
+      { title: 'What we use it for', text: 'To answer you, visit, quote, make and fit your order, and look after it afterwards. For partners, also to pay them. We do not sell your details.' },
+      { title: 'Who else handles it', text: 'WhatsApp carries our messages and Google carries our email, each under its own privacy policy. Netlify hosts this website and, like any host, records technical details of each visit, such as the IP address.' },
+      { title: 'Cookies and tracking', text: 'This website sets no cookies. It has no analytics and no advertising trackers.' },
+      { title: 'How long we keep it', text: 'For as long as we need it for your visit, your order and anything after the fitting, or for as long as the law asks us to keep it.' },
+      { title: 'Your choices', text: 'You can ask us at any time what we hold about you, and ask us to correct it or delete it.' },
+      { title: 'How to reach us', text: `Message or call ${phone.shown}, or write to ${email}. We are Jan Furnishings, in Dubai, United Arab Emirates.` },
+    ],
+  },
+  whatsapp: { label: 'Message us on WhatsApp', href: links.whatsapp },
+  email: { label: 'Email us', href: links.email },
+} as const;
+
+// ---------------------------------------------------------------------------------------------
+// Page not found (404)
+// ---------------------------------------------------------------------------------------------
+
+export const notFoundPage = {
+  // PLACEHOLDER (Mohammad to sign off): written for the launch review; no reference has this page.
+  title: 'Page not found | Jan Furnishings',
+  description: 'This page does not exist. Go to the home page, or contact Jan Furnishings.',
+  label: 'Page not found',
+  heading: 'There is nothing at this address.',
+  lead: 'The link may be old or mistyped. The home page has everything we make, with prices.',
+  primary: { label: 'Go to the home page', href: links.home },
+  secondary: { label: 'Contact us', href: links.contact },
 } as const;
 
 // ---------------------------------------------------------------------------------------------

@@ -51,7 +51,7 @@ npx astro check        # types only
 | Brand kit folder; catalogue flip books and full catalogue downloads (Mohammad's request, no brief) | Done. PR #8 merged |
 | Install photos and videos on the home and product pages (Mohammad's request, no brief) | Done, PR open from `feature/install-photos` |
 
-Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`, `/partners`. `/ar` is linked but 404.
+Routes today: `/`, `/sheers`, `/blackout-curtains`, `/blackout-blinds`, `/contact`, `/partners`, `/privacy`, and `/404`. There is no Arabic page and no link to one (removed 15 December 2026, until it exists).
 
 ## Decisions already made (do not re-ask)
 
@@ -157,6 +157,20 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 - Hero LCP: before part 1 it was about 5.9 s (the words waited for the cloth). Part 1 shows the words 0.3 s after the page shows; LCP has not been re-measured since. Do it in part 5.
 - Desktop header compacts on scroll with layout properties: a small layout shift (CLS 0.0087) while scrolling. Pre-existing, from the home page; not changed.
 - Placeholders (all flagged in `src/content/`): video tiles (stills), page titles and descriptions, the stock "What it is like" photos, the WhatsApp number (`#whatsapp`), the area logos' permission, the `/ar` route, booking and partner sign-up delivery, and from parts 3 and 4 the phone number, email, hours, partner rate and the partner terms listed in the transitions brief (all flagged in `site.ts`).
+
+## Launch review (14 and 15 December 2026)
+
+- Contact email is `janfurniture.ae@gmail.com` (Mohammad), in `email` in `site.ts`; nothing else in the site holds an address.
+- `netlify.toml` sends the security headers and keeps `/_astro/*` for a year. The Content-Security-Policy allows inline scripts by hash; `npm run build` ends with `tools/check-csp.mjs`, which fails if an Astro update changes one and prints the new hash. A new third-party script, font or form endpoint must be added to the policy.
+- Only the build with `CONTEXT=production` (and a local one) may be indexed; every other build's pages carry `noindex` (`BaseLayout`).
+- `sitemap.xml` and `robots.txt` are built from `src/pages/`; add new pages to the list in `sitemap.xml.ts`.
+- Open Graph tags are in `BaseLayout` for every page now, 1200 by 630. Product pages pass their poster (`sharePhoto`); the others use `share` in `site.ts`, which needs a photo at least 1200 px wide.
+- `/404` is built from the contact page's parts. Its words are a placeholder until Mohammad signs them off.
+- Mohammad's answers (15 December 2026): forms stay WhatsApp only; we may use the stock photos, the accessory photos and the community logos (flags removed); partner rate and terms wait; analytics will be done with the SEO and AEO work, in its own session.
+- `/privacy` (footer link, where the language switch was) was approved by Mohammad (15 December 2026). It says the site has no cookies, analytics or stored forms: change it before adding any.
+- The sheers hero's gold label uses `#6c4d10`, the blackout heroes' daylight gold (5.5:1 at rest, was about 4:1).
+- Eight more install photos from `Work Pictures/New`, four each on sheers and blackout curtains, so both galleries fill four rows of four (add tiles in fours). Left out: the wooden slatted blind (not a product on the site) and the second views of rooms already shown. Jan to confirm the four curtains on the blackout page are blackout.
+- Fixed: Escape now closes the phone menu in Safari (it does not focus a clicked button); the second button on the blackout curtains hero starts in ink like the rest of the type.
 
 ## Brand summary
 

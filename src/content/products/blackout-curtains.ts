@@ -52,7 +52,7 @@ export const blackoutCurtains: ProductContent = {
       { value: '1 day', text: 'to fit, normally in the same week.' },
     ],
   },
-  // PLACEHOLDER (licence or replacement needed): the photo is from photos/placeholder-stock/.
+  // The photo is from photos/placeholder-stock/. Mohammad confirmed on 15 December 2026 that we may use it.
   feel: {
     label: 'What it is like',
     heading: 'Close them, and the day is over when you say so.',
@@ -74,7 +74,6 @@ export const blackoutCurtains: ProductContent = {
     photo: 'blackout-bed',
     alt: 'A dim bedroom with blackout curtains drawn and an unmade bed',
     ratio: '4 / 5',
-    placeholder: true,
   },
   styles: {
     theme: 'paper',
@@ -259,6 +258,38 @@ export const blackoutCurtains: ProductContent = {
         size: 'normal',
         photo: 'install-taupe-layered',
         position: '50% 50%',
+      },
+      {
+        kind: 'photo',
+        title: 'Bedroom',
+        sub: 'Grey curtains, wall to wall',
+        size: 'normal',
+        photo: 'install-grey-bedroom-closed',
+        position: '40% 50%',
+      },
+      {
+        kind: 'photo',
+        title: 'Corner of the lounge',
+        sub: 'Silver grey curtains, closed',
+        size: 'normal',
+        photo: 'install-corner-silver',
+        position: '50% 35%',
+      },
+      {
+        kind: 'photo',
+        title: 'Bedroom',
+        sub: 'Beige curtains, wall to wall',
+        size: 'normal',
+        photo: 'install-beige-bedroom',
+        position: '30% 50%',
+      },
+      {
+        kind: 'photo',
+        title: 'Wide window',
+        sub: 'Charcoal curtains with sheers',
+        size: 'normal',
+        photo: 'install-marble-charcoal',
+        position: '50% 10%',
       },
     ],
   },

@@ -452,8 +452,8 @@ export const booking = {
   },
   send: 'Book a visit',
   fine: 'Free, with no obligation to order.',
-  // PLACEHOLDER (Mohammad to sign off): sending opens WhatsApp to us with this message written out. Lines with
-  // nothing in them are left out. "Day" reads like "Tue 15 Dec, morning (9 to 12)".
+  // Signed off by Mohammad (14 December 2026). Sending opens WhatsApp to us with this message written out. Lines
+  // with nothing in them are left out. "Day" reads like "Tue 15 Dec, morning (9 to 12)".
   whatsapp: {
     to: links.whatsapp,
     intro: 'Hi, I would like to book a home visit.',
@@ -468,7 +468,7 @@ export const booking = {
   },
   done: {
     thanks: 'Thank you.',
-    // PLACEHOLDER (Mohammad to sign off): nothing reaches us until they press send in WhatsApp.
+    // Signed off by Mohammad: nothing reaches us until they press send in WhatsApp.
     ready: 'Your message is ready in WhatsApp. Send it there and we will confirm your visit.',
     open: 'Open WhatsApp',
     again: 'Open WhatsApp again',
@@ -685,8 +685,8 @@ export const partnerPage = {
     notes: { label: 'Anything we should know', placeholder: 'How many clients you see a month, the areas you cover, anything else' },
     send: 'Become a partner',
     fine: 'We reply on WhatsApp to set you up.',
-    // PLACEHOLDER (Mohammad to sign off): sending opens WhatsApp to us with this message written out; empty lines
-    // are left out.
+    // Signed off by Mohammad (14 December 2026). Sending opens WhatsApp to us with this message written out; empty
+    // lines are left out.
     whatsapp: {
       to: links.whatsapp,
       intro: 'Hi, I would like to become a Jan Furnishings partner.',
@@ -700,7 +700,7 @@ export const partnerPage = {
     done: {
       before: 'Thank you, ',
       after: '.',
-      // PLACEHOLDER (Mohammad to sign off): nothing reaches us until they press send in WhatsApp.
+      // Signed off by Mohammad: nothing reaches us until they press send in WhatsApp.
       text: 'Your message is ready in WhatsApp. Send it there and we will set you up.',
       open: 'Open WhatsApp',
       again: 'Open WhatsApp again',

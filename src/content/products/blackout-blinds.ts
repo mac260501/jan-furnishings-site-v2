@@ -103,7 +103,6 @@ export const blackoutBlinds: ProductContent = {
       },
     ],
   },
-  // PLACEHOLDER (real photos needed): accessory photos are another company's product photos.
   accessories: {
     theme: 'paper',
     islandDark: false,
@@ -119,7 +118,6 @@ export const blackoutBlinds: ProductContent = {
         fit: false,
         title: 'Cassette',
         text: 'A slim box over the roll. It hides the tube and tidies the top of the window.',
-        placeholder: true,
       },
       {
         photo: 'accb-channels',
@@ -128,7 +126,6 @@ export const blackoutBlinds: ProductContent = {
         fit: false,
         title: 'Side channels',
         text: 'Aluminium channels down each side that close the gap where light gets in. The way to a fully dark room.',
-        placeholder: true,
       },
       {
         photo: 'accb-bar',
@@ -137,7 +134,6 @@ export const blackoutBlinds: ProductContent = {
         fit: false,
         title: 'Bottom bar',
         text: 'A weighted bar along the lower edge, so the blind hangs straight and sits flat on the sill.',
-        placeholder: true,
       },
       {
         photo: 'accb-fit',
@@ -146,7 +142,6 @@ export const blackoutBlinds: ProductContent = {
         fit: false,
         title: 'No-drill fitting',
         text: 'A sprung fitting that grips inside the window frame. No holes in the wall, which suits a rented home.',
-        placeholder: true,
       },
     ],
     note: {

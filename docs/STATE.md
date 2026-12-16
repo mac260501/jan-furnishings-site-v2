@@ -165,11 +165,12 @@ The harness is in `tools/qa/` (see its README). The usual checks:
 - Only the build with `CONTEXT=production` (and a local one) may be indexed; every other build's pages carry `noindex` (`BaseLayout`).
 - `sitemap.xml` and `robots.txt` are built from `src/pages/`; add new pages to the list in `sitemap.xml.ts`.
 - Open Graph tags are in `BaseLayout` for every page now, 1200 by 630. Product pages pass their poster (`sharePhoto`); the others use `share` in `site.ts`, which needs a photo at least 1200 px wide.
-- `/404` is built from the contact page's parts. Its words are a placeholder until Mohammad signs them off.
+- `/404` is built from the contact page's parts. Mohammad approved its words (15 December 2026).
 - Mohammad's answers (15 December 2026): forms stay WhatsApp only; we may use the stock photos, the accessory photos and the community logos (flags removed); partner rate and terms wait; analytics will be done with the SEO and AEO work, in its own session.
 - `/privacy` (footer link, where the language switch was) was approved by Mohammad (15 December 2026). It says the site has no cookies, analytics or stored forms: change it before adding any.
 - The sheers hero's gold label uses `#6c4d10`, the blackout heroes' daylight gold (5.5:1 at rest, was about 4:1).
-- Eight more install photos from `Work Pictures/New`, four each on sheers and blackout curtains, so both galleries fill four rows of four (add tiles in fours). Left out: the wooden slatted blind (not a product on the site) and the second views of rooms already shown. Jan to confirm the four curtains on the blackout page are blackout.
+- Eight more install photos from `Work Pictures/New`, four each on sheers and blackout curtains, so both galleries fill four rows of four (add tiles in fours). Left out: the wooden slatted blind (not a product on the site). Jan to confirm the four curtains on the blackout page are blackout.
+- Then twelve more from the same folder (Mohammad, 15 December 2026): eight on sheers (21 tiles, six rows) and four on blackout curtains (17 tiles, five rows). Two are cropped on the right: `install-red-throw-sheers` (bottles) and `install-study-grey` (a cluttered desk). Not used: 01.52.36 (the same shot as `install-blush-wall`), 01.52.37 (2) and 01.53.06 (1) (second views of the study and the long wall) and the slatted blind. From the thirteenth tile on, gallery tiles open together.
 - Fixed: Escape now closes the phone menu in Safari (it does not focus a clicked button); the second button on the blackout curtains hero starts in ink like the rest of the type.
 
 ## Brand summary

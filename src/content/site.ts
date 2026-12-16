@@ -617,7 +617,7 @@ export const privacyPage = {
 // ---------------------------------------------------------------------------------------------
 
 export const notFoundPage = {
-  // PLACEHOLDER (Mohammad to sign off): written for the launch review; no reference has this page.
+  // Approved by Mohammad (15 December 2026). Written for the launch review; no reference has this page.
   title: 'Page not found | Jan Furnishings',
   description: 'This page does not exist. Go to the home page, or contact Jan Furnishings.',
   label: 'Page not found',

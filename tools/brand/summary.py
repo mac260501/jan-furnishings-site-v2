@@ -236,7 +236,7 @@ td:last-child{{text-align:right;font-variant-numeric:tabular-nums;white-space:no
     <h2>Three products, always in this order</h2>
     <table><tbody>{''.join(f'<tr><td>{e(n)}</td><td>AED {e(p)} per m²</td></tr>' for n, p in PRODUCTS)}</tbody></table>
     <p class="note">Always a range, then "Exact quote after we measure." Dubai only. One point of contact; fitting normally within the week.</p>
-    <p class="note" style="color:var(--ink)">janfurnishings.com · WhatsApp and call +971 50 880 6292<br>info@thejanfurniture.com <span class="tbc">(to be confirmed)</span> · Every day, 9 am to 8 pm <span class="tbc">(to be confirmed)</span></p>
+    <p class="note" style="color:var(--ink)">janfurnishings.com · WhatsApp and call +971 50 880 6292<br>janfurniture.ae@gmail.com · Every day, 9 am to 8 pm <span class="tbc">(to be confirmed)</span></p>
    </div>
   </div>
  </section>
@@ -331,7 +331,7 @@ Three products, always in this order, priced as a range per square metre:
 
 - Always followed by "Exact quote after we measure." Never a fixed price before measuring, never a guaranteed date.
 - Dubai only. One point of contact; fitting normally the same week, in one day.
-- janfurnishings.com · WhatsApp and call +971 50 880 6292 · info@thejanfurniture.com (to be confirmed) · every day, 9 am to 8 pm (to be confirmed).
+- janfurnishings.com · WhatsApp and call +971 50 880 6292 · janfurniture.ae@gmail.com · every day, 9 am to 8 pm (to be confirmed).
 
 ## Never
 

@@ -68,11 +68,6 @@ const here = servedPath(Astro.url.pathname);
         </ul>
         <div class="mn-nav__foot" data-i style="--i: 4">
           <a class="jf-link" href={m.whatsapp.href}>{m.whatsapp.label} <svg class="jf-link__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={arrow}></path></svg></a>
-          <span class="mn-nav__lang">
-            {m.languages.map((l) => (
-              <a href={l.href} aria-current={'current' in l ? 'true' : undefined} lang={'lang' in l ? l.lang : undefined}>{l.label}</a>
-            ))}
-          </span>
         </div>
       </nav>
     </div>
@@ -165,7 +160,8 @@ const here = servedPath(Astro.url.pathname);
     dim.addEventListener('click', () => set(false));
     /* Following any link in the open header closes it (focus goes with the page, not back to the button) */
     head.addEventListener('click', (e) => { if (open && (e.target as Element).closest('a[href]')) set(false, false); });
-    head.addEventListener('keydown', (e) => {
+    /* On the document: Safari does not focus a button when it is clicked, so the key would miss the header */
+    document.addEventListener('keydown', (e) => {
       if (!open) return;
       if (e.key === 'Escape') { e.preventDefault(); set(false); return; }
       if (e.key !== 'Tab') return;
@@ -265,9 +261,6 @@ const here = servedPath(Astro.url.pathname);
     .mn-nav__small a { display: flex; align-items: center; min-height: 48px; color: var(--ink); text-decoration: none; font-size: 18px; }
     .mn-nav__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; font-size: 15px; }
     .mn-nav__foot a { display: inline-flex; align-items: center; min-height: 48px; }
-    .mn-nav__lang { display: inline-flex; gap: 20px; color: var(--ink-muted); }
-    .mn-nav__lang [aria-current] { color: var(--ink); font-weight: 500; }
-    .mn-nav__lang a { color: inherit; text-decoration: none; }
   }
 
   @media (max-width: 767.98px) {

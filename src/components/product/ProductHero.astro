@@ -146,6 +146,8 @@ const icons = {
   .ph--light::after { background: radial-gradient(90% 100% at 0% 100%, rgba(247, 244, 238, 0.66) 0%, rgba(247, 244, 238, 0.50) 34%, rgba(247, 244, 238, 0.16) 58%, rgba(247, 244, 238, 0) 72%); }
   .ph--light .ph__price { color: var(--ink); }
   .ph--light .jf-lead { color: var(--ink); }
+  /* the blackout heroes' daylight gold: the page's own is too pale on the lit room */
+  .ph--light .ph__copy > .jf-label { color: #6c4d10; }
   .ph--light .ph__peek { background: rgba(247, 244, 238, 0.86); }
 
   /* First paint of a hero that will animate: the opening poster (the daylit room) is showing, so the type is
@@ -153,7 +155,8 @@ const icons = {
      The script takes over every value from the first frame; if WebGL 2 is missing it adds .is-still. */
   @media (prefers-reduced-motion: no-preference) {
     .ph--curtains:not(.is-still), .ph--blinds:not(.is-still) { --scrim: 0; --tone: 0; }
-    .ph--curtains:not(.is-still) { --e: 0px; }
+    /* --k: the second button's type, 0 ink to 1 paper; the script sets it on the button from the first frame */
+    .ph--curtains:not(.is-still) { --e: 0px; --k: 0; }
   }
 
   @media (max-width: 767.98px) {

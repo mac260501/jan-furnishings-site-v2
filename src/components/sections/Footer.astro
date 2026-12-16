@@ -53,11 +53,7 @@ const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
     </div>
     <div class="ft__base">
       <span>{footer.copyright}</span>
-      <span class="ft__lang">
-        {footer.languages.map((l) => (
-          <a href={l.href} aria-current={'current' in l ? 'true' : undefined} lang={'lang' in l ? l.lang : undefined}>{l.label}</a>
-        ))}
-      </span>
+      <a href={footer.privacy.href}>{footer.privacy.label}</a>
       <a class="ft__up" href={footer.up.href}>{footer.up.label} <Arrow /></a>
     </div>
   </div>
@@ -127,8 +123,6 @@ const lineB = ['F', 'u', 'r', 'n', 'i', 's', 'h', 'i', 'n', 'g', 's'];
   .js-on .ft.is-on .ft__word span { transform: none; transition: transform 1100ms var(--jf-ease) calc(var(--i) * 38ms + 350ms); }
 
   .ft__base { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-muted); }
-  .ft__lang { display: inline-flex; gap: 14px; }
-  .ft__lang [aria-current] { color: var(--ink); font-weight: 500; }
   .ft__up { display: inline-flex; align-items: center; gap: 8px; }
   .ft__up svg { width: 14px; height: 14px; transform: rotate(-90deg); transition: transform var(--jf-quick) var(--jf-ease); }
   .ft__up:hover svg { transform: rotate(-90deg) translateX(3px); }

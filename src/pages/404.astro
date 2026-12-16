@@ -1,0 +1,36 @@
+---
+/**
+ * Page not found. Netlify serves it, with status 404, for any address that does not exist. Built only from parts
+ * the other pages have: the contact page's charcoal top section, the two buttons and the footer.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/sections/Footer.astro';
+import Arrow from '../components/shared/Arrow.astro';
+import { notFoundPage as n } from '../content/site';
+import '../styles/more.css';
+---
+
+<BaseLayout title={n.title} description={n.description} kind="mr" headerTheme="paper" noindex>
+  <main id="main" tabindex="-1">
+    <section class="mr-top mr-end nf" data-theme="charcoal">
+      <div class="jf-wrap">
+        <div class="mr-head">
+          <span class="jf-label">{n.label}</span>
+          <h1 class="jf-display mr-title">{n.heading}</h1>
+          <p class="jf-lead">{n.lead}</p>
+          <div class="jf-row">
+            <a class="jf-btn jf-btn--primary" href={n.primary.href}>{n.primary.label} <Arrow class="jf-btn__arrow" /></a>
+            <a class="jf-btn jf-btn--secondary" href={n.secondary.href}>{n.secondary.label}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  /* Fills the screen, so the footer behind the page is uncovered by scrolling, as on every other page */
+  .nf { box-sizing: border-box; min-height: 100svh; display: flex; align-items: center; }
+  .nf > .jf-wrap { width: 100%; }
+</style>

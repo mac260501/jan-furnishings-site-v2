@@ -1,13 +1,14 @@
 ---
 /**
  * Partner page: "Your name is on the introduction. We treat it that way." Heading and lead on the left, four
- * points in a two-by-two grid on the right (one column on phones).
+ * points in a two-by-two grid on the right (one column on phones). The privacy page passes its own words.
  * Ported from reference/pages/assets/jf-more.css (.pn-why, .pn-points).
  */
 import { partnerPage } from '../../content/site';
 import '../../styles/more.css';
 
-const w = partnerPage.why;
+interface Props { heading?: string; lead?: string; points?: readonly { title: string; text: string }[] }
+const w = { ...partnerPage.why, ...Astro.props };
 ---
 
 <section class="mr-sec">

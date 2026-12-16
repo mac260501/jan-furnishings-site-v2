@@ -46,7 +46,7 @@ export const blackoutBlinds: ProductContent = {
       { value: '1 day', text: 'to fit, normally in the same week.' },
     ],
   },
-  // PLACEHOLDER (licence or replacement needed): the photo is from photos/placeholder-stock/.
+  // The photo is from photos/placeholder-stock/. Mohammad confirmed on 15 December 2026 that we may use it.
   feel: {
     label: 'What it is like',
     heading: 'Down for the dark. Up, and they are gone.',
@@ -68,7 +68,6 @@ export const blackoutBlinds: ProductContent = {
     photo: 'roller-bedroom',
     alt: 'A dark bedroom with roller blinds lowered almost to the sill and a strip of daylight beneath them',
     ratio: '4 / 5',
-    placeholder: true,
   },
   styles: {
     theme: 'charcoal',

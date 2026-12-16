@@ -83,7 +83,7 @@ export interface ProductContent {
     photo: PhotoKey;
     alt: string;
     ratio: string;
-    /** Stock photo from photos/placeholder-stock/, needs a licence or a replacement. No visible tag. */
+    /** Set for a photo we do not yet have the right to use. No visible tag. */
     placeholder?: true;
   };
 

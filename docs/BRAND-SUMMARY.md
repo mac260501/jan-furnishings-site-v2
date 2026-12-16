@@ -109,7 +109,7 @@ Three products, always in this order, priced as a range per square metre:
 
 - Always followed by "Exact quote after we measure." Never a fixed price before measuring, never a guaranteed date.
 - Dubai only. One point of contact; fitting normally the same week, in one day.
-- janfurnishings.com · WhatsApp and call +971 50 880 6292 · info@thejanfurniture.com (to be confirmed) · every day, 9 am to 8 pm (to be confirmed).
+- janfurnishings.com · WhatsApp and call +971 50 880 6292 · janfurniture.ae@gmail.com · every day, 9 am to 8 pm (to be confirmed).
 
 ## Never
 

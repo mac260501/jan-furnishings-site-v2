@@ -47,7 +47,7 @@ export const sheers: ProductContent = {
       { value: '1 day', text: 'to fit, normally in the same week.' },
     ],
   },
-  // PLACEHOLDER (licence or replacement needed): the photo is from photos/placeholder-stock/.
+  // The photo is from photos/placeholder-stock/. Mohammad confirmed on 15 December 2026 that we may use it.
   feel: {
     label: 'What it is like',
     heading: 'The light comes in. The glare stays out.',
@@ -69,7 +69,6 @@ export const sheers: ProductContent = {
     photo: 'sheers-bedroom',
     alt: 'A bedroom in the morning with sheer curtains across a tall window and an unmade bed',
     ratio: '4 / 5',
-    placeholder: true,
   },
   styles: {
     theme: 'paper',
@@ -255,6 +254,38 @@ export const sheers: ProductContent = {
         size: 'normal',
         photo: 'install-skyline-sheers',
         position: '50% 50%',
+      },
+      {
+        kind: 'photo',
+        title: 'Tall window',
+        sub: 'Sheers with a pleated heading',
+        size: 'normal',
+        photo: 'install-herringbone-sheers',
+        position: '50% 35%',
+      },
+      {
+        kind: 'photo',
+        title: 'Wide window',
+        sub: 'Sheers between charcoal curtains',
+        size: 'normal',
+        photo: 'install-marble-sheers',
+        position: '50% 10%',
+      },
+      {
+        kind: 'photo',
+        title: 'Corner of the lounge',
+        sub: 'Sheers on one side, curtains on the other',
+        size: 'normal',
+        photo: 'install-corner-sheers',
+        position: '60% 40%',
+      },
+      {
+        kind: 'photo',
+        title: 'Bedroom with a view',
+        sub: 'Sheers between grey curtains',
+        size: 'normal',
+        photo: 'install-grey-bedroom-open',
+        position: '45% 50%',
       },
     ],
   },
